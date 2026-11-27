@@ -37,23 +37,55 @@ pick up the slack?
 The game is built on [VMAS](https://github.com/proroklab/vectorizedmultiagentsimulator),
 a fast multi-robot simulator, and its "Transport" task.
 
-## Different runs
+## Watch the robots
 
+A window opens with an animation. Blue circles = robots, red X = broken robot,
+square = box (turns green when it reaches the goal), green circle = goal.
+
+**1. Before learning vs. after learning**
 ```
-python watch.py --run baseline                                        # trained team, nobody broken
-python watch.py --run baseline --n_faulty 1                           # one robot frozen (red X)
-python watch.py --run baseline --n_faulty 1 --fault_mode random       # broken robot wanders
-python watch.py --run baseline --n_faulty 1 --fault_mode adversarial  # broken robot pushes back
-python watch.py --policy random                                       # untrained robots
-python watch.py --policy push                                         # simple hand-written rules
+python watch.py --policy random      # untrained robots: they flail, the box barely moves
+python watch.py --policy push        # simple hand-written rules: go behind the box, push
+python watch.py --run baseline       # trained robots: they learned this from points alone
 ```
 
-Options you can mix:
-- `--n_faulty 0` to `3`: how many robots are broken
-- `--fault_mode frozen|random|adversarial`: how they misbehave
-- `--seed 4`: a different starting layout
-- `--save demo.gif`: save a GIF instead of showing a window
+**2. Break some robots**
+```
+python watch.py --run baseline --n_faulty 1                           # one robot frozen
+python watch.py --run baseline --n_faulty 2                           # two frozen: slower, may not make it
+python watch.py --run baseline --n_faulty 1 --fault_mode random       # broken robot wanders around
+python watch.py --run baseline --n_faulty 1 --fault_mode adversarial  # broken robot pushes the box back
+```
 
+**3. Compare the two trained teams on the exact same situation**
+```
+python watch.py --run baseline      --n_faulty 1 --seed 3
+python watch.py --run fault_trained --n_faulty 1 --seed 3
+```
+
+**4. Different layouts and longer episodes**
+```
+python watch.py --run baseline --n_faulty 1 --seed 7                  # new starting positions
+python watch.py --run baseline --n_faulty 2 --steps 1000              # give a slow team more time
+python watch.py --run baseline --n_faulty 2 --seed 2 --steps 1000 --fault_mode adversarial
+```
+
+**5. Save a GIF (for slides or the report)**
+```
+python watch.py --run baseline --n_faulty 1 --save demo.gif
+```
+
+Options you can mix (always put a space before each `--`):
+
+| Option | What it does | Default |
+| --- | --- | --- |
+| `--run baseline` or `--run fault_trained` | Use a trained team | none (uses `--policy`) |
+| `--policy random` or `--policy push` | Untrained or hand-written robots | `random` |
+| `--n_faulty 0` to `3` | How many robots are broken | `0` |
+| `--fault_mode frozen`, `random`, `adversarial` | How broken robots behave | `frozen` |
+| `--seed 7` | Starting layout and which robot breaks (same seed = same scene) | `1` |
+| `--steps 1000` | Maximum length of the animation | `300` |
+| `--save demo.gif` | Save a GIF instead of opening a window | off |
 
 ## Train a team
 
