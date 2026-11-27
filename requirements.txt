@@ -1,0 +1,6 @@
+vmas>=1.5.2
+torchrl>=0.15
+tensordict>=0.15
+matplotlib
+# PyTorch with CUDA: install separately, e.g.
+# pip install torch --index-url https://download.pytorch.org/whl/cu130

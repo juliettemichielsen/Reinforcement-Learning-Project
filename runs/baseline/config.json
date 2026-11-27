@@ -1,0 +1,23 @@
+{
+  "n_agents": 4,
+  "p_fault": 0.0,
+  "fault_mode": "random",
+  "obs_faults": false,
+  "no_mask": false,
+  "max_steps": 300,
+  "num_envs": 100,
+  "frames_per_batch": 10000,
+  "n_iters": 2000,
+  "num_epochs": 20,
+  "minibatch_size": 1000,
+  "lr": 0.0003,
+  "gamma": 0.99,
+  "lmbda": 0.9,
+  "clip_epsilon": 0.2,
+  "entropy_coef": 0.001,
+  "reward_scale": 0.1,
+  "hidden": 256,
+  "seed": 0,
+  "device": "cpu",
+  "run_name": "baseline"
+}
