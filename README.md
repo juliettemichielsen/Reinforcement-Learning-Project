@@ -1,18 +1,16 @@
 # Robots That Cover for Broken Teammates
 
 **ELEN E6885 Reinforcement Learning: Final Project**
-Team: Julie, Lei Chi, William Deng
 
-## The idea in one paragraph
+## The idea
 
 Four robots have to push a box into a green goal circle together. During
 training, some robots are randomly "broken": they freeze, move randomly, or
-push the box the wrong way. We want to know: **can the healthy robots learn to
-pick up the slack?** And does it help if they know which teammates are broken?
+push the box the wrong way. We want to know: can the healthy robots learn to
+pick up the slack? 
 
-![success rate drops as more robots break](results/success_vs_faults.png)
 
-## How the robots learn (short version)
+## How the robots learn
 
 - Each robot has the same small neural network (its "brain"). It looks at where
   the robot, the box and the goal are, and outputs which way to push.
@@ -24,7 +22,7 @@ pick up the slack?** And does it help if they know which teammates are broken?
 - Broken robots ignore their brain, and we leave them out of the learning,
   since their moves weren't really chosen by the brain.
 
-## What's in this folder
+## Files
 
 | File | What it does |
 | --- | --- |
@@ -39,22 +37,7 @@ pick up the slack?** And does it help if they know which teammates are broken?
 The game is built on [VMAS](https://github.com/proroklab/vectorizedmultiagentsimulator),
 a fast multi-robot simulator, and its "Transport" task.
 
-## Setup (once)
-
-```
-pip install -r requirements.txt
-```
-
-To train on an NVIDIA GPU, also install the GPU version of PyTorch:
-
-```
-pip install torch --index-url https://download.pytorch.org/whl/cu130
-python -c "import torch; print(torch.cuda.is_available())"
-```
-
-The second line should print `True`.
-
-## Watch the robots
+## Different runs
 
 ```
 python watch.py --run baseline                                        # trained team, nobody broken
@@ -115,13 +98,3 @@ For comparison, simple hand-written rules get about 38% with nobody broken.
 
 So far, training with broken robots has **not** helped yet. Next steps: longer
 GPU runs, several seeds, and letting robots know who is broken.
-
-
-
-## Changes we made to the original VMAS task
-
-- **Lighter, bigger box** (mass 10, size 0.3 x 0.3 instead of 50 and 0.15 x 0.15).
-  With the original box, four robots could barely move it, so they never succeeded.
-- **Bonus for getting behind the box.** Without it, robots rammed the box from
-  the goal side and pushed it away, and training failed.
-- **Broken robots** with three behaviours: frozen, random, adversarial.
