@@ -130,3 +130,7 @@ For comparison, simple hand-written rules get about 38% with nobody broken.
 
 So far, training with broken robots has **not** helped yet. Next steps: longer
 GPU runs, several seeds, and letting robots know who is broken.
+
+## Learning a recovery maneuver from demonstrations
+
+See the [experiment protocol](DEMONSTRATION_STUDY.md) and [paired results](results/demonstrations/RESULTS.md) for the comparison on 400 fresh layouts.

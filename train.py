@@ -17,6 +17,9 @@ success after ~1M frames (~7 min on 2 CPU cores) and ~68% deterministic
 evaluation success after 1.8M frames. 300 iterations = 3M frames.
 """
 import argparse, json, os, time, csv
+import random
+
+import numpy as np
 import torch
 from torch import nn
 from tensordict.nn import TensorDictModule, NormalParamExtractor
@@ -33,7 +36,11 @@ from torchrl.envs.utils import check_env_specs
 from torchrl.modules import MultiAgentMLP, ProbabilisticActor, TanhNormal
 from torchrl.objectives import ClipPPOLoss, ValueEstimators
 
+from actor_memory import (
+    FRAME_COUNT, FRAME_KEY, OBSERVATION_KEY, RepeatCurrentFrame, frame_transform, initialize_from_nominal,
+)
 from faulty_transport import FaultyTransport
+from position_teacher import CONTACT_HINT, ContactBurstTransport, BurstTransport, HintedActor, HINT_KEY, HINT_WIDTH
 
 def get_args(): # define all options to type after python train.py
 
@@ -43,7 +50,7 @@ def get_args(): # define all options to type after python train.py
     # environment / faults
     p.add_argument("--n_agents", type=int, default=4) #nb of robots
     p.add_argument("--p_fault", type=float, default=0.25) #chance each robot is broken in an episode
-    p.add_argument("--fault_mode", default="random", choices=["random", "frozen", "adversarial"]) #how broken robots behave
+    p.add_argument("--fault_mode", default="random", choices=["random", "frozen", "adversarial", "balanced"])
     p.add_argument("--obs_faults", action="store_true", help="robots observe who is faulty") #switch (if on, robots see which one is broken)
     p.add_argument("--no_mask", action="store_true",
                    help="do NOT mask faulty robots out of the policy loss (ablation)")
@@ -54,6 +61,7 @@ def get_args(): # define all options to type after python train.py
     # training
     p.add_argument("--num_envs", type=int, default=100)
     p.add_argument("--frames_per_batch", type=int, default=10_000)
+    p.add_argument("--save_at_iter", type=int, help="Save an additional policy after this many complete updates")
     p.add_argument("--n_iters", type=int, default=300)
     p.add_argument("--num_epochs", type=int, default=20)
     p.add_argument("--minibatch_size", type=int, default=1000)
@@ -65,10 +73,38 @@ def get_args(): # define all options to type after python train.py
     p.add_argument("--reward_scale", type=float, default=0.1,
                    help="rewards are multiplied by this before GAE (keeps critic loss sane)")
     p.add_argument("--hidden", type=int, default=256)
+    p.add_argument("--actor_memory", choices=["off", "current", "history"], default="off",
+                   help="Original actor, or a matched four-frame actor with current-only or past observations")
+    p.add_argument("--init_actor", help="Start from a trained actor with exactly matching inputs")
+    p.add_argument("--demonstrations", help="Bank of scripted recovery actions for auxiliary imitation")
+    p.add_argument("--init_nominal", metavar="POLICY_PT",
+                   help="Initialize a history or fault-hint study actor from the original one-frame nominal actor")
+    p.add_argument("--critic_study", action="store_true",
+                   help="Use the shared study critic with matched input dimensions across ablations")
+    p.add_argument("--critic_focal", action="store_true",
+                   help="Mark the robot whose return the shared study critic predicts")
+    p.add_argument("--critic_faults", action="store_true",
+                   help="Give the study critic each robot's true fault status and mode during training")
+    p.add_argument("--fault_hint", choices=["type", "type_side", CONTACT_HINT],
+                   help="Train on balanced 75-step bursts with an actor-only fault and optional geometry hints")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--run_name", default="run")
-    return p.parse_args()
+    args = p.parse_args()
+    args.critic_study = args.critic_study or args.critic_focal or args.critic_faults
+    if args.critic_study and args.obs_faults:
+        p.error("the critic study requires the original fault-blind actor; omit --obs_faults")
+    if args.fault_hint and (args.actor_memory != "off" or args.obs_faults or args.fault_mode != "balanced"):
+        p.error("--fault_hint requires --fault_mode balanced, unstacked observations and no ID flags")
+    if args.init_nominal and not args.fault_hint and (not args.critic_study or args.actor_memory == "off"):
+        p.error("--init_nominal requires a critic study and --actor_memory current or history")
+    if args.init_actor and args.init_nominal:
+        p.error("Choose one actor initialization")
+    if args.demonstrations and (args.fault_hint != "type_side" or args.device != "cpu" or not args.init_actor):
+        p.error("Demonstration training requires the CPU position-aware pretrained actor")
+    if args.save_at_iter is not None and not 1 <= args.save_at_iter <= args.n_iters:
+        p.error("--save_at_iter must fall inside the training run")
+    return args
 
 
 def make_env(args, num_envs, device, **fault_kwargs):
@@ -79,20 +115,32 @@ def make_env(args, num_envs, device, **fault_kwargs):
 
     #create the environment continuous_actions=True means robots output a force (x, y) 
     #rather than choosing from fixed moves, max_steps ends an episode after 300 steps if the package hasn't arrived.
-    env = VmasEnv(scenario=FaultyTransport(), num_envs=num_envs,
+    scenario = BurstTransport() if getattr(args, "fault_hint", None) else FaultyTransport()
+    if getattr(args, "fault_hint", None) == CONTACT_HINT:
+        scenario = ContactBurstTransport()
+    env = VmasEnv(scenario=scenario, num_envs=num_envs,
                   continuous_actions=True, max_steps=args.max_steps,
                   device=device, seed=args.seed, **kw)
     
     #add a running total of reward per episode, used for logging
     env = TransformedEnv(env, RewardSum(in_keys=[env.reward_key],
                                         out_keys=[("agents", "episode_reward")]))
+    if getattr(args, "actor_memory", "off") == "history":
+        env.append_transform(frame_transform())
     return env
 
 
-def make_policy(env, args, device): #what each robot does
+def make_policy(env, args, device, *, memory=None, nominal=False): #what each robot does
     #read sizes from env
     n_obs = env.observation_spec["agents", "observation"].shape[-1]
     n_act = env.full_action_spec_unbatched[env.action_key].shape[-1]
+    memory = getattr(args, "actor_memory", "off") if memory is None else memory
+    actor_key = FRAME_KEY if memory == "history" else OBSERVATION_KEY
+    hint = None if nominal else getattr(args, "fault_hint", None)
+    if hint:
+        n_obs += HINT_WIDTH
+    if memory != "off":
+        n_obs *= FRAME_COUNT
 
     #policy network:
     #input=one robot's observations, output=means & spreads
@@ -108,7 +156,15 @@ def make_policy(env, args, device): #what each robot does
     )
     
     #tell network where to read its input in TensorDict and where to write outputs
-    module = TensorDictModule(net, in_keys=[("agents", "observation")],
+    if memory != "off":
+        # Keep the same parameter shapes and checkpoint layout in both four-frame arms.
+        net = nn.Sequential(RepeatCurrentFrame() if memory == "current" else nn.Identity(), net)
+    in_keys = [actor_key]
+    if hint:
+        net = HintedActor(net, show_side=hint != "type",
+                          contact_projection_width=n_obs if hint == CONTACT_HINT else None).to(device)
+        in_keys.append(HINT_KEY)
+    module = TensorDictModule(net, in_keys=in_keys,
                               out_keys=[("agents", "loc"), ("agents", "scale")])
     
     #The actor samples each action from a bell curve centred on loc with spread scale, 
@@ -125,9 +181,63 @@ def make_policy(env, args, device): #what each robot does
     )
 
 
-def make_critic(env, args, device): 
+class StudyCritic(nn.Module):
+    """A shared value function with independently switchable focal and fault inputs."""
+
+    def __init__(self, n_agents, n_obs, hidden, focal, faults):
+        super().__init__()
+        self.focal = focal
+        self.faults = faults
+        # Every arm has the same input layout and the same number of parameters.
+        # A slot contains the observation, a fault flag, and three type indicators.
+        slot_size = n_obs + 4
+        self.value = nn.Sequential(
+            nn.Linear((n_agents + 1) * slot_size, hidden),
+            nn.Tanh(),
+            nn.Linear(hidden, hidden),
+            nn.Tanh(),
+            nn.Linear(hidden, 1),
+        )
+
+    def forward(self, observation, faulty=None, fault_mode=None):
+        if self.faults:
+            fault_features = torch.cat(
+                [faulty.bool(), fault_mode == 1, fault_mode == 2, fault_mode == 3], dim=-1
+            ).to(observation.dtype)
+        else:
+            fault_features = observation.new_zeros((*observation.shape[:-1], 4))
+        slots = torch.cat([observation, fault_features], dim=-1)
+        joint = slots.flatten(-2).unsqueeze(-2).expand(*slots.shape[:-1], -1)
+        focal = slots if self.focal else torch.zeros_like(slots)
+        return self.value(torch.cat([joint, focal], dim=-1))
+
+
+def study_diagnostics(td):
+    """Pre-update errors on this fresh rollout, in squared scaled-return units."""
+    target = td.get("value_target")
+    error = td.get(("agents", "state_value")) - target
+    healthy = ~td.get(("agents", "info", "faulty")).bool()
+    # Of all values repeated across agents, the frame mean minimizes squared error.
+    # Weight healthy-only frames by the number of healthy agent targets in each.
+    healthy_count = healthy.sum(dim=-2, keepdim=True).clamp_min(1)
+    healthy_mean = (target * healthy).sum(dim=-2, keepdim=True) / healthy_count
+    return [
+        (target - target.mean(dim=-2, keepdim=True)).square().mean().item(),
+        (target - healthy_mean)[healthy].square().mean().item(),
+        error.square().mean().item(),
+        error[healthy].square().mean().item(),
+    ]
+
+
+def make_critic(env, args, device):
     #value network: critic predicts how much future reward expect from current situation
     n_obs = env.observation_spec["agents", "observation"].shape[-1]
+    if getattr(args, "critic_study", False):
+        net = StudyCritic(args.n_agents, n_obs, args.hidden, args.critic_focal, args.critic_faults).to(device)
+        keys = [("agents", "observation")]
+        if args.critic_faults:
+            keys.extend([("agents", "info", "faulty"), ("agents", "info", "fault_mode")])
+        return TensorDictModule(net, in_keys=keys, out_keys=[("agents", "state_value")])
     net = MultiAgentMLP(n_agent_inputs=n_obs, n_agent_outputs=1, n_agents=args.n_agents,
                         centralised=True, share_params=True, device=device, depth=2,
                         num_cells=args.hidden, activation_class=nn.Tanh)
@@ -137,18 +247,44 @@ def make_critic(env, args, device):
 
 def main():
     args = get_args() #read options
+    if args.fault_hint:
+        random.seed(args.seed)
+        np.random.seed(args.seed)
+        torch.use_deterministic_algorithms(True)
     torch.manual_seed(args.seed) #fix random seed so runs are repeatable
     device = torch.device(args.device) #CPU or GPU
     
     out = os.path.join("runs", args.run_name)
-    os.makedirs(out, exist_ok=True)
-    json.dump(vars(args), open(os.path.join(out, "config.json"), "w"), indent=2)
+    if args.init_nominal and os.path.realpath(args.init_nominal) == os.path.realpath(os.path.join(out, "policy.pt")):
+        raise ValueError("Choose a separate output run to preserve the nominal checkpoint.")
 
     #build the env
     env = make_env(args, args.num_envs, device)
     check_env_specs(env)
     policy = make_policy(env, args, device)
     critic = make_critic(env, args, device)
+    if args.init_nominal:
+        input_size = env.observation_spec[OBSERVATION_KEY].shape[-1]
+        action_size = env.full_action_spec_unbatched[env.action_key].shape[-1]
+        if (input_size, action_size) != (11, 2):
+            raise ValueError("Nominal initialization requires the original 11 local inputs and two force outputs.")
+        # Building the temporary source module must not change the sampling seed.
+        with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
+            nominal = make_policy(env, args, device, memory="off", nominal=True)
+            initialize_from_nominal(policy, nominal, args.init_nominal,
+                                    extra_inputs=HINT_WIDTH if args.fault_hint else 0)
+        del nominal
+    imitation = None
+    if args.init_actor:
+        if os.path.realpath(args.init_actor) == os.path.realpath(os.path.join(out, "policy.pt")):
+            raise ValueError("Choose a separate output directory for the trained actor")
+        policy.load_state_dict(torch.load(args.init_actor, map_location=device, weights_only=True))
+    if args.demonstrations:
+        from maneuver_demos import DemonstrationLoss
+        imitation = DemonstrationLoss(args.demonstrations, args.seed)
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "config.json"), "w") as config_file:
+        json.dump(vars(args), config_file, indent=2)
 
     #collector: run policy in env, stop after 300 bacthes (each batch: 10 000 steps)
     collector = SyncDataCollector(env, policy, device=device, storing_device=device,
@@ -173,8 +309,10 @@ def main():
     #open log and write column names, start clock and frame counter
     log_f = open(os.path.join(out, "log.csv"), "w", newline="")
     log = csv.writer(log_f)
+    diagnostic_columns = ["target_within_frame_mse", "healthy_target_within_frame_mse",
+                          "value_mse_preupdate", "healthy_value_mse_preupdate"] if args.critic_study else []
     log.writerow(["iter", "frames", "mean_episode_reward", "success_rate",
-                  "frac_faulty", "seconds", "loss_actor", "loss_critic"])
+                  "frac_faulty", "seconds", "loss_actor", "loss_critic", *diagnostic_columns])
     t0 = time.time()
     frames = 0
 
@@ -191,6 +329,7 @@ def main():
         with torch.no_grad():
             loss_module.value_estimator(td, params=loss_module.critic_network_params,
                                         target_params=loss_module.target_critic_network_params)
+            diagnostics = study_diagnostics(td) if args.critic_study else []
             # Faulty robots' actions were overwritten inside the env, so their
             # sampled actions never happened. Zero their advantage so they give
             # no policy-gradient signal. (Their value targets are still valid.)
@@ -211,6 +350,8 @@ def main():
                 sub = buffer.sample()
                 l = loss_module(sub)
                 loss = l["loss_objective"] + l["loss_critic"] + l["loss_entropy"]
+                if imitation is not None:
+                    loss = loss + imitation(policy)
                 loss.backward()
                 # clip actor and critic separately so a large critic gradient
                 # doesn't shrink the policy update
@@ -232,10 +373,12 @@ def main():
         sr = success.mean().item() if success.numel() else float("nan")
         secs = time.time() - t0
         log.writerow([it, frames, mean_rew, sr, frac_faulty, round(secs, 1),
-                      l["loss_objective"].item(), l["loss_critic"].item()])
+                      l["loss_objective"].item(), l["loss_critic"].item(), *diagnostics])
         log_f.flush()
         print(f"iter {it:4d} | frames {frames:>10,} | ep_reward {mean_rew:8.2f} | "
               f"success {sr:5.2f} | faulty {frac_faulty:.2f} | critic {l['loss_critic'].item():7.3f} | {secs/60:6.1f} min", flush=True)
+        if it + 1 == args.save_at_iter:
+            torch.save(policy.state_dict(), os.path.join(out, f"policy_{frames}.pt"))
         if it % 10 == 0:
             torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
 

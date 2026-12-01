@@ -1,14 +1,19 @@
 """VMAS Transport scenario with injected robot faults.
 
-At every episode reset, robots are marked "faulty". A faulty robot ignores its
-policy for the whole episode and instead acts randomly, stays still ("frozen"),
-or pushes the package away from the goal ("adversarial").
+At reset, the scenario chooses which robots have their commands overridden
+for the episode. A frozen drive commands zero force and the robot can still
+move through contact. The other overrides apply random forces or drive the
+robot to the goal side of the package to push it away from the goal.
 
 Scenario kwargs (pass to vmas.make_env / VmasEnv):
     p_fault       probability each robot is faulty in an episode (default 0.25)
     n_faulty      if set (int), exactly this many random robots are faulty;
                   overrides p_fault (used for evaluation curves)
-    fault_mode    "random" | "frozen" | "adversarial"  (default "random")
+    fault_mode    "random" | "frozen" | "adversarial" | "balanced" (default "random")
+                  Balanced episodes draw uniformly among a clean team and a
+                  single frozen, random, or adversarial robot. The affected
+                  robot is uniform across the team. This setting ignores
+                  p_fault and max_faulty and is incompatible with n_faulty.
     obs_faults    if True, every robot also observes the fault flags of the
                   whole team (the "oracle knows who is broken" variant)
     max_faulty    cap on faulty robots per episode when using p_fault
@@ -17,6 +22,9 @@ Scenario kwargs (pass to vmas.make_env / VmasEnv):
                   behind the package (side facing away from the goal)
                   (default 10; set 0 to disable). Without it MAPPO barely learns.
 Plus the usual Transport kwargs: n_agents, package_mass, package_width, ...
+
+Per-robot info includes the active fault_mode as a scalar (0 healthy,
+1 frozen, 2 random, 3 adversarial).
 
 Defaults differ from stock VMAS Transport: package_mass=10 and a 0.3 x 0.3
 package (stock: mass 50, 0.15 x 0.15). With stock values 4 robots move the
@@ -28,6 +36,9 @@ number of pushing robots (~0.21 / 0.39 / 0.54 / 0.66 units per 100 steps for
 import torch
 import vmas
 from vmas.scenarios.transport import Scenario as Transport
+
+
+FAULT_CODES = {"frozen": 1, "random": 2, "adversarial": 3}
 
 
 class FaultyTransport(Transport):
@@ -42,9 +53,15 @@ class FaultyTransport(Transport):
         kwargs.setdefault("package_mass", 10)
         kwargs.setdefault("package_width", 0.3)
         kwargs.setdefault("package_length", 0.3)
-        assert self.fault_mode in ("random", "frozen", "adversarial")
+        if self.fault_mode not in (*FAULT_CODES, "balanced"):
+            raise ValueError(f"Unknown fault mode: {self.fault_mode}")
+        if self.fault_mode == "balanced" and self.n_faulty is not None:
+            raise ValueError("Balanced episodes choose their own fault count; omit n_faulty.")
         world = super().make_world(batch_dim, device, **kwargs)
         self.faulty = torch.zeros(batch_dim, n_agents, dtype=torch.bool, device=device)
+        self.episode_fault_mode = torch.full(
+            (batch_dim,), FAULT_CODES.get(self.fault_mode, 0), dtype=torch.long, device=device
+        )
         return world
 
     # ---------- fault sampling ----------
@@ -88,30 +105,44 @@ class FaultyTransport(Transport):
                 a.pkg_dist = d.clone()
             else:
                 a.pkg_dist[env_index] = d[env_index]
-        if env_index is None:
-            self.faulty = self._sample_faults(self.world.batch_dim)
+        rows = slice(None) if env_index is None else [env_index]
+        count = self.world.batch_dim if env_index is None else 1
+        if self.fault_mode == "balanced":
+            device = self.world.device
+            modes = torch.randint(4, (count,), device=device)
+            victims = torch.randint(len(self.world.agents), (count, 1), device=device)
+            mask = torch.zeros(count, len(self.world.agents), dtype=torch.bool, device=device)
+            mask.scatter_(1, victims, modes.ne(0).unsqueeze(1))
+            self.episode_fault_mode[rows] = modes
+            self.faulty[rows] = mask
         else:
-            self.faulty[env_index] = self._sample_faults(1)[0]
+            self.faulty[rows] = self._sample_faults(count)
 
     # ---------- fault behaviour (runs every step, after the policy acts) ----------
+    def _opposing_force(self, agent):
+        pkg = self.packages[0]
+        away = pkg.state.pos - pkg.goal.state.pos
+        away = away / (away.norm(dim=-1, keepdim=True) + 1e-6)
+        target = pkg.state.pos - away * 0.12
+        to_target = target - agent.state.pos
+        d = to_target.norm(dim=-1, keepdim=True)
+        direction = torch.where(d > 0.05, to_target / (d + 1e-6), away)
+        return direction * agent.action.u_range_tensor
+
     def process_action(self, agent):
         i = self.world.agents.index(agent)
         m = self.faulty[:, i].unsqueeze(-1)
         u = agent.action.u
-        if self.fault_mode == "random":
+        if self.fault_mode in ("random", "balanced"):
             bad = (torch.rand_like(u) * 2 - 1) * agent.action.u_range_tensor
+            if self.fault_mode == "balanced":
+                modes = self.episode_fault_mode.unsqueeze(-1)
+                bad = torch.where(modes == FAULT_CODES["random"], bad, torch.zeros_like(u))
+                bad = torch.where(modes == FAULT_CODES["adversarial"], self._opposing_force(agent), bad)
         elif self.fault_mode == "frozen":
             bad = torch.zeros_like(u)
-        else:  # adversarial: push the package away from the goal
-            pkg = self.packages[0]
-            away = pkg.state.pos - pkg.goal.state.pos
-            away = away / (away.norm(dim=-1, keepdim=True) + 1e-6)
-            # move to the goal side of the package, then push outward
-            target = pkg.state.pos - away * 0.12
-            to_target = target - agent.state.pos
-            d = to_target.norm(dim=-1, keepdim=True)
-            direction = torch.where(d > 0.05, to_target / (d + 1e-6), away)
-            bad = direction * agent.action.u_range_tensor
+        else:
+            bad = self._opposing_force(agent)
         agent.action.u = torch.where(m, bad, u)
 
     # ---------- reward ----------
@@ -136,6 +167,7 @@ class FaultyTransport(Transport):
         on_goal = torch.stack([p.on_goal for p in self.packages], dim=1).all(-1)
         return {
             "faulty": self.faulty[:, i].float(),
+            "fault_mode": (self.episode_fault_mode * self.faulty[:, i]).float(),
             "success": on_goal.float(),
         }
 
