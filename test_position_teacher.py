@@ -8,7 +8,7 @@ import vmas
 from tensordict.nn import InteractionType, set_interaction_type
 
 from actor_memory import initialize_from_nominal
-from evaluate_critic_study import evaluate
+from teacher_rollout import evaluate
 from position_teacher import BURST_LENGTH, HINT_KEY, HINT_WIDTH, BurstTransport, team_hint
 from train import make_env, make_policy
 

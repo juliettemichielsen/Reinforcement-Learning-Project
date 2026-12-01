@@ -1,5 +1,6 @@
 """Check the reset boundary, fault window, victim exclusion, and imitation gradient."""
 from argparse import Namespace
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -7,7 +8,8 @@ from unittest.mock import patch
 
 import torch
 
-from maneuver_demos import DEMO_FRAMES, DemonstrationLoss, recovery_mask
+from demonstration_study import DEMO_FRAMES, FRAMES_PER_BATCH, TOTAL_FRAMES, ppo_iterations, validated_run_config
+from maneuver_demos import DemonstrationLoss, load_demonstrations, recovery_mask
 from train import make_env, make_policy
 
 
@@ -23,6 +25,27 @@ class DemonstrationTests(unittest.TestCase):
         self.assertEqual(triggered.tolist(), [True, False, False, False, False])
         self.assertEqual(use[0].tolist(), [True, False, True, True])
         self.assertFalse(use[1:].any())
+
+    def test_demonstrations_count_toward_the_same_total_budget(self):
+        self.assertEqual(ppo_iterations("ordinary") * FRAMES_PER_BATCH, TOTAL_FRAMES)
+        self.assertEqual(ppo_iterations("demonstrated") * FRAMES_PER_BATCH + DEMO_FRAMES, TOTAL_FRAMES)
+
+    def test_resuming_rejects_duplicate_batch_even_with_correct_final_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "config.json").write_text(json.dumps({}))
+            frames = list(range(FRAMES_PER_BATCH, TOTAL_FRAMES + 1, FRAMES_PER_BATCH))
+            frames[0] = frames[1]
+            (run / "log.csv").write_text("frames\n" + "\n".join(map(str, frames)))
+            with self.assertRaisesRegex(ValueError, "Incomplete training log"):
+                validated_run_config(run, 201, "ordinary")
+
+    def test_empty_demonstration_bank_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bank = Path(tmp) / "bank.pt"
+            torch.save(dict(frames=DEMO_FRAMES, healthy=torch.zeros(0, 4, dtype=torch.bool)), bank)
+            with self.assertRaisesRegex(ValueError, "three healthy robots"):
+                load_demonstrations(bank)
 
     def test_only_executed_healthy_actions_enter_supervision(self):
         args = Namespace(n_agents=4, seed=999, device="cpu", fault_mode="balanced", obs_faults=False,

@@ -1,6 +1,5 @@
 """Train the paired demonstration study and publish complete runs atomically."""
 import argparse
-import csv
 import json
 import os
 from pathlib import Path
@@ -10,52 +9,42 @@ import tempfile
 
 import torch
 
-from evaluate_critic_study import load_actor
-from maneuver_demos import DEMO_FRAMES, collect
-from run_budget_followup import EXTENDED
-from run_position_study import FRAMES_PER_BATCH, OUTPUT, ROOT, SEEDS
+from demonstration_study import (ARMS, DEMO_FRAMES, FRAMES_PER_BATCH, PARENTS, ROOT, SEEDS, STUDY,
+                                 ppo_iterations, validated_run_config)
+from maneuver_demos import collect
+from teacher_rollout import load_actor
 from train import make_env
-
-STUDY = OUTPUT / "demonstrations"
-ARMS = ("ordinary", "demonstrated")
-FRESH = (731407, 731417)
-BUDGET = 600_000
 
 
 def make_bank(seed, parent):
     dest = STUDY / f"examples_s{seed}.pt"
-    if not dest.exists():
-        torch.set_num_threads(1)
-        torch.use_deterministic_algorithms(True)
-        actor, cfg = load_actor(parent, "cpu")
-        cfg.seed = 20_000 + seed
-        env = make_env(cfg, cfg.num_envs, "cpu")
-        try:
-            data = collect(actor, env, DEMO_FRAMES)
-        finally:
-            env.close()
-        with tempfile.TemporaryDirectory(dir=STUDY) as tmp:
-            stage = Path(tmp) / dest.name
-            torch.save(data, stage)
-            os.link(stage, dest)
-        print(f"Seed {seed} collected {int(data['healthy'].sum())} healthy actions in {data['frames']} frames",
-              flush=True)
+    if dest.exists():
+        return dest
+    torch.set_num_threads(1)
+    torch.use_deterministic_algorithms(True)
+    actor, cfg = load_actor(parent, "cpu")
+    cfg.seed = 20_000 + seed
+    env = make_env(cfg, cfg.num_envs, "cpu")
+    try:
+        data = collect(actor, env, DEMO_FRAMES)
+    finally:
+        env.close()
+    with tempfile.TemporaryDirectory(dir=STUDY) as tmp:
+        stage = Path(tmp) / dest.name
+        torch.save(data, stage)
+        os.link(stage, dest)
+    print(f"Seed {seed} collected {int(data['healthy'].sum())} healthy actions in {data['frames']} frames",
+          flush=True)
     return dest
 
 
 def train_one(seed, arm):
-    parent = EXTENDED / f"type_side_s{seed}"
+    parent = PARENTS / f"type_side_s{seed}"
     dest = STUDY / f"{arm}_s{seed}"
     demo = arm == "demonstrated"
-    iterations = (BUDGET - (DEMO_FRAMES if demo else 0)) // FRAMES_PER_BATCH
+    iterations = ppo_iterations(arm)
     if dest.exists():
-        with (dest / "log.csv").open() as f:
-            logs = list(csv.DictReader(f))
-        cfg = json.loads((dest / "config.json").read_text())
-        if (cfg["seed"] != seed + 10_000 or bool(cfg["demonstrations"]) != demo or
-                len(logs) != iterations or int(logs[-1]["frames"]) != iterations * FRAMES_PER_BATCH or
-                not (dest / "policy.pt").is_file()):
-            raise ValueError(f"Incomplete or mismatched run {dest}")
+        validated_run_config(dest, seed, arm)
         return
     examples = make_bank(seed, parent) if demo else None
     with tempfile.TemporaryDirectory(dir=STUDY, prefix=f".{dest.name}-") as tmp:
@@ -75,6 +64,11 @@ def train_one(seed, arm):
         if result.returncode:
             raise RuntimeError(log.read_text()[-5000:])
         log.rename(run / log.name)
+        config_path = run / "config.json"
+        config = json.loads(config_path.read_text())
+        config["run_name"] = str(dest.relative_to(ROOT))
+        config_path.write_text(json.dumps(config, indent=2) + "\n")
+        validated_run_config(run, seed, arm)
         run.rename(dest)
     print(f"Completed {dest.name}", flush=True)
 

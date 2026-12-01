@@ -1,5 +1,6 @@
 """Evaluate both final actors without the scripted maneuver on the fresh layout bank."""
 import argparse
+import csv
 import os
 from pathlib import Path
 import tempfile
@@ -7,20 +8,52 @@ import time
 
 import torch
 
-from evaluate_critic_study import evaluate, load_actor
-from evaluate_position_study import evaluate_checkpoint
-from position_teacher import BURST_LENGTH, active_contact
-from report_position_study import write_csv
-from run_demonstration_study import ARMS, BUDGET, DEMO_FRAMES, EXTENDED, FRESH, STUDY
-from run_position_study import EPISODES, FRAMES_PER_BATCH, SEEDS
+from demonstration_study import (ARMS, CONDITIONS, EPISODES, HORIZON, LAYOUT_SEEDS, PARENTS,
+                                 PRIMARY, SEEDS, STUDY, ppo_iterations, write_csv)
+from teacher_rollout import evaluate, load_actor
+from position_teacher import BURST_LENGTH, active_contact, crate_side
 from watch import push_policy
+
+
+FIELDS = ("training_seed", "arm", "side_hidden", "layout_seed", "scene", "mode", "onset",
+          "victim", "side_at_onset", "delivered", "steps_capped")
+
+
+def evaluate_checkpoint(run, arm, seed, output):
+    actor, config = load_actor(run, "cpu")
+    if (config.seed, config.fault_hint, config.n_iters) != (seed + 10_000, "type_side", ppo_iterations(arm)):
+        raise ValueError(f"Checkpoint does not match the locked protocol: {run}")
+    with output.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        for layout_seed in LAYOUT_SEEDS:
+            for mode, onset in CONDITIONS:
+                # Side ablation is a within-checkpoint test of the primary endpoint.
+                masks = [False, True] if (mode, onset) == PRIMARY else [False]
+                for hidden in masks:
+                    sides = []
+
+                    def record_side(step, env, victims):
+                        if step == onset and mode != "clean":
+                            side = crate_side(env.scenario)[torch.arange(EPISODES), victims]
+                            sides.extend(side.int().tolist())
+
+                    victims, times = evaluate(actor, config, EPISODES, layout_seed, mode, onset,
+                                              HORIZON, "cpu", fault_steps=BURST_LENGTH,
+                                              hide_side=hidden, before_action=record_side)
+                    for scene, (victim, time) in enumerate(zip(victims, times, strict=True)):
+                        side = sides[scene] if sides and time > onset else ""
+                        writer.writerow(dict(training_seed=config.seed, arm=config.fault_hint, side_hidden=int(hidden),
+                                             layout_seed=layout_seed, scene=scene, mode=mode, onset=onset,
+                                             victim=victim if mode != "clean" else "", side_at_onset=side,
+                                             delivered=int(time <= HORIZON), steps_capped=min(time, HORIZON)))
 
 
 def action_errors(seed, runs):
     actors = [load_actor(path, "cpu")[0] for path in runs]
-    parent, cfg = load_actor(EXTENDED / f"type_side_s{seed}", "cpu")
+    parent, cfg = load_actor(PARENTS / f"type_side_s{seed}", "cpu")
     records = []
-    for layout_seed in FRESH:
+    for layout_seed in LAYOUT_SEEDS:
         finished = torch.zeros(EPISODES, dtype=torch.bool)
         first_contact = torch.zeros_like(finished)
         targets = mask = None
@@ -73,11 +106,9 @@ def main():
             runs.append(run)
             dest = run / "fresh_scenes.csv"
             if not dest.exists():
-                steps = BUDGET - (DEMO_FRAMES if arm == "demonstrated" else 0)
                 with tempfile.TemporaryDirectory(dir=run) as tmp:
                     stage = Path(tmp) / dest.name
-                    evaluate_checkpoint(run, "type_side", seed+10_000, stage,
-                                        expected_iterations=steps//FRAMES_PER_BATCH, layout_seeds=FRESH)
+                    evaluate_checkpoint(run, arm, seed, stage)
                     os.link(stage, dest)
         dest = STUDY / f"action_error_s{seed}.csv"
         if not dest.exists():

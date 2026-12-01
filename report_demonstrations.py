@@ -2,14 +2,57 @@
 import csv
 import hashlib
 import json
-from pathlib import Path
+import math
 import statistics
+from itertools import product
+from typing import NamedTuple
 
-import torch
+from demonstration_study import (ARMS, CONDITIONS, EPISODES, HORIZON, LAYOUT_SEEDS,
+                                 PARENTS, PRIMARY, ROOT, SEEDS, STUDY, validated_run_config, write_csv)
+from maneuver_demos import load_demonstrations
 
-from report_position_study import CONDITIONS, PRIMARY, interval, read_scenes, write_csv
-from run_demonstration_study import ARMS, BUDGET, DEMO_FRAMES, EXTENDED, FRESH, STUDY
-from run_position_study import EPISODES, FRAMES_PER_BATCH, ROOT, SEEDS
+# Two-sided 95% Student t critical value for the five planned training pairs.
+T975_DF4 = 2.7764451051977987
+
+
+def interval(values):
+    if len(values) != len(SEEDS):
+        raise ValueError("Expected one contrast for every training seed")
+    mean = statistics.mean(values)
+    half = T975_DF4 * statistics.stdev(values) / math.sqrt(len(values))
+    return mean, mean - half, mean + half
+
+
+class Scene(NamedTuple):
+    victim: str
+    side_at_onset: str
+    delivered: int
+
+
+def read_scenes(run, seed):
+    with (run / "fresh_scenes.csv").open(newline="") as stream:
+        groups = {}
+        for row in csv.DictReader(stream):
+            key = (row["mode"], int(row["onset"]), int(row["side_hidden"]))
+            group = groups.setdefault(key, {})
+            scene = int(row["layout_seed"]), int(row["scene"])
+            if (row["arm"], int(row["training_seed"])) != ("type_side", seed + 10_000) or scene in group:
+                raise ValueError(f"Unexpected arm, seed or duplicate layout in {run}")
+            delivery, steps = int(row["delivered"]), int(row["steps_capped"])
+            if delivery not in (0, 1) or not 1 <= steps <= HORIZON or (not delivery and steps != HORIZON):
+                raise ValueError(f"Invalid delivery outcome in {run}")
+            victim, side = row["victim"], row["side_at_onset"]
+            clean = row["mode"] == "clean"
+            expected_sides = {""} if clean or steps <= key[1] else {"-1", "1"}
+            if victim not in ({""} if clean else {"0", "1", "2", "3"}) or side not in expected_sides:
+                raise ValueError(f"Invalid victim or onset geometry in {run}")
+            group[scene] = Scene(victim, side, delivery)
+    expected = {(m, t, 0) for m, t in CONDITIONS}
+    expected.add((*PRIMARY, 1))
+    bank = set(product(LAYOUT_SEEDS, range(EPISODES)))
+    if set(groups) != expected or any(set(group) != bank for group in groups.values()):
+        raise ValueError(f"Incomplete or unexpected test grid in {run}")
+    return groups
 
 
 def digest(path):
@@ -22,31 +65,18 @@ def read_csv(path):
 
 
 def check_training(seed, archived, hashes):
-    parent = EXTENDED / f"type_side_s{seed}" / "policy.pt"
+    parent = PARENTS / f"type_side_s{seed}" / "policy.pt"
     expected = archived[str(parent.relative_to(ROOT))]
     if digest(parent) != expected:
         raise ValueError(f"Changed parent checkpoint for {seed}")
     hashes[str(parent.relative_to(ROOT))] = expected
     bank = STUDY / f"examples_s{seed}.pt"
-    demos = torch.load(bank, weights_only=True, map_location="cpu")
-    mask = demos["healthy"]
-    if (demos["frames"] != DEMO_FRAMES or not mask.sum(1).eq(3).all() or not demos["hint"][..., 2].eq(1).all()
-            or not torch.isfinite(demos["target"][mask]).all() or not demos["target"][mask].abs().le(1.00001).all()):
-        raise ValueError("Invalid budget or expert targets")
+    labels = int(load_demonstrations(bank)["healthy"].sum())
     hashes[str(bank.relative_to(ROOT))] = digest(bank)
     configs = []
     for arm in ARMS:
         run = STUDY / f"{arm}_s{seed}"
-        cfg = json.loads((run / "config.json").read_text())
-        log = read_csv(run / "log.csv")
-        frames = BUDGET - (DEMO_FRAMES if arm == "demonstrated" else 0)
-        if ((ROOT / cfg["init_actor"]).resolve() != parent or cfg["seed"] != seed + 10_000 or
-                cfg["fault_hint"] != "type_side" or cfg["n_iters"] * FRAMES_PER_BATCH != frames
-                or len(log) != cfg["n_iters"] or int(log[-1]["frames"]) != frames):
-            raise ValueError(f"Unmatched initialization or budget in {run}")
-        source = (ROOT / cfg["demonstrations"]).resolve() if cfg["demonstrations"] else None
-        if source != (bank if arm == "demonstrated" else None):
-            raise ValueError(f"Unexpected source of supervision in {run}")
+        cfg = validated_run_config(run, seed, arm)
         for k in ("demonstrations", "n_iters", "run_name"):
             cfg.pop(k)
         configs.append(cfg)
@@ -55,7 +85,7 @@ def check_training(seed, archived, hashes):
             hashes[str(p.relative_to(ROOT))] = digest(p)
     if configs[0] != configs[1]:
         raise ValueError("Training settings differ beyond the specified treatment")
-    return int(mask.sum())
+    return labels
 
 
 def compare():
@@ -63,27 +93,33 @@ def compare():
     archived = json.loads((ROOT / "results/demonstrations/parents.json").read_text())
     for seed in SEEDS:
         labels = check_training(seed, archived, hashes)
-        ordinary, demo = [read_scenes(STUDY / f"{arm}_s{seed}", seed+10_000, "type_side",
-                                      "fresh_scenes.csv", layout_seeds=FRESH) for arm in ARMS]
+        ordinary, demo = [read_scenes(STUDY / f"{arm}_s{seed}", seed) for arm in ARMS]
         for mode, onset in CONDITIONS:
-            x, y = ordinary[mode, onset, 0], demo[mode, onset, 0]
-            if any(x[i][0] != y[i][0] or (onset == 0 and x[i][1] != y[i][1]) for i in x):
+            control = ordinary[mode, onset, 0]
+            treatment = demo[mode, onset, 0]
+            pairs = [(control[layout], treatment[layout]) for layout in control]
+            if any(a.victim != b.victim or (onset == 0 and a.side_at_onset != b.side_at_onset)
+                   for a, b in pairs):
                 raise ValueError("Unmatched victims or initial geometry")
-            a, b = sum(r[2] for r in x.values()), sum(r[2] for r in y.values())
-            gains = sum(y[i][2] > x[i][2] for i in x)
-            lost = sum(y[i][2] < x[i][2] for i in x)
-            cells.append(dict(seed=seed, fault=mode, onset=onset, layouts=len(x), ordinary=a,
-                              demonstrated=b, gained=gains, lost=lost, difference_pp=100*(b-a)/len(x)))
+            gained = sum(b.delivered > a.delivered for a, b in pairs)
+            lost = sum(b.delivered < a.delivered for a, b in pairs)
+            cells.append(dict(seed=seed, fault=mode, onset=onset, layouts=len(pairs),
+                              ordinary=sum(a.delivered for a, _ in pairs),
+                              demonstrated=sum(b.delivered for _, b in pairs), gained=gained, lost=lost,
+                              difference_pp=100 * (gained - lost) / len(pairs)))
         path = STUDY / f"action_error_s{seed}.csv"
         hashes[str(path.relative_to(ROOT))] = digest(path)
         scores = read_csv(path)
-        if (len(scores) != 2*len(FRESH) or {(int(r["seed"]), int(r["layout_seed"]), r["treatment"])
-                for r in scores} != {(seed, ix, arm) for ix in FRESH for arm in ARMS}):
+        if (len(scores) != 2*len(LAYOUT_SEEDS) or {(int(r["seed"]), int(r["layout_seed"]), r["treatment"])
+                for r in scores} != {(seed, ix, arm) for ix in LAYOUT_SEEDS for arm in ARMS}):
             raise ValueError("Incomplete action comparison")
-        for ix in FRESH:
+        for ix in LAYOUT_SEEDS:
             states = [int(r["healthy_actions"]) for r in scores if int(r["layout_seed"]) == ix]
             if min(states) < 1 or states[0] != states[1]:
                 raise ValueError("Actors scored on different counts of healthy decisions")
+        if any(int(r["components"]) != 2 * int(r["healthy_actions"])
+               or not math.isfinite(float(r["squared_error"])) or float(r["squared_error"]) < 0 for r in scores):
+            raise ValueError("Invalid action error totals")
         record = dict(seed=seed, training_examples=labels)
         for arm in ARMS:
             rows = [r for r in scores if r["treatment"] == arm]
@@ -149,19 +185,19 @@ def main():
     for r, g in zip(primary, agreement, strict=True):
         lines.append(f"| {r['seed']} | {g['training_examples']} | {r['ordinary']}/{r['layouts']} | "
                      f"{r['demonstrated']}/{r['layouts']} | {r['difference_pp']:+.2f} |")
-    lines += ["", f"Each seed used the same {len(FRESH)*EPISODES} fresh layouts. The paired 95% intervals "
+    lines += ["", f"Each seed used the same {len(LAYOUT_SEEDS)*EPISODES} fresh layouts. The paired 95% intervals "
               "describe variation across five training seeds for this fixed layout bank and shared nominal "
               "initialization. The comparison tests the complete choice of how to spend the sample budget, "
               "including the smaller number of PPO updates in the demonstration condition."]
     (out / "RESULTS.md").write_text("\n".join(lines)+"\n")
     for filename in ("DEMONSTRATION_STUDY.md", "maneuver_demos.py", "train.py", "watch.py",
                      "run_demonstration_study.py", "evaluate_demonstrations.py", "report_demonstrations.py",
-                     "evaluate_position_study.py", "evaluate_critic_study.py", "position_teacher.py",
+                     "demonstration_study.py", "teacher_rollout.py", "position_teacher.py",
                      "faulty_transport.py"):
         hashes[filename] = digest(ROOT / filename)
     (out / "manifest.json").write_text(json.dumps(dict(pass_fault=ok_fault, pass_healthy=ok_healthy,
-                                            pass_student=decision, layout_seeds=FRESH, sha256=hashes), indent=2)+"\n")
-    print("\n".join(lines))
+                                            pass_student=decision, layout_seeds=LAYOUT_SEEDS, sha256=hashes), indent=2)+"\n")
+    print(out / "RESULTS.md")
 
 
 if __name__ == "__main__":
