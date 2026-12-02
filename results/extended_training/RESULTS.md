@@ -24,7 +24,7 @@ From the repository root, with the project dependencies installed, run the follo
 
 ```sh
 python -m zipfile -e results/extended_training/episodes.zip position_study/extended_training/holdout_900
-python report_extended_training.py
+python -m experiments.extended_training.report
 ```
 
-The three regenerated tables appear in `position_study/extended_training/holdout_900/`. To retrain the policies, use the [training protocol](../../TRAINING_SCOPE.md).
+The three regenerated tables appear in `position_study/extended_training/holdout_900/`. To retrain the policies, use the [training protocol](../../experiments/extended_training/README.md).

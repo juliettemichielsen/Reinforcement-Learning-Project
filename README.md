@@ -4,14 +4,38 @@
 
 Four robots learn to deliver a crate when a teammate's drive fails. With the same student training budget, students of longer-trained teachers delivered about 12 percentage points more often than direct MAPPO under two unfamiliar fault schedules. Healthy-only and fault-trained teachers produced similar gains. [Extended results and episode data](results/extended_training/RESULTS.md)
 
-Open [Robot_Team_Recovery.html](Robot_Team_Recovery.html) in a browser from a downloaded checkout to explore the illustrated briefing. GitHub's file view shows its source.
+Open [Robot_Team_Recovery.html](docs/Robot_Team_Recovery.html) in a browser from a downloaded checkout to explore the illustrated briefing. GitHub's file view shows its source.
 
-| Experiment | Results |
+## Where to work
+
+| Directory | What belongs here |
 |---|---|
-| Can a local student learn the teacher's push? | [Student versus direct training](results/students/RESULTS.md) |
-| Do explicit fault hints affect the student's response? | [Hints on and off](results/hint_ablation/RESULTS.md) |
-| Does the teacher need to experience failures? | [Matched teacher comparison](results/teacher_exposure/RESULTS.md) |
-| Does additional teacher or student practice help? | [Training budgets and direct controls](results/extended_training/RESULTS.md) |
+| [transport/](transport/) | The simulator, fault behavior, policies, training loop, and tools for evaluating or watching a team. |
+| [experiments/](experiments/) | One folder per research question. Each contains its protocol and commands for training, evaluation, and reporting. |
+| [tests/](tests/) | Checks for the simulator, teacher, student, and experiment design. |
+| [runs/](runs/) | Baseline checkpoints you can load and watch. Study runners write their checkpoints and intermediate data under `position_study/`. |
+| [results/](results/) | Published tables, figures, and episode data grouped by study. |
+| [docs/](docs/) | The interactive illustrated briefing. |
+
+### Find an experiment
+
+| Question | Protocol and code | Findings |
+|---|---|---|
+| Can demonstrations teach the team to push from behind the crate? | [Demonstrations](experiments/demonstrations/) | [Teacher results](results/demonstrations/RESULTS.md) |
+| Can a student learn that push from its own observations? | [Students](experiments/students/) | [Student versus direct training](results/students/RESULTS.md) |
+| Do the teacher’s fault hints matter? | [Hint ablation](experiments/hint_ablation/) | [Hints on and off](results/hint_ablation/RESULTS.md) |
+| Does the teacher need to experience failures? | [Teacher exposure](experiments/teacher_exposure/) | [Matched teacher comparison](results/teacher_exposure/RESULTS.md) |
+| Does more teacher or student practice help? | [Extended training](experiments/extended_training/) | [Training budgets and direct controls](results/extended_training/RESULTS.md) |
+
+Run commands from the repository root. With Python 3.12, you can install the dependencies, run the tests, and watch a saved policy.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover
+python -m transport.watch --run baseline --n_faulty 1
+```
+
+To extend a study, start with its protocol and follow the commands in order. For a new comparison, add a sibling folder under `experiments/`. Reuse the shared seeds and reporting helpers in [protocol.py](experiments/protocol.py) and the checkpoint and training helpers in [training.py](experiments/training.py).
 
 **ELEN E6885 Reinforcement Learning: Final Project**
 
@@ -35,18 +59,6 @@ pick up the slack?
 - Broken robots ignore their brain, and we leave them out of the learning,
   since their moves weren't really chosen by the brain.
 
-## Files
-
-| File | What it does |
-| --- | --- |
-| `faulty_transport.py` | The game itself: robots, box, goal, points, and which robots are broken |
-| `train.py` | Teaches the robots. Saves the result in `runs/<name>/` |
-| `evaluate.py` | Tests a trained team with 0, 1, 2, 3 broken robots and makes the plot |
-| `watch.py` | Shows an animation of the robots |
-| `runs/baseline/` | A team trained **without** broken robots |
-| `runs/fault_trained/` | A team trained **with** 25% broken robots |
-| `results/` | Test results (table + plot) |
-
 The game is built on [VMAS](https://github.com/proroklab/vectorizedmultiagentsimulator),
 a fast multi-robot simulator, and its "Transport" task.
 
@@ -57,35 +69,35 @@ square = box (turns green when it reaches the goal), green circle = goal.
 
 **1. Before learning vs. after learning**
 ```
-python watch.py --policy random      # untrained robots: they flail, the box barely moves
-python watch.py --policy push        # simple hand-written rules: go behind the box, push
-python watch.py --run baseline       # trained robots: they learned this from points alone
+python -m transport.watch --policy random      # untrained robots: they flail, the box barely moves
+python -m transport.watch --policy push        # simple hand-written rules: go behind the box, push
+python -m transport.watch --run baseline       # trained robots: they learned this from points alone
 ```
 
 **2. Break some robots**
 ```
-python watch.py --run baseline --n_faulty 1                           # one robot frozen
-python watch.py --run baseline --n_faulty 2                           # two frozen: slower, may not make it
-python watch.py --run baseline --n_faulty 1 --fault_mode random       # broken robot wanders around
-python watch.py --run baseline --n_faulty 1 --fault_mode adversarial  # broken robot pushes the box back
+python -m transport.watch --run baseline --n_faulty 1                           # one robot frozen
+python -m transport.watch --run baseline --n_faulty 2                           # two frozen: slower, may not make it
+python -m transport.watch --run baseline --n_faulty 1 --fault_mode random       # broken robot wanders around
+python -m transport.watch --run baseline --n_faulty 1 --fault_mode adversarial  # broken robot pushes the box back
 ```
 
 **3. Compare the two trained teams on the exact same situation**
 ```
-python watch.py --run baseline      --n_faulty 1 --seed 3
-python watch.py --run fault_trained --n_faulty 1 --seed 3
+python -m transport.watch --run baseline      --n_faulty 1 --seed 3
+python -m transport.watch --run fault_trained --n_faulty 1 --seed 3
 ```
 
 **4. Different layouts and longer episodes**
 ```
-python watch.py --run baseline --n_faulty 1 --seed 7                  # new starting positions
-python watch.py --run baseline --n_faulty 2 --steps 1000              # give a slow team more time
-python watch.py --run baseline --n_faulty 2 --seed 2 --steps 1000 --fault_mode adversarial
+python -m transport.watch --run baseline --n_faulty 1 --seed 7                  # new starting positions
+python -m transport.watch --run baseline --n_faulty 2 --steps 1000              # give a slow team more time
+python -m transport.watch --run baseline --n_faulty 2 --seed 2 --steps 1000 --fault_mode adversarial
 ```
 
 **5. Save a GIF (for slides or the report)**
 ```
-python watch.py --run baseline --n_faulty 1 --save demo.gif
+python -m transport.watch --run baseline --n_faulty 1 --save demo.gif
 ```
 
 Options you can mix (always put a space before each `--`):
@@ -103,8 +115,8 @@ Options you can mix (always put a space before each `--`):
 ## Train a team
 
 ```
-python train.py --p_fault 0    --run_name baseline        # no broken robots
-python train.py --p_fault 0.25 --run_name fault_trained   # 25% broken robots
+python -m transport.train --p_fault 0    --run_name baseline        # no broken robots
+python -m transport.train --p_fault 0.25 --run_name fault_trained   # 25% broken robots
 ```
 
 Each run takes about 15 minutes on a 2-core CPU (faster on GPU). Progress prints
@@ -114,21 +126,21 @@ every iteration. The "success" column there is only a rough training number; use
 More experiments:
 
 ```
-python train.py --p_fault 0.25 --obs_faults --run_name fault_oracle      # robots know who is broken
-python train.py --p_fault 0.25 --no_mask    --run_name fault_nomask      # don't leave broken robots out of learning
-python train.py --p_fault 0.25 --seed 1     --run_name fault_trained_s1  # repeat with another seed
+python -m transport.train --p_fault 0.25 --obs_faults --run_name fault_oracle      # robots know who is broken
+python -m transport.train --p_fault 0.25 --no_mask    --run_name fault_nomask      # don't leave broken robots out of learning
+python -m transport.train --p_fault 0.25 --seed 1     --run_name fault_trained_s1  # repeat with another seed
 ```
 
 ## Test a team
 
 ```
-python evaluate.py --runs baseline fault_trained
+python -m transport.evaluate --runs baseline fault_trained
 ```
 
 This creates `results/eval.csv` and `results/success_vs_faults.png`.
 
 
-## Results so far (1 run each, CPU)
+## Original baseline results (one run per condition, CPU)
 
 | Broken robots | Trained without faults | Trained with faults |
 | --- | --- | --- |
@@ -141,9 +153,4 @@ This creates `results/eval.csv` and `results/success_vs_faults.png`.
 Success = the box reached the goal within 300 steps, over 200 test games.
 For comparison, simple hand-written rules get about 38% with nobody broken.
 
-So far, training with broken robots has **not** helped yet. Next steps: longer
-GPU runs, several seeds, and letting robots know who is broken.
-
-## Learning a recovery maneuver from demonstrations
-
-See the [experiment protocol](DEMONSTRATION_STUDY.md) and [paired results](results/demonstrations/RESULTS.md) for the comparison on 400 fresh layouts.
+In this initial comparison, the fault-trained team delivered less often than the healthy-trained team. The five studies above follow up on this result.
