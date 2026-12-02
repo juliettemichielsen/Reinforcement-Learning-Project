@@ -16,7 +16,7 @@ Under the unfamiliar faults, students of longer-trained teachers finished 112–
 
 The primary comparison asks how much extra time the faults cost on the same layouts. The faults added 188.7 actions for students of healthy-only teachers and 187.8 actions for students of fault-trained teachers. The estimated benefit of teacher fault experience was 0.9 actions saved (paired 95% interval −24.6 to +26.3). The experiment supports a general crate-handling benefit from teaching. Transfer of a distinct recovery skill remains uncertain. These intervals describe variation over training seeds on this fixed layout bank. [Paired effects](full_effects.csv) · [Scores for each seed and condition](full_scores.csv)
 
-The shared 20M starting policy delivered 53.0% of healthy crates by action 300 on the development layouts. The 1.87M checkpoint from the same run delivered 65.5%. Both teacher groups used the planned final checkpoint. [Development-layout outcomes](healthy_development_delivery.csv)
+The shared 20M starting policy delivered 53.0% of healthy crates by action 300 on the development layouts. The 1.87M checkpoint from the same run delivered 65.5%. Both teacher groups used the planned final checkpoint. The development table pairs all six checkpoints on one row per layout. Each value is the first delivery action, with 901 marking an unfinished delivery. [Development-layout outcomes](healthy_development_delivery.csv)
 
 ## Rebuild the tables
 

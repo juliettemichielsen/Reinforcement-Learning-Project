@@ -1,23 +1,20 @@
 """Compare the prespecified fault delays for matched teachers and students."""
 
 import argparse
-import csv
 import statistics
 from collections import defaultdict
 from itertools import product
 
-from demonstration_study import SEEDS, write_csv
+from demonstration_study import SEEDS, interval, read_csv, write_csv
 from evaluate_extended_training import LAYOUTS, RESULTS
 from evaluate_teacher_exposure import CASES, OOD
-from report_demonstrations import interval
 from run_teacher_exposure import ARMS
 
 NAMES = [name for name, _, _ in CASES]
 
 
 def outcomes(path, signatures):
-    with path.open() as stream:
-        rows = list(csv.DictReader(stream))
+    rows = read_csv(path)
     times = defaultdict(list)
     examples = set()
     for r in rows:

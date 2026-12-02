@@ -1,6 +1,8 @@
 """Fixed training budgets, layout bank and output conventions for the paper experiment."""
 import csv
 import json
+import math
+import statistics
 from itertools import product
 from pathlib import Path
 
@@ -45,6 +47,23 @@ def validated_run_config(run, seed, arm):
     if (ROOT / config["init_actor"]).resolve() != parent or source != bank:
         raise ValueError(f"Unexpected initialization or demonstration source in {run}")
     return config
+
+
+# Two-sided 95% Student t critical value for the five planned training pairs.
+T975_DF4 = 2.7764451051977987
+
+
+def interval(values):
+    if len(values) != len(SEEDS):
+        raise ValueError("Expected one contrast for every training seed")
+    mean = statistics.mean(values)
+    half = T975_DF4 * statistics.stdev(values) / math.sqrt(len(values))
+    return mean, mean - half, mean + half
+
+
+def read_csv(path):
+    with path.open(newline="") as stream:
+        return list(csv.DictReader(stream))
 
 
 def write_csv(path, records):

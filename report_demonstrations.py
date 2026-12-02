@@ -1,6 +1,5 @@
 """Compute the locked decisions from complete paired scene files and training logs."""
 import csv
-import hashlib
 import json
 import math
 import statistics
@@ -8,19 +7,9 @@ from itertools import product
 from typing import NamedTuple
 
 from demonstration_study import (ARMS, CONDITIONS, EPISODES, HORIZON, LAYOUT_SEEDS,
-                                 PARENTS, PRIMARY, ROOT, SEEDS, STUDY, validated_run_config, write_csv)
+                                 PARENTS, PRIMARY, ROOT, SEEDS, STUDY, interval, read_csv, validated_run_config, write_csv)
 from maneuver_demos import load_demonstrations
-
-# Two-sided 95% Student t critical value for the five planned training pairs.
-T975_DF4 = 2.7764451051977987
-
-
-def interval(values):
-    if len(values) != len(SEEDS):
-        raise ValueError("Expected one contrast for every training seed")
-    mean = statistics.mean(values)
-    half = T975_DF4 * statistics.stdev(values) / math.sqrt(len(values))
-    return mean, mean - half, mean + half
+from study_training import sha
 
 
 class Scene(NamedTuple):
@@ -55,24 +44,15 @@ def read_scenes(run, seed):
     return groups
 
 
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def read_csv(path):
-    with path.open(newline="") as f:
-        return list(csv.DictReader(f))
-
-
 def check_training(seed, archived, hashes):
     parent = PARENTS / f"type_side_s{seed}" / "policy.pt"
     expected = archived[str(parent.relative_to(ROOT))]
-    if digest(parent) != expected:
+    if sha(parent) != expected:
         raise ValueError(f"Changed parent checkpoint for {seed}")
     hashes[str(parent.relative_to(ROOT))] = expected
     bank = STUDY / f"examples_s{seed}.pt"
     labels = int(load_demonstrations(bank)["healthy"].sum())
-    hashes[str(bank.relative_to(ROOT))] = digest(bank)
+    hashes[str(bank.relative_to(ROOT))] = sha(bank)
     configs = []
     for arm in ARMS:
         run = STUDY / f"{arm}_s{seed}"
@@ -82,7 +62,7 @@ def check_training(seed, archived, hashes):
         configs.append(cfg)
         for filename in ("policy.pt", "config.json", "log.csv", "fresh_scenes.csv"):
             p = run / filename
-            hashes[str(p.relative_to(ROOT))] = digest(p)
+            hashes[str(p.relative_to(ROOT))] = sha(p)
     if configs[0] != configs[1]:
         raise ValueError("Training settings differ beyond the specified treatment")
     return labels
@@ -108,7 +88,7 @@ def compare():
                               demonstrated=sum(b.delivered for _, b in pairs), gained=gained, lost=lost,
                               difference_pp=100 * (gained - lost) / len(pairs)))
         path = STUDY / f"action_error_s{seed}.csv"
-        hashes[str(path.relative_to(ROOT))] = digest(path)
+        hashes[str(path.relative_to(ROOT))] = sha(path)
         scores = read_csv(path)
         if (len(scores) != 2*len(LAYOUT_SEEDS) or {(int(r["seed"]), int(r["layout_seed"]), r["treatment"])
                 for r in scores} != {(seed, ix, arm) for ix in LAYOUT_SEEDS for arm in ARMS}):
@@ -194,7 +174,7 @@ def main():
                      "run_demonstration_study.py", "evaluate_demonstrations.py", "report_demonstrations.py",
                      "demonstration_study.py", "teacher_rollout.py", "position_teacher.py",
                      "faulty_transport.py"):
-        hashes[filename] = digest(ROOT / filename)
+        hashes[filename] = sha(ROOT / filename)
     (out / "manifest.json").write_text(json.dumps(dict(pass_fault=ok_fault, pass_healthy=ok_healthy,
                                             pass_student=decision, layout_seeds=LAYOUT_SEEDS, sha256=hashes), indent=2)+"\n")
     print(out / "RESULTS.md")

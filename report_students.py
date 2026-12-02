@@ -1,22 +1,15 @@
 """Make the student paper tables from paired episode outcomes and action errors."""
 
-import csv
-import hashlib
 import json
 import math
 from itertools import product
 from statistics import mean
 
-from demonstration_study import CONDITIONS, EPISODES, HORIZON, PRIMARY, ROOT, SEEDS, STUDY, write_csv
-from report_demonstrations import interval
+from demonstration_study import CONDITIONS, EPISODES, HORIZON, PRIMARY, ROOT, SEEDS, STUDY, interval, read_csv, write_csv
+from study_training import relative, sha
 from run_student_study import ARMS, FRESH, NOMINAL, OUTPUT, source_teacher, verify
 
 ROLES = (*ARMS, "teacher")
-
-
-def read_rows(path):
-    with path.open(newline="") as stream:
-        return list(csv.DictReader(stream))
 
 
 def tables():
@@ -28,7 +21,7 @@ def tables():
             verify(OUTPUT / f"{arm}_s{seed}", arm, seed)
         run = OUTPUT / f"eval_s{seed}"
         groups = {}
-        for r in read_rows(run / "scenes.csv"):
+        for r in read_csv(run / "scenes.csv"):
             key = r["role"], (r["mode"], int(r["onset"]))
             layout = int(r["layout"]), int(r["scene"])
             group = groups.setdefault(key, {})
@@ -57,7 +50,7 @@ def tables():
             row["gained_vs_direct"] = sum(student[i][2] > direct[i][2] for i in bank)
             row["lost_vs_direct"] = sum(student[i][2] < direct[i][2] for i in bank)
             counts.append(row)
-        records = read_rows(run / "actions.csv")
+        records = read_csv(run / "actions.csv")
         expected = set(product(ARMS, FRESH))
         if (
             len(records) != len(expected)
@@ -220,7 +213,7 @@ def main():
     references = json.loads((STUDY / "results/manifest.json").read_text())["sha256"]
     for seed in SEEDS:
         source = source_teacher(seed) / "policy.pt"
-        if references[str(source.relative_to(ROOT))] != hashlib.sha256(source.read_bytes()).hexdigest():
+        if references[relative(source)] != sha(source):
             raise ValueError(f"Unrecognized source teacher for seed {seed}")
         paths.extend([source, OUTPUT / f"eval_s{seed}/scenes.csv", OUTPUT / f"eval_s{seed}/actions.csv"])
         paths.extend(
@@ -236,7 +229,7 @@ def main():
         meaningful_gain=fault_pass,
         healthy_guardrail=healthy_pass,
         within_teacher_margin=teacher_pass,
-        sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
+        sha256={relative(p): sha(p) for p in paths},
     )
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("\n".join(lines))

@@ -1,14 +1,12 @@
 """Check paired layouts and training provenance, then report the fixed delivery contrasts."""
 
-import csv
 import json
 from itertools import product
 from statistics import mean
 
-from demonstration_study import EPISODES, HORIZON, PARENTS, ROOT, SEEDS, write_csv
+from demonstration_study import EPISODES, HORIZON, PARENTS, ROOT, SEEDS, interval, read_csv, write_csv
 from evaluate_teacher_exposure import CASES, LAYOUTS, OOD, affected_robots
 from maneuver_demos import load_demonstrations
-from report_demonstrations import interval
 from run_student_study import NOMINAL
 from run_teacher_exposure import ARMS, OUTPUT
 from study_training import relative, sha, validate
@@ -105,8 +103,7 @@ def verify_settings(seed):
 
 
 def read_holdout(run, seed, arm, role, layouts):
-    with (run / "holdout.csv").open() as f:
-        rows = list(csv.DictReader(f))
+    rows = read_csv(run / "holdout.csv")
     expected = set(product(NAMES, LAYOUTS, range(EPISODES)))
     seen = set()
     wins = dict.fromkeys(NAMES, 0)

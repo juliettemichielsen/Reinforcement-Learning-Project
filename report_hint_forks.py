@@ -1,23 +1,16 @@
 """Summarize paired changes in delivery, command vectors, and crate progress."""
 
-import csv
-import hashlib
 import json
 import math
 from itertools import product
 from statistics import mean
 
-from demonstration_study import EPISODES, HORIZON, ROOT, SEEDS, write_csv
+from demonstration_study import EPISODES, HORIZON, ROOT, SEEDS, interval, read_csv, write_csv
 from evaluate_hint_forks import LAYOUTS, ONSETS, RESULTS
-from report_demonstrations import interval
+from study_training import relative, sha
 from run_student_study import OUTPUT, NOMINAL, source_teacher, verify
 
 ROLES = ("real", "masked")
-
-
-def read(path):
-    with path.open(newline="") as stream:
-        return list(csv.DictReader(stream))
 
 
 def indexed(rows, seed, onset):
@@ -38,7 +31,7 @@ def summarize():
         real = OUTPUT / f"student_s{seed}"
         masked = OUTPUT / f"masked_s{seed}"
         for path in (ROOT / NOMINAL, teacher, real / "policy.pt"):
-            if hashlib.sha256(path.read_bytes()).hexdigest() != original[str(path.relative_to(ROOT))]:
+            if sha(path) != original[relative(path)]:
                 raise ValueError(f"Checkpoint differs from original student study: {path}")
         files.extend([teacher, real / "policy.pt", masked / "policy.pt"])
         configs = []
@@ -54,7 +47,7 @@ def summarize():
         directory = RESULTS / f"eval_s{seed}"
         scene_file, probe_file = directory / "delivery_forks.csv", directory / "push_probe.csv"
         files.extend([scene_file, probe_file])
-        outcomes, probes = read(scene_file), read(probe_file)
+        outcomes, probes = read_csv(scene_file), read_csv(probe_file)
         for onset in ONSETS:
             delivery, probe = indexed(outcomes, seed, onset), indexed(probes, seed, onset)
             for layout, scene in product(LAYOUTS, range(EPISODES)):
@@ -259,7 +252,7 @@ def main():
         seeds=SEEDS,
         layouts=LAYOUTS,
         onsets=ONSETS,
-        sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+        sha256={relative(p): sha(p) for p in files},
     )
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("\n".join(lines))
