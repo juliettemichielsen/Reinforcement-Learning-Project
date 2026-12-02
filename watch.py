@@ -13,9 +13,6 @@ import json
 import os
 import torch
 import vmas
-import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation
-from matplotlib.patches import Circle, Rectangle
 
 from faulty_transport import FaultyTransport
 
@@ -38,6 +35,10 @@ def push_policy(agent, pkg):
 
 
 def main():
+    import matplotlib.pyplot as plt
+    from matplotlib.animation import FuncAnimation
+    from matplotlib.patches import Circle, Rectangle
+
     p = argparse.ArgumentParser()
     p.add_argument("--policy", default="random", choices=["random", "push"])
     p.add_argument("--n_faulty", type=int, default=0)

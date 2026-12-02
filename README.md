@@ -1,5 +1,18 @@
 # Robots That Cover for Broken Teammates
 
+## Teacher and student experiments
+
+Four robots learn to deliver a crate when a teammate's drive fails. With the same student training budget, students of longer-trained teachers delivered about 12 percentage points more often than direct MAPPO under two unfamiliar fault schedules. Healthy-only and fault-trained teachers produced similar gains. [Extended results and episode data](results/extended_training/RESULTS.md)
+
+Open [Robot_Team_Recovery.html](Robot_Team_Recovery.html) in a browser from a downloaded checkout to explore the illustrated briefing. GitHub's file view shows its source.
+
+| Experiment | Results |
+|---|---|
+| Can a local student learn the teacher's push? | [Student versus direct training](results/students/RESULTS.md) |
+| Do explicit fault hints affect the student's response? | [Hints on and off](results/hint_ablation/RESULTS.md) |
+| Does the teacher need to experience failures? | [Matched teacher comparison](results/teacher_exposure/RESULTS.md) |
+| Does additional teacher or student practice help? | [Training budgets and direct controls](results/extended_training/RESULTS.md) |
+
 **ELEN E6885 Reinforcement Learning: Final Project**
 
 ## The idea
@@ -130,3 +143,7 @@ For comparison, simple hand-written rules get about 38% with nobody broken.
 
 So far, training with broken robots has **not** helped yet. Next steps: longer
 GPU runs, several seeds, and letting robots know who is broken.
+
+## Learning a recovery maneuver from demonstrations
+
+See the [experiment protocol](DEMONSTRATION_STUDY.md) and [paired results](results/demonstrations/RESULTS.md) for the comparison on 400 fresh layouts.
