@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f7ef"><meta name="color-scheme" content="light"><title>When a robot teammate fails · Team briefing</title>
+<style>
+:root{--bg:#f8f7ef;--card:#fffef9;--ink:#192d27;--muted:#475d53;--green:#136952;--dark:#183f34;--light:#e8efdf;--line:#cdd5c6;--rust:#9c4c30;--sand:#f1ebdc;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 var(--sans);-webkit-font-smoothing:antialiased}button,input{font:inherit}
+a{color:var(--green);text-underline-offset:.18em}a:hover{text-decoration-thickness:2px}
+button{cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,h4,p,figure,dl,dd{margin:0}
+.mast{border-bottom:1px solid var(--line)}
+.mast-inner,.layout{max-width:1460px;padding-left:clamp(18px,4.5vw,72px);padding-right:clamp(18px,4.5vw,72px);margin:auto}
+.mast-inner{min-height:65px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;letter-spacing:-.025em;font-size:16px;font-weight:720}.brand svg{width:28px;height:28px}
+.date{color:var(--muted);font:550 11px/1.4 var(--mono);letter-spacing:.055em}
+.layout{display:grid;grid-template-columns:172px minmax(0,1fr);gap:clamp(25px,4.3vw,70px);align-items:start;padding-top:clamp(25px,3.3vw,48px);padding-bottom:40px}
+.rail{position:sticky;top:19px}.rail-label,.chapter-no,.tiny,.lab-title{font:650 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.105em}
+.rail-label{color:var(--muted);display:block;margin:3px 0 15px 9px}
+.rail nav{display:grid;gap:5px}
+.rail nav a{display:flex;align-items:center;gap:12px;padding:10px 9px;text-decoration:none;color:var(--muted);font-size:14px;line-height:1.35;border-radius:4px;border-left:3px solid transparent}
+.rail nav a span{font:500 11px var(--mono)}.rail nav a[aria-current=step]{background:var(--light);border-color:var(--green);color:var(--dark);font-weight:700}
+.rail nav a:hover{background:#eef1e7;color:var(--green)}
+.page{min-width:0}.chapter{min-width:0;scroll-margin:16px;outline:none}
+.chapter-no{color:var(--green);margin-bottom:10px}
+h1,.chapter>h2{font:400 clamp(35px,3.8vw,57px)/1.08 var(--serif);letter-spacing:-.048em;text-wrap:balance}
+h3{font-size:clamp(19px,1.65vw,24px);line-height:1.23;letter-spacing:-.035em}
+.lede{margin:14px 0 22px;max-width:51em;font-size:clamp(16px,1.42vw,20px);line-height:1.55;color:var(--muted)}
+.lede strong,.note strong,.take strong{color:var(--ink)}
+.tiny{color:var(--green);margin-bottom:6px}
+.scene-grid{display:grid;grid-template-columns:1.25fr .80fr;gap:clamp(20px,2.2vw,38px);align-items:start;margin-top:24px}
+.scene-grid .transport-scene figcaption{font:normal 13px/1.5 var(--sans);color:var(--muted);min-height:3em;margin:8px 0 0}
+.faults{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.faults button,.choice button{background:var(--card);color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;border:1px solid #9dab9d;border-radius:5px;padding:8px 11px}
+.faults button[aria-pressed=true],.choice button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}.faults button:hover,.choice button:hover{border-color:var(--green)}
+.world-list{display:grid;gap:13px}.world-list dt{font-weight:700;letter-spacing:-.015em}.world-list dd{font-size:15px;color:var(--muted);line-height:1.52;margin-top:2px}
+.take{margin:22px 0 0;border-left:4px solid var(--green);background:#e7efe3;padding:14px 18px;font-size:16px;line-height:1.5;border-radius:0 4px 4px 0}
+.card{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:clamp(14px,2vw,26px);min-width:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:13px}.role{padding:15px 18px;border:1px solid var(--line);border-top:3px solid #af713d;background:var(--card);border-radius:5px}.role.student{border-top-color:var(--green)}.role h3{font-size:20px;margin:0 0 5px}.role p,.body-copy,.note{font-size:15px;line-height:1.55;color:var(--muted)}.role p+p{margin-top:6px}
+.diagram-line{display:grid;grid-template-columns:1fr 26px 1.5fr 26px 1fr;gap:6px;align-items:stretch;margin:20px 0 16px}
+.diagram-line .node{border-radius:7px;border:1px solid var(--line);padding:12px 14px;background:var(--card);font-size:14px;color:var(--muted)}
+.node strong{display:block;color:var(--ink);font-size:15px;font-weight:680;margin-bottom:2px}.diagram-line .node:nth-of-type(3){background:#ebf2e7;border-color:#a7c8b1}
+.conn{align-self:center;text-align:center;color:var(--green);font-size:23px;line-height:1}
+.chapter details.info,.chapter details.refs{margin:13px 0 0;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 14px}
+details.info>summary,details.refs>summary{cursor:pointer;padding:10px 0;color:var(--green);font-size:14px;font-weight:650}
+.details-body{padding:0 1px 14px;color:var(--muted);font-size:14px;line-height:1.6}.details-body p+p{margin-top:9px}
+.ref-list{padding:0 0 12px 16px;margin:0}.ref-list li{font-size:13px;padding:2px 0}.refs a{overflow-wrap:anywhere}
+.milestones{border-left:2px solid #b6c7b6;margin:3px 0 15px 6px;padding:0 0 0 16px}.milestones p{margin:7px 0;color:var(--muted);font-size:15px}
+.status-line{margin-bottom:18px;border-radius:5px;border-left:4px solid var(--rust);background:#f3eddf;padding:12px 16px;color:#564535;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.tip{color:var(--muted);font-size:13px}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}
+.plan-card{border:1px solid var(--line);border-radius:5px;background:var(--card);padding:15px 17px}
+.plan-card h3{font-size:17px;margin:0 0 5px}
+.plan-card p{font-size:14px;color:var(--muted);line-height:1.52}.plan-card p+p{margin-top:5px}
+.plan-card strong{color:var(--ink)}
+.subhead{margin:22px 0 7px;font-size:21px}
+.loop-list{margin:16px 0;padding:0;list-style:none;counter-reset:loop;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.loop-list li{min-width:0;counter-increment:loop;position:relative;display:grid;grid-template-columns:33px 1fr;column-gap:10px;border:1px solid var(--line);background:var(--card);padding:16px;border-radius:7px}
+.loop-list li:before{content:counter(loop);font:650 16px/30px var(--mono);background:var(--light);text-align:center;border-radius:50%;width:30px;height:30px;color:var(--green)}
+.loop-list h3{font-size:17px;margin-bottom:4px}.loop-list p{font-size:14px;color:var(--muted);line-height:1.55}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.metric-grid .card{padding:15px 18px}.metric-grid h3{font-size:17px;margin-bottom:6px}.metric-grid p{font-size:14px;line-height:1.6;color:var(--muted)}
+.foot-nav{display:none;border-top:1px solid var(--line);margin:24px 0 0;padding:15px 0 0;align-items:center;justify-content:space-between;gap:16px}.js .foot-nav{display:flex}.foot-nav a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:14px;font-weight:650}.foot-nav a.next{margin-left:auto;background:var(--dark);color:white;padding:9px 14px;border-radius:5px}.foot-nav a.prev{color:var(--muted)}.foot-nav a.next:hover{background:var(--green)}
+.skip{position:absolute;top:6px;left:6px;z-index:9;transform:translateY(-150%);background:white;padding:6px 10px}.skip:focus{transform:translateY(0)}
+@media(max-width:980px){.layout{grid-template-columns:145px minmax(0,1fr);gap:24px}.rail nav a{font-size:13px;gap:9px}.scene-grid{grid-template-columns:1.05fr .8fr;gap:16px}.diagram-line{grid-template-columns:1fr 15px 1.25fr 15px 1fr;gap:5px}}
+@media(max-width:760px){.mast-inner{min-height:55px}.brand{font-size:14px}.date{font-size:10px}.layout{display:block;padding-top:14px}.rail{position:static;margin:0 0 22px}.rail-label{display:none}.rail nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.rail nav a{padding:6px;font-size:12px;gap:6px}.rail nav a span{font-size:10px}.scene-grid{grid-template-columns:1.1fr .9fr}.chapter-no{margin-bottom:6px}.lede{margin:10px 0 16px}}
+@media(max-width:590px){.scene-grid,.roles,.metric-grid,.plan-grid,.split,.loop-list{grid-template-columns:1fr}.scene-grid{gap:14px}.scene-grid .transport-scene figcaption{min-height:auto}.world-list{gap:9px}.diagram-line{grid-template-columns:1fr;gap:2px}.diagram-line .conn{transform:rotate(90deg);font-size:15px}.diagram-line .node{padding:8px 12px}.role{padding:12px 14px}.roles{gap:8px}.take{font-size:15px}.loop-list{gap:8px}.loop-list li{padding:12px}.date .course{display:none}.scene-grid .field-label{font-size:19px}}
+@media(max-width:370px){.rail nav a{gap:4px;font-size:11px}.faults button{font-size:12px;padding:7px}.brand{font-size:13px}}
+@media print{body{background:white;font-size:10pt}.rail,.foot-nav,.skip,.faults,.date,.choice,.no-print{display:none!important}.mast-inner,.layout{padding:0}.layout,.chapter[hidden]{display:block!important}.chapter{break-before:page;page-break-before:always}.chapter:first-child{break-before:auto;page-break-before:auto}.chapter{padding:15px 0}.chapter>h2,h1{font-size:25pt}.lede{font-size:12pt}.chapter h3{break-after:avoid}.card,.plan-card,.role,.metric-grid,.loop-list li,figure{break-inside:avoid}.chapter details.refs{display:none}.chapter [data-rm-frame][hidden]{display:block!important}.mast{padding-bottom:3px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style><style>
+  .transport-scene {
+    margin: 0;
+    color: #314f4a;
+  }
+  .transport-scene__field {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    background: #f3f3e9;
+    border: 1px solid #c8d0c1;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  .transport-scene__field .field-label {
+    font: 500 15px/1.1 ui-monospace, "SFMono-Regular", Consolas, monospace;
+    fill: #354c48;
+    letter-spacing: -.3px;
+  }
+  .transport-scene__field .field-callout {
+    fill: none;
+    stroke: #7e8e82;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .transport-scene figcaption {
+    margin-block-start: .5rem;
+    font-size: .78rem;
+    line-height: 1.45;
+    color: #485b53;
+  }
+
+
+#robot-interface { --ri-ink:#192d27; --ri-teal:#136952; --ri-paper:#f8f7ef; --ri-rule:#c8cfc3; color:var(--ri-ink); display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr); gap:clamp(1.3rem,4vw,3rem); align-items:start; }
+#robot-interface * { box-sizing:border-box; }
+#robot-interface h3 { font-size:clamp(1.05rem,2vw,1.35rem); margin:0 0 .4rem; color:var(--ri-ink); }
+#robot-interface p { margin:.35rem 0 .9rem; line-height:1.45; }
+#robot-interface .ri-fields { margin:.9rem 0 .7rem; }
+#robot-interface .ri-field { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:0 .5rem; border-top:1px solid var(--ri-rule); padding:.55rem 0; }
+#robot-interface .ri-field:last-child { border-bottom:1px solid var(--ri-rule); }
+#robot-interface .ri-field dt { grid-column:1 / -1; display:grid; grid-template-columns:3rem minmax(0,1fr); gap:.5rem; align-items:baseline; font-weight:650; }
+#robot-interface .ri-pos { font:500 .82rem/1.35 ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--ri-teal); }
+#robot-interface .ri-field dd { margin:0; grid-column:2; line-height:1.38; color:#40574b; font-size:.92em; }
+#robot-interface .ri-widget { min-width:0; border:1px solid var(--ri-rule); border-radius:.45rem; background:var(--ri-paper); padding:clamp(.8rem,2vw,1.25rem); }
+#robot-interface .ri-plane { width:min(100%,15rem); aspect-ratio:1; background-color:#fffef8; margin:.7rem auto .75rem; position:relative; border:1px solid var(--ri-rule); border-radius:.2rem; overflow:hidden; }
+#robot-interface .ri-plane::before, #robot-interface .ri-plane::after { background:#9eaea0; content:""; position:absolute; }
+#robot-interface .ri-plane::before { left:8%; right:8%; top:50%; height:1px; }
+#robot-interface .ri-plane::after { top:8%; bottom:8%; left:50%; width:1px; }
+#robot-interface .ri-tick { position:absolute; z-index:1; font:500 .68rem/1 ui-monospace,SFMono-Regular,Consolas,monospace; color:#466053; }
+#robot-interface .ri-left { left:4%; top:54%; } #robot-interface .ri-right { right:3%; top:54%; }
+#robot-interface .ri-up { top:3.5%; left:53%; } #robot-interface .ri-down { bottom:3.5%; left:53%; }
+#robot-interface .ri-origin { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:.5rem; height:.5rem; z-index:3; border-radius:50%; background:var(--ri-ink); }
+#robot-interface .ri-arrow { position:absolute; top:50%; left:50%; z-index:2; background:var(--ri-teal); height:3px; margin-top:-1.5px; transform-origin:0 50%; width:31.5%; }
+#robot-interface .ri-arrow::after { content:""; position:absolute; top:50%; right:0; width:.52rem; height:.52rem; border:solid var(--ri-teal); border-width:2.5px 2.5px 0 0; transform:translateY(-50%) rotate(45deg); }
+#robot-interface .ri-arrow[hidden] { display:none; }
+#robot-interface .ri-sliders { display:grid; gap:.35rem; }
+#robot-interface .ri-slider-row { display:grid; grid-template-columns:5.8rem minmax(2rem,1fr) 3.15rem; align-items:center; gap:.5rem; }
+#robot-interface .ri-slider-row label { font-weight:600; font-size:.91rem; }
+#robot-interface input[type=range] { width:100%; min-width:0; margin:0; height:30px; accent-color:var(--ri-teal); cursor:pointer; }
+#robot-interface output { text-align:right; white-space:nowrap; font:.88rem ui-monospace,SFMono-Regular,Consolas,monospace; }
+#robot-interface .ri-examples { display:flex; gap:.45rem; flex-wrap:wrap; margin-top:.55rem; }
+#robot-interface button { appearance:none; background:#fffef8; color:var(--ri-teal); border:1px solid #8da899; border-radius:.25rem; font:inherit; font-size:.9rem; padding:.35rem .65rem; min-height:2.3rem; cursor:pointer; }
+#robot-interface button:hover { background:#e9eee3; }
+#robot-interface :is(button,input):focus-visible { outline:2px solid var(--ri-teal); outline-offset:3px; }
+#robot-interface .ri-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+@media(max-width:740px) { #robot-interface { grid-template-columns:minmax(0,1fr); } }
+@media print { #robot-interface { grid-template-columns:1fr 1fr; gap:1rem; } #robot-interface .ri-widget, #robot-interface .ri-field { break-inside:avoid; } #robot-interface .ri-examples { display:none; } #robot-interface .ri-plane, #robot-interface .ri-plane * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+
+
+.rm-stage{--rm-ink:#192b27;--rm-teal:#136952;--rm-rust:#a04a2f;--rm-line:#d6dacf;box-sizing:border-box;max-width:58rem;margin:1.4rem 0;color:var(--rm-ink);background:#fcfaf4;border:1px solid var(--rm-line);border-radius:1rem;padding:clamp(.8rem,2.4vw,1.4rem)}
+.rm-stage *{box-sizing:border-box}
+.rm-stage figcaption{color:var(--rm-ink);font:700 1.08rem/1.35 system-ui,sans-serif;margin:0 0 .6rem}
+.rm-stage .rm-controls{display:none}
+.rm-stage[data-enhanced] .rm-controls{display:flex;gap:.4rem;flex-wrap:wrap;margin:.75rem 0}
+.rm-stage button{appearance:none;flex:1 1 7.6rem;margin:0;border:1px solid #a8b7ac;border-radius:.45rem;background:#fffefa;color:var(--rm-ink);padding:.5rem .55rem;min-height:44px;font:650 .86rem/1.25 system-ui,sans-serif;cursor:pointer;text-align:center}
+.rm-stage button[aria-pressed=true]{color:#fff;background:var(--rm-teal);border-color:var(--rm-teal)}
+.rm-stage button:hover{border-color:var(--rm-teal)}
+.rm-stage button:focus-visible{outline:3px solid var(--rm-rust);outline-offset:3px}
+.rm-stage .rm-frame{padding:.25rem 0 0;margin:0}
+.rm-stage .rm-frame + .rm-frame{margin-top:1rem}
+.rm-stage[data-enhanced] .rm-frame + .rm-frame{margin-top:0}
+.rm-stage .rm-frame[hidden]{display:none}
+.rm-stage svg{display:block;width:100%;height:auto;max-height:15rem;border:1px solid var(--rm-line);border-radius:.55rem;background:#f6f5eb}
+.rm-stage .rm-caption{font:400 .94rem/1.5 system-ui,sans-serif;margin:.65rem 0 .3rem;color:#2e443b}
+.rm-stage .rm-caption strong{color:var(--rm-ink)}
+.rm-stage .rm-key{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:.85rem 0 0;padding:0;list-style:none;color:#3b5047;font:500 .8rem/1.5 system-ui,sans-serif}
+.rm-stage .rm-key li{display:flex;align-items:center;gap:.35rem;margin:0;padding:0;list-style:none}
+.rm-stage .rm-icon{box-sizing:border-box;display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;width:.94rem;height:.94rem;font:700 .83rem/1 system-ui,sans-serif;border:1px solid #233c32;color:white}
+.rm-stage .rm-icon-good{background:#21795a;border-radius:50%}
+.rm-stage .rm-icon-bad{background:#a04a2f;border-radius:50%}
+.rm-stage .rm-icon-box{width:.92rem;height:.8rem;background:#c6994f;border:1px solid #795d32;border-radius:.12rem}
+.rm-stage .rm-note{margin:.8rem 0 0;font:400 .87rem/1.5 system-ui,sans-serif;color:#3b5047}
+.rm-stage .rm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media print{.rm-stage{break-inside:auto;font-size:90%}.rm-stage .rm-controls,.rm-stage[data-enhanced] .rm-controls{display:none}.rm-stage .rm-frame[hidden]{display:block!important}.rm-stage .rm-frame{break-inside:avoid;margin-top:.6rem!important}.rm-stage svg{max-height:9rem}.rm-stage{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+.r7 { --r7-green:#16664f;--r7-muted:#506257;--r7-line:#d8ded2;--r7-track:#e4e8df;color:#213c31;width:100%;max-width:58rem;font:400 1rem/1.42 system-ui,sans-serif;margin:1.1rem 0 1.5rem; }
+.r7 *, .r7 *::after, .r7 *::before {box-sizing:border-box}
+.r7 .r7-chart {position:relative;background:#fffef8;border:1px solid #ccd4c6;border-radius:.85rem;overflow:hidden}
+.r7 .r7-tools {display:flex;align-items:center;justify-content:space-between;gap:.4rem 1rem;flex-wrap:wrap;padding:.5rem clamp(.72rem,2vw,1.2rem);background:#f0f3e9;border-bottom:1px solid var(--r7-line)}
+.r7 .r7-tools p{margin:0;padding:0;font-size:.78rem;color:#4c6055}
+.r7 .r7-check {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.r7 .r7-tools label {display:inline-flex;gap:.48rem;align-items:center;cursor:pointer;min-height:36px;font-size:.81rem;font-weight:650;line-height:1.2;color:#234e3e}
+.r7 .r7-tools label::before {content:'';width:1.05rem;height:1.05rem;border:1.5px solid #688372;border-radius:.2rem;background:#fffef8;display:inline-grid;place-content:center}
+.r7 .r7-check:checked + .r7-tools label::before {content:'✓';font-size:.85rem;color:white;background:#16664f;border-color:#16664f}
+.r7 .r7-check:focus-visible + .r7-tools label,.r7 summary:focus-visible {outline:3px solid #a86a30;outline-offset:2px;border-radius:.2rem}
+.r7 table {border-collapse:collapse;width:100%;table-layout:fixed;margin:0;font-variant-numeric:tabular-nums}
+.r7 table th,.r7 table td {white-space:normal;vertical-align:middle;text-align:left}
+.r7 .r7-main col:nth-child(1) {width:35%}
+.r7 .r7-main col:nth-child(2),.r7 .r7-main col:nth-child(3){width:32.5%}
+.r7 table thead th {font-size:.8rem;line-height:1.23;font-weight:700;color:#3c5145;background:#fffef8}
+.r7 .r7-main thead th,.r7 .r7-main tbody tr:not(.r7-group)>*{padding:.65rem clamp(.72rem,2vw,1.2rem)}
+.r7 .r7-dot {width:.63rem;height:.63rem;display:inline-block;margin-right:.35rem;vertical-align:baseline;background:#5d7066;border-radius:2px}
+.r7 .r7-dot.r7-swatch-student {background:var(--r7-green)}
+.r7 .r7-main tbody tr:not(.r7-group)>* {border-top:1px solid #e7eae2}
+.r7 .r7-group th {padding:.4rem clamp(.72rem,2vw,1.2rem);font-size:.8rem;font-weight:670;color:#4a5e51;background:#f0f3e9;border-top:1px solid var(--r7-line)}
+.r7 .r7-main tbody th[scope=row]{font-weight:560;font-size:.94rem}
+.r7 .r7-primary>th[scope=row] {box-shadow:inset 3px 0 0 #69907c}
+.r7 .r7-primary>th small{display:block;font-weight:500;font-size:.7rem;color:#56715f}
+.r7 .r7-value {display:block;font-size:.97rem;font-weight:580;line-height:1.2}
+.r7 .r7-student .r7-value {color:#125b46;font-weight:700}
+.r7 .r7-track {display:block;height:5px;background:var(--r7-track);border-radius:3px;overflow:hidden;margin-top:.33rem;width:100%}
+.r7 .r7-track i {height:100%;display:block;background:#5d7066;border-radius:inherit}
+.r7 .r7-student .r7-track i{background:var(--r7-green)}
+.r7 .r7-gain {display:none;font-size:.74rem;color:#235d45;line-height:1.3;margin-top:.35rem}
+.r7 .r7-check:checked ~ .r7-main .r7-gain{display:block}
+.r7 .r7-details{margin:.7rem 0 0;padding:0;border:0;background:transparent}
+.r7 summary{cursor:pointer;width:fit-content;max-width:100%;min-height:40px;padding:.55rem 0;color:#17654e;font-size:.89rem;font-weight:650;line-height:1.4}
+.r7 summary::marker{font-size:.85em}
+.r7 .r7-details p{margin:0 0 .65rem;font-size:.84rem;line-height:1.48;color:var(--r7-muted);max-width:70ch}
+.r7 .r7-stats{font-size:.86rem;max-width:49rem}
+.r7 .r7-stats col:first-child{width:35%}.r7 .r7-stats col:nth-child(2){width:21%}.r7 .r7-stats col:last-child{width:44%}
+.r7 .r7-stats :is(th,td){padding:.38rem .6rem}
+.r7 .r7-stats tr+tr>*{border-top:1px solid #e3e7dc}
+.r7 .r7-stats tbody th[scope=row]{font-weight:550}
+.r7 .r7-stats td span{color:#526356;font-size:.81rem}
+.r7 .r7-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:500px){
+  .r7 .r7-main thead th,.r7 .r7-main tbody tr:not(.r7-group)>*{padding:.57rem .55rem}
+  .r7 .r7-group th{padding:.38rem .55rem}
+  .r7 .r7-tools{padding:.25rem .55rem;gap:.1rem .55rem}
+  .r7 .r7-tools p{font-size:.72rem}
+  .r7 .r7-tools label{font-size:.76rem;min-height:40px}
+  .r7 .r7-dot{width:.48rem;height:.48rem;margin-right:.22rem}
+  .r7 .r7-main thead th{font-size:.73rem}
+  .r7 .r7-main tbody th[scope=row]{font-size:.84rem}
+  .r7 .r7-stats :is(th,td){padding:.35rem .3rem}
+  .r7 .r7-stats :is(td,th){font-size:.76rem}
+}
+@media print{.r7 .r7-tools label,.r7 .r7-details:not([open]){display:none}.r7 .r7-track,.r7 .r7-group th{print-color-adjust:exact}}
+
+.chapter .rm-stage{margin:14px 0 0;max-width:none;border-radius:7px;background:var(--card)}.scene-grid .transport-scene__field .field-label{font-size:18px}.scene-grid .transport-scene__field{border-radius:5px}.chapter .rm-stage svg{max-height:215px}.diagram-line .node{align-content:center}.chapter .ri-widget,.chapter .r7-panel{background:var(--card)}@media(max-width:590px){.scene-grid .transport-scene__field .field-label{font-size:21px}}
+</style><style>
+.er-chart h3{margin-bottom:7px}
+.er-controls{display:flex;flex-wrap:wrap;gap:10px 18px;margin:17px 0 13px}
+.er-controls label{display:grid;gap:4px;max-width:100%;font-size:13px;font-weight:650}
+.er-controls select{min-width:0;max-width:100%;font:inherit;font-weight:450;border:1px solid #99ad9f;border-radius:4px;color:var(--ink);background:var(--card);padding:7px 10px}
+.er-controls select:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.er-bars,.er-pilot{border-collapse:collapse;width:100%;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
+.er-bars caption,.er-pilot caption{text-align:left;color:var(--muted);font-size:13px;padding:5px 0 9px}
+.er-bars th,.er-bars td,.er-pilot th,.er-pilot td{text-align:left;vertical-align:middle;border-bottom:1px solid var(--line);padding:7px 9px}
+.er-bars thead,.er-pilot thead{background:var(--light)}
+.er-bars tbody th,.er-pilot tbody th{font-weight:550}
+.er-bars td:last-child{width:42%}
+.er-reading{display:grid;grid-template-columns:minmax(25px,1fr) 6ch;gap:9px;align-items:center}
+.er-reading b{text-align:right;font-weight:650}
+.er-track{display:block;height:7px;background:#e3e9dd;border-radius:3px;overflow:hidden}
+.er-track i{height:100%;display:block;background:var(--green);border-radius:3px}
+.er-bars tr[data-arm=direct] .er-track i{background:#597368}
+.er-bars tr[data-arm=healthy] .er-track i{background:#8f713d}
+
+.er-guide{margin:12px 0 6px;color:var(--ink);font-size:14px;font-weight:600}
+.er-bars tr.er-best{background:#eef4e8}
+.er-bars .er-mark{display:inline-block;margin-left:.3em;padding:1px 5px;border:1px solid #aec3ac;border-radius:4px;vertical-align:middle;color:#194c38;font-size:11px;font-weight:650}
+
+.er-pilot{margin:10px 0}
+.er-pilot td,.er-pilot th:not(:first-child){text-align:right}
+.er-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:590px){.er-bars,.er-pilot{font-size:12px}.er-bars th,.er-bars td,.er-pilot th,.er-pilot td{padding:7px 4px}.er-bars td:last-child{width:28%}.er-reading{grid-template-columns:1fr;gap:2px}.er-reading b{text-align:left}.er-controls{gap:9px}.er-controls label{width:100%}}
+@media print{.er-controls{display:none}.chapter .er-bars,.er-pilot{break-inside:avoid}}
+
+</style></head><body>
+<a class="skip" href="#content">Skip to current chapter</a>
+<header class="mast"><div class="mast-inner"><a class="brand" href="#overview"><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#136952"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="23" r="3"/><circle cx="23" cy="6" r="3"/></g><circle cx="23" cy="23" r="3" fill="#b4613c"/><path d="m15 8 7 5-2 8-8 1-5-7Z" fill="#e2ce99" stroke="#244c3e" stroke-width="1.8"/></svg> Cooperative transport</a><p class="date"><span class="course">ELEN E6885 &nbsp; / &nbsp; </span>Dec 2, 2026</p></div></header>
+<div class="layout"><aside class="rail"><span class="rail-label">Team briefing</span><nav aria-label="Briefing chapters">
+<a href="#overview"><span>01</span>The task</a><a href="#robot"><span>02</span>One robot</a><a href="#method"><span>03</span>How we teach</a><a href="#findings"><span>04</span>What worked</a><a href="#new-results"><span>05</span>New results</a><a href="#next"><span>06</span>What to test</a><a href="#online"><span>07</span>Online learning</a>
+</nav></aside><main class="page" id="content" tabindex="-1">
+<section class="chapter" id="overview" aria-labelledby="title-task"><p class="chapter-no">01 / The task</p><h1 id="title-task">When a robot teammate fails</h1>
+<p class="lede">Four robots share one job. They have to push a crate onto a marked goal. <strong>Can the team still deliver when one robot loses control of its drive?</strong></p>
+<div class="scene-grid"><div><div class="faults" role="group" aria-label="Explore the four team conditions"><button type="button" data-fault="clean" aria-pressed="true">Healthy</button><button type="button" data-fault="frozen" aria-pressed="false">Drive loss</button><button type="button" data-fault="random" aria-pressed="false">Random thrust</button><button type="button" data-fault="opposing" aria-pressed="false">Opposing push</button></div><figure class="transport-scene">
+  <svg class="transport-scene__field" viewBox="0 0 720 270" role="img" aria-labelledby="transport-scene-title transport-scene-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="transport-scene-title">Four robots transport a crate toward a goal</title>
+    <desc id="transport-scene-desc">Four healthy robots around a crate with the goal to the right.</desc>
+    <defs>
+      <pattern id="transport-scene-paper" patternUnits="userSpaceOnUse" width="22" height="22">
+        <path d="M22 0H0V22" fill="none" stroke="#dbe1d4" stroke-width=".8"/>
+      </pattern>
+      <pattern id="transport-scene-major" patternUnits="userSpaceOnUse" width="110" height="110">
+        <path d="M110 0H0V110" fill="none" stroke="#cbd5c7" stroke-width=".9"/>
+      </pattern>
+      <g id="transport-scene-robot" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="2" cy="9" rx="27" ry="13" fill="#50665b" opacity=".13"/>
+        <path d="M-24 1A24 15 0 0 1 24 1V7A24 15 0 0 1-24 7Z" fill="var(--unit-side,#63a98f)" stroke="var(--unit-line,#316657)" stroke-width="1.7"/>
+        <ellipse cy="1" rx="24" ry="15" fill="var(--unit-top,#a0d9bb)" stroke="var(--unit-line,#316657)" stroke-width="1.7"/>
+        <path d="M-20 1C-19-4-14-8-8-9" fill="none" stroke="#fff" stroke-opacity=".77" stroke-width="2"/>
+        <path d="M-18 13l3 1m3 1 3 1" fill="none" stroke="var(--unit-line,#316657)" stroke-width="1.4"/>
+        <path d="M-6 1H6M2-3.5 8 1 2 5.5" fill="none" stroke="var(--unit-line,#316657)" stroke-width="2.4"/>
+      </g>
+    </defs>
+    <rect width="720" height="270" fill="#f3f3e9"/>
+    <rect width="720" height="270" fill="url(#transport-scene-paper)"/>
+    <rect width="720" height="270" fill="url(#transport-scene-major)"/>
+    <g fill="none" stroke="#a9b7a9" stroke-width="1">
+      <path d="M16 28V16h12m664 0h12v12M16 242v12h12m664 0h12v-12"/>
+    </g>
+    <!-- Each part of the diagram is illustrative. -->
+    <g>
+      <ellipse cx="578" cy="136" rx="60" ry="27" fill="#e2eddb" stroke="#688874" stroke-width="1.65"/>
+      <ellipse cx="578" cy="136" rx="50" ry="21.5" fill="none" stroke="#9bab90" stroke-dasharray="3 4"/>
+      <path d="M571 136h14m-7-3.7v7.4" fill="none" stroke="#75917b" stroke-width="1.4"/>
+      <path d="M351 163C407 192 460 187 490 172S536 146 555 142" fill="none" stroke="#6b8977" stroke-width="2.25" stroke-dasharray="2 6" stroke-linecap="round"/>
+      <path d="m550 139 8 2-5.5 6" fill="none" stroke="#6b8977" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g>
+      <use href="#transport-scene-robot" transform="translate(268 103)"/>
+      <use href="#transport-scene-robot" transform="translate(237 151)"/>
+    </g>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="m277 157 62 32 64-38-60-26Z" fill="#6e7860" opacity=".12"/>
+      <path d="m278 121 62 26 55-33-62-24Z" fill="#ece0bd" stroke="#766747" stroke-width="1.8"/>
+      <path d="m278 121 62 26v36l-62-27Z" fill="#d7bf93" stroke="#766747" stroke-width="1.8"/>
+      <path d="m340 147 55-33v36l-55 33Z" fill="#bfa378" stroke="#766747" stroke-width="1.8"/>
+      <g fill="none" stroke="#98815d" stroke-width="1.1">
+        <path d="m298 109 63 25m-44-37 63 25m-101 28 61 26m.5-4 54-32"/>
+        <path d="m284 129 48 21v24l-48-21Zm62 20 43-26v23l-43 26Z"/>
+        <path d="m286 131 43 40m18-2 40-43"/>
+      </g>
+      <g fill="#897250">
+        <circle cx="283" cy="127.5" r="1.1"/><circle cx="335" cy="150" r="1.1"/>
+        <circle cx="335" cy="176.5" r="1.1"/><circle cx="284" cy="154.5" r="1.1"/>
+        <circle cx="345.5" cy="149" r="1.1"/><circle cx="390" cy="122.5" r="1.1"/>
+      </g>
+    </g>
+    <use href="#transport-scene-robot" transform="translate(293 184)"/>
+    <g style="--unit-top:#a0d9bb;--unit-side:#63a98f;--unit-line:#316657">
+      <use href="#transport-scene-robot" transform="translate(414 141)"/>
+      <g id="selected-unit-mark" transform="translate(414 141)">
+        <g data-symbol="opposing"></g>
+        <g data-symbol="frozen" style="display:none"><ellipse cy="1" rx="16" ry="9" fill="#efb18b"/><path d="M-4-3v9m8-9v9" stroke="#71472d" stroke-width="3.1"/></g>
+        <g data-symbol="random" style="display:none"><ellipse cy="1" rx="16" ry="9" fill="#efb18b"/><path d="m-11 4 5-7 5 7 6-7 6 3" stroke="#71472d" stroke-width="2.5" fill="none"/></g>
+      </g>
+    </g>
+    <g aria-hidden="true">
+      <path class="field-callout" d="M74 103h82l53 34"/>
+      <circle cx="209" cy="137" r="2.5" fill="#6a8376"/>
+      <text class="field-label" x="74" y="95">Healthy robots</text>
+      <path class="field-callout" d="M611 74h-15l-13 29"/>
+      <text class="field-label" x="618" y="79">Goal</text>
+      <path class="field-callout" d="m432 157 33 49h50"/>
+      <circle cx="432" cy="157" r="2.5" fill="#aa6f51"/>
+      <text class="field-label fault-tag" x="464" y="226">Healthy robot</text>
+    </g>
+  </svg>
+  <figcaption aria-live="polite">All four robots choose their own pushes. The dotted path points toward the goal.</figcaption>
+</figure></div>
+<dl class="world-list">
+<div><dt>Where do the robots live?</dt><dd>VMAS stands for Vectorized Multi-Agent Simulator. It runs many copies of a two-dimensional physics world. A robot applies force to its own body, makes contact with the crate, and moves it.</dd></div>
+<div><dt>What is a drive fault?</dt><dd>The simulator takes over one robot’s force command. It can cut power, apply random thrust, or drive the robot toward the goal-facing side of the crate to push back. The other robots keep choosing their own actions.</dd></div>
+<div><dt>What counts as success?</dt><dd>The crate must overlap the goal within 300 actions. All four robots act together every 0.1 simulated seconds, so the deadline is 30 simulated seconds.</dd></div>
+</dl></div>
+<div class="take"><strong>What we tested.</strong> The main student comparison has seven conditions. One is healthy. For each of three faults we tested a 75-action burst starting immediately and the same burst starting after 75 healthy actions. The early opposing push is one of those seven.</div>
+<details class="refs"><summary>Simulator and project code</summary><ul class="ref-list"><li><a href="https://github.com/proroklab/VectorizedMultiAgentSimulator">VMAS · simulator authors’ description</a></li><li><a href="faulty_transport.py">Project implementation of the three drive faults</a></li><li><a href="STUDENT_STUDY.md">Seven-condition student evaluation protocol</a></li></ul></details>
+</section>
+<section class="chapter" id="robot" aria-labelledby="title-robot"><p class="chapter-no">02 / One robot</p><h2 id="title-robot">What can one robot see and do?</h2>
+<p class="lede">Imagine you control one robot. Every tick you receive <strong>11 numbers</strong> about yourself and the crate. You send back <strong>two numbers</strong> that set your horizontal and vertical push. All four robots use the same learned rule, each with its own readings.</p>
+
+<div id="robot-interface">
+  <div>
+    <h3>What each robot senses</h3>
+    <p>The policy reads 11 numbers in this order. Each pair gives <i>x</i> first and <i>y</i> second. Positive <i>x</i> points right and positive <i>y</i> points up.</p>
+    <dl class="ri-fields">
+      <div class="ri-field"><dt><span class="ri-pos">1–2</span>Robot position</dt><dd>Its own <i>x</i> and <i>y</i> coordinates in the arena.</dd></div>
+      <div class="ri-field"><dt><span class="ri-pos">3–4</span>Robot velocity</dt><dd>How fast it is moving along each axis.</dd></div>
+      <div class="ri-field"><dt><span class="ri-pos">5–6</span>Crate position relative to the goal</dt><dd>Crate minus goal. If the crate is left of the goal, the first number is negative.</dd></div>
+      <div class="ri-field"><dt><span class="ri-pos">7–8</span>Crate position relative to the robot</dt><dd>Crate minus robot. If the crate is above this robot, the second number is positive.</dd></div>
+      <div class="ri-field"><dt><span class="ri-pos">9–10</span>Crate velocity</dt><dd>How fast the crate is moving along each axis.</dd></div>
+      <div class="ri-field"><dt><span class="ri-pos">11</span>Crate on goal</dt><dd>1 when the crate overlaps the goal, 0 otherwise.</dd></div>
+    </dl>
+    <p>The local student receives no teammate ID or fault flag. It can feel the effect of another robot’s push through changes in the crate’s motion.</p>
+  </div>
+  <div class="ri-widget" role="group" aria-labelledby="ri-force-heading">
+    <h3 id="ri-force-heading">What each robot commands</h3>
+    <p>Every 0.1 seconds of simulated time, the robot chooses a 2D push. Each component ranges independently from −1 to +1. Adjust the sliders to see its direction and strength.</p>
+    <div class="ri-plane" role="img" aria-label="Push vector, x plus 0.75, y zero">
+      <span class="ri-tick ri-left" aria-hidden="true">−x</span><span class="ri-tick ri-right" aria-hidden="true">+x</span>
+      <span class="ri-tick ri-up" aria-hidden="true">+y</span><span class="ri-tick ri-down" aria-hidden="true">−y</span>
+      <span class="ri-origin" aria-hidden="true"></span><span class="ri-arrow" aria-hidden="true"></span>
+    </div>
+    <div class="ri-sliders">
+      <div class="ri-slider-row">
+        <label for="ri-force-x">Horizontal <i>x</i></label>
+        <input id="ri-force-x" type="range" min="-1" max="1" step="0.05" value="0.75">
+        <output for="ri-force-x" aria-live="off">+0.75</output>
+      </div>
+      <div class="ri-slider-row">
+        <label for="ri-force-y">Vertical <i>y</i></label>
+        <input id="ri-force-y" type="range" min="-1" max="1" step="0.05" value="0">
+        <output for="ri-force-y" aria-live="off">0.00</output>
+      </div>
+    </div>
+    <div class="ri-examples" role="group" aria-label="Example pushes">
+      <button type="button" data-x="1" data-y="0">Right</button>
+      <button type="button" data-x="0.7" data-y="0.7">Diagonal</button>
+      <button type="button" data-x="0" data-y="0">Zero push</button>
+    </div>
+    <span class="ri-sr" role="status"></span>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('robot-interface');
+  const [horizontal, vertical] = root.querySelectorAll('input[type=range]');
+  const arrow = root.querySelector('.ri-arrow');
+  const plane = root.querySelector('.ri-plane');
+  const outputs = root.querySelectorAll('output');
+  const asSigned = value => (value < 0 ? '−' : value > 0 ? '+' : '') + Math.abs(value).toFixed(2);
+
+  function draw() {
+    const x = horizontal.valueAsNumber;
+    const y = vertical.valueAsNumber;
+    const magnitude = Math.hypot(x, y);
+    arrow.hidden = magnitude === 0;
+    arrow.style.width = (42 * magnitude) + '%';
+    arrow.style.transform = 'rotate(' + (-Math.atan2(y, x)) + 'rad)';
+    outputs[0].textContent = asSigned(x);
+    outputs[1].textContent = asSigned(y);
+    const description = magnitude ? 'Push vector, x ' + asSigned(x) + ', y ' + asSigned(y) : 'Zero push on both axes';
+    plane.setAttribute('aria-label', description);
+    return description;
+  }
+  [horizontal, vertical].forEach(slider => slider.addEventListener('input', draw));
+  root.querySelectorAll('button[data-x]').forEach(button => {
+    button.addEventListener('click', () => {
+      horizontal.value = button.dataset.x;
+      vertical.value = button.dataset.y;
+      root.querySelector('[role=status]').textContent = draw();
+    });
+  });
+  draw();
+})();
+</script>
+
+<details class="refs"><summary>Observation and action definitions</summary><ul class="ref-list"><li><a href="https://github.com/proroklab/VectorizedMultiAgentSimulator/blob/main/vmas/scenarios/transport.py">Installed VMAS Transport scenario · observation order and action scaling</a></li><li><a href="faulty_transport.py">Project wrapper · team fault overrides</a></li><li><a href="STUDENT_STUDY.md">Student inputs and execution protocol</a></li></ul></details>
+</section>
+<section class="chapter" id="method" aria-labelledby="title-method"><p class="chapter-no">03 / How we teach</p><h2 id="title-method">Who learns what, and when?</h2>
+<p class="lede">The simulator knows which drive failed because it caused the failure. <strong>The student learns a response during practice.</strong> It gets feedback on which force to apply. At test time it responds to what it senses, without receiving or predicting a fault label.</p>
+<div class="roles">
+<article class="role"><h3>Teacher · practices with extra information</h3><p>Sees the robot’s 11 readings plus the true fault type and which side of the crate the affected robot is on. Learns from task rewards and examples of a useful push.</p></article>
+<article class="role student"><h3>Student · practices with local readings</h3><p>Drives the robots during its own practice runs. After each batch, the trained teacher supplies the pushes it would have chosen in those same situations. The student learns from both those examples and its rewards.</p></article>
+</div>
+<p class="body-copy" style="margin:12px 0 6px"><strong>What is a demonstration?</strong> We write a rule for one recovery maneuver and record the pushes it makes in simulation. Those recordings are examples for the teacher. Step through one below.</p>
+
+<figure class="rm-stage" aria-labelledby="rm-figure-title">
+<figcaption id="rm-figure-title">A recovery push, step by step</figcaption>
+<div class="rm-controls" role="group" aria-label="Choose a demonstration step">
+<button type="button" data-rm-step="1" aria-controls="rm-frame-1" aria-pressed="true">1. First contact</button>
+<button type="button" data-rm-step="2" aria-controls="rm-frame-2" aria-pressed="false">2. Approach the rear</button>
+<button type="button" data-rm-step="3" aria-controls="rm-frame-3" aria-pressed="false">3. Push toward the goal</button>
+</div>
+<div class="rm-frame" id="rm-frame-1" data-rm-frame="1">
+  <svg viewBox="0 0 480 184" role="img" aria-labelledby="rm-t-1 rm-d-1" xmlns="http://www.w3.org/2000/svg">
+    <title id="rm-t-1">First contact</title><desc id="rm-d-1">The faulty robot touches the right face of the crate. The three healthy robots are spread around it.</desc>
+    <defs><marker id="rm-arr-1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#136952" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <rect x="10" y="10" width="460" height="164" rx="10" fill="none" stroke="#d8ded2" stroke-dasharray="6 7"/>
+    <circle cx="404" cy="95" r="37" fill="#e3eee0" stroke="#688879" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="404" y="100" text-anchor="middle" fill="#365f4c" font-family="system-ui,sans-serif" font-size="14" font-weight="650">Goal</text>
+    <rect x="170" y="64" width="66" height="62" rx="5" fill="#c6994f" stroke="#795d32" stroke-width="2"/>
+    <path d="M176 70L230 120M230 70L176 120" stroke="#8b6a36" stroke-width="2"/>
+    <circle cx="111" cy="99" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="111" cy="99" r="3" fill="#fffaf3"/><circle cx="276" cy="37" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="276" cy="37" r="3" fill="#fffaf3"/><circle cx="272" cy="154" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="272" cy="154" r="3" fill="#fffaf3"/><circle cx="250" cy="95" r="12.5" fill="#a04a2f" stroke="#793d26" stroke-width="2"/><path d="M246.5 91.5l7 7m0 -7l-7 7" stroke="#fffaf3" stroke-width="2.5" stroke-linecap="round"/><path d="M240 61l3 8m10-3-4 7" stroke="#a04a2f" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+  <p class="rm-caption"><strong>1. First contact.</strong> An opposing-drive robot touches the crate during the early fault. This contact starts the demonstration for the three healthy robots.</p>
+</div>
+<div class="rm-frame" id="rm-frame-2" data-rm-frame="2">
+  <svg viewBox="0 0 480 184" role="img" aria-labelledby="rm-t-2 rm-d-2" xmlns="http://www.w3.org/2000/svg">
+    <title id="rm-t-2">Approach the rear</title><desc id="rm-d-2">Curved arrows guide the healthy robots above and below the crate and back toward its rear. The goal is to the right.</desc>
+    <defs><marker id="rm-arr-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#136952" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <rect x="10" y="10" width="460" height="164" rx="10" fill="none" stroke="#d8ded2" stroke-dasharray="6 7"/>
+    <circle cx="404" cy="95" r="37" fill="#e3eee0" stroke="#688879" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="404" y="100" text-anchor="middle" fill="#365f4c" font-family="system-ui,sans-serif" font-size="14" font-weight="650">Goal</text>
+    <rect x="170" y="64" width="66" height="62" rx="5" fill="#c6994f" stroke="#795d32" stroke-width="2"/>
+    <path d="M176 70L230 120M230 70L176 120" stroke="#8b6a36" stroke-width="2"/>
+    <path d="M186 36Q158 38 150 66M192 153Q158 149 150 122M144 94L155 94" fill="none" stroke="#136952" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#rm-arr-2)"/><circle cx="128" cy="94" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="128" cy="94" r="3" fill="#fffaf3"/><circle cx="202" cy="35" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="202" cy="35" r="3" fill="#fffaf3"/><circle cx="208" cy="154" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="208" cy="154" r="3" fill="#fffaf3"/><circle cx="250" cy="95" r="12.5" fill="#a04a2f" stroke="#793d26" stroke-width="2"/><path d="M246.5 91.5l7 7m0 -7l-7 7" stroke="#fffaf3" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <p class="rm-caption"><strong>2. Approach the rear.</strong> The script guides each healthy robot toward the side of the crate farthest from the goal. Robots already behind it can begin pushing.</p>
+</div>
+<div class="rm-frame" id="rm-frame-3" data-rm-frame="3">
+  <svg viewBox="0 0 480 184" role="img" aria-labelledby="rm-t-3 rm-d-3" xmlns="http://www.w3.org/2000/svg">
+    <title id="rm-t-3">Push toward the goal</title><desc id="rm-d-3">Three healthy robots push from the left toward the goal on the right. This frame shows the end of the illustrated fault window.</desc>
+    <defs><marker id="rm-arr-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#136952" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+    <rect x="10" y="10" width="460" height="164" rx="10" fill="none" stroke="#d8ded2" stroke-dasharray="6 7"/>
+    <circle cx="404" cy="95" r="37" fill="#e3eee0" stroke="#688879" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="404" y="100" text-anchor="middle" fill="#365f4c" font-family="system-ui,sans-serif" font-size="14" font-weight="650">Goal</text>
+    <rect x="185" y="64" width="66" height="62" rx="5" fill="#c6994f" stroke="#795d32" stroke-width="2"/>
+    <path d="M191 70L245 120M245 70L191 120" stroke="#8b6a36" stroke-width="2"/>
+    <path d="M280 66h46M281 125h45" fill="none" stroke="#136952" stroke-width="3" stroke-linecap="round" marker-end="url(#rm-arr-3)"/><circle cx="171" cy="76" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="171" cy="76" r="3" fill="#fffaf3"/><circle cx="171" cy="99" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="171" cy="99" r="3" fill="#fffaf3"/><circle cx="171" cy="123" r="12.5" fill="#21795a" stroke="#15543f" stroke-width="2"/><circle cx="171" cy="123" r="3" fill="#fffaf3"/><circle cx="265" cy="95" r="12.5" fill="#a04a2f" stroke="#793d26" stroke-width="2"/><path d="M261.5 91.5l7 7m0 -7l-7 7" stroke="#fffaf3" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+  <p class="rm-caption"><strong>3. Push toward the goal.</strong> Once behind the crate, the healthy robots push toward the goal. The script supplies these actions through the fault window. The opposing drive clears at action 75, unless the episode has already ended.</p>
+</div>
+<ul class="rm-key" role="list" aria-label="Diagram legend"><li><span class="rm-icon rm-icon-good" aria-hidden="true">·</span>Healthy robot</li><li><span class="rm-icon rm-icon-bad" aria-hidden="true">×</span>Faulty robot</li><li><span class="rm-icon rm-icon-box" aria-hidden="true"></span>Crate</li></ul>
+<p class="rm-note">Illustration of how the team collected training examples. At test time, the student chooses each push from the robot’s own observations.</p>
+<span class="rm-sr" aria-live="polite" aria-atomic="true" data-rm-live></span></figure>
+<script>(function(){
+  var source=document.currentScript;
+  if(!source)return;
+  var root=source.previousElementSibling;
+  if(!root||!root.classList.contains('rm-stage'))return;
+  var buttons=Array.from(root.querySelectorAll('[data-rm-step]'));
+  var frames=Array.from(root.querySelectorAll('[data-rm-frame]'));
+  var live=root.querySelector('[data-rm-live]');
+  function choose(index,announce){
+    buttons.forEach(function(button,i){button.setAttribute('aria-pressed',String(i===index));});
+    frames.forEach(function(frame,i){frame.hidden=i!==index;});
+    if(announce)live.textContent=frames[index].querySelector('.rm-caption').textContent;
+  }
+  buttons.forEach(function(button,i){
+    button.addEventListener('click',function(){choose(i,true);});
+    button.addEventListener('keydown',function(event){
+      var next;
+      if(event.key==='ArrowRight')next=(i+1)%buttons.length;
+      else if(event.key==='ArrowLeft')next=(i+buttons.length-1)%buttons.length;
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=buttons.length-1;
+      else return;
+      event.preventDefault();buttons[next].focus();choose(next,true);
+    });
+  });
+  choose(0,false);root.setAttribute('data-enhanced','');
+})();</script>
+
+<div class="diagram-line" aria-label="From training data to a deployed controller"><div class="node"><strong>1. Script → teacher</strong>Examples pair a situation with the two force values the script chose.</div><span class="conn" aria-hidden="true">→</span><div class="node"><strong>2. Teacher → student</strong>The teacher’s weights stay fixed while its suggested forces help train the student.</div><span class="conn" aria-hidden="true">→</span><div class="node"><strong>3. Student acts alone</strong>During a test, all weights stay fixed. Each new reading can change the next push.</div></div>
+<details class="info"><summary>How direct reinforcement learning compares</summary><div class="details-body"><p>Both local controllers start from the same existing pushing policy and practice for 600,000 simulator transitions. Direct training uses multi-agent proximal policy optimization (MAPPO). It rewards crate progress and moving into a pushing position. The student uses those same updates and also learns to match its teacher’s force. Producing the teacher took an additional 3.6 million fault-aware training transitions after its healthy pretraining.</p><p>During practice, healthy, drive-loss, random-thrust and opposing-push episodes have equal sampling probability. In a faulted episode the simulator chooses one robot, starts the fault at action 0 or 75 and restores its drive 75 actions later. The scripted recovery examples come from early opposing pushes. The student practices and is tested across all seven conditions.</p></div></details>
+<details class="refs"><summary>Training protocols and demonstration code</summary><ul class="ref-list"><li><a href="DEMONSTRATION_STUDY.md">How the teacher learned from demonstrations</a></li><li><a href="watch.py">Script for approaching the rear of the crate</a></li><li><a href="student_distillation.py">How teacher actions become student training targets</a></li></ul></details>
+</section>
+<section class="chapter" id="findings" aria-labelledby="title-results"><p class="chapter-no">04 / What worked</p><h2 id="title-results">The student delivered more often in all seven tests</h2>
+<p class="lede">With an opposing push from the start, delivery rose from <strong>56.05% with direct training to 67.40% for the trained student</strong>. With four healthy robots, it rose from <strong>66.65% to 80.55%</strong>. Teaching improved ordinary crate handling too.</p>
+<p class="note" style="margin-bottom:12px">Each percentage is the share of crates delivered by action 300, averaged across five training runs on the same 400 layouts. Direct reinforcement learning (RL) practices with task rewards alone.</p>
+
+<div class="r7"><div class="r7-chart">
+<input class="r7-check" id="r7-show-gains" type="checkbox" aria-controls="r7-main-table"><div class="r7-tools"><p>Delivery by action 300 · higher is better ↑</p><label for="r7-show-gains">Show student gains</label></div>
+<table class="r7-main" id="r7-main-table"><caption class="r7-sr">Delivery percentages for direct reinforcement learning and the local student</caption><colgroup><col><col><col></colgroup><thead><tr><th scope="col">Condition</th><th scope="col"><i aria-hidden="true" class="r7-dot"></i>Direct RL</th><th scope="col"><i aria-hidden="true" class="r7-dot r7-swatch-student"></i>Local student</th></tr></thead>
+<tbody><tr class="r7-group"><th scope="rowgroup" colspan="3">Healthy team</th></tr><tr data-result="clean-0"><th scope="row">No fault</th><td class="r7-direct"><span class="r7-value">66.65%</span><span class="r7-track" aria-hidden="true"><i style="width:66.65%"></i></span></td><td class="r7-student"><span class="r7-value">80.55%</span><span class="r7-track" aria-hidden="true"><i style="width:80.55%"></i></span><span class="r7-gain"><b>+13.90</b> pp</span></td></tr></tbody>
+<tbody><tr class="r7-group"><th scope="rowgroup" colspan="3">Fault starts at action 0</th></tr><tr data-result="adversarial-0" class="r7-primary"><th scope="row">Opposing push <small>Primary test</small></th><td class="r7-direct"><span class="r7-value">56.05%</span><span class="r7-track" aria-hidden="true"><i style="width:56.05%"></i></span></td><td class="r7-student"><span class="r7-value">67.40%</span><span class="r7-track" aria-hidden="true"><i style="width:67.4%"></i></span><span class="r7-gain"><b>+11.35</b> pp</span></td></tr><tr data-result="frozen-0"><th scope="row">Drive loss</th><td class="r7-direct"><span class="r7-value">62.75%</span><span class="r7-track" aria-hidden="true"><i style="width:62.75%"></i></span></td><td class="r7-student"><span class="r7-value">76.60%</span><span class="r7-track" aria-hidden="true"><i style="width:76.6%"></i></span><span class="r7-gain"><b>+13.85</b> pp</span></td></tr><tr data-result="random-0"><th scope="row">Random thrust</th><td class="r7-direct"><span class="r7-value">63.15%</span><span class="r7-track" aria-hidden="true"><i style="width:63.15%"></i></span></td><td class="r7-student"><span class="r7-value">76.65%</span><span class="r7-track" aria-hidden="true"><i style="width:76.65%"></i></span><span class="r7-gain"><b>+13.50</b> pp</span></td></tr></tbody>
+<tbody><tr class="r7-group"><th scope="rowgroup" colspan="3">Fault starts at action 75</th></tr><tr data-result="adversarial-75"><th scope="row">Opposing push</th><td class="r7-direct"><span class="r7-value">66.25%</span><span class="r7-track" aria-hidden="true"><i style="width:66.25%"></i></span></td><td class="r7-student"><span class="r7-value">79.95%</span><span class="r7-track" aria-hidden="true"><i style="width:79.95%"></i></span><span class="r7-gain"><b>+13.70</b> pp</span></td></tr><tr data-result="frozen-75"><th scope="row">Drive loss</th><td class="r7-direct"><span class="r7-value">62.45%</span><span class="r7-track" aria-hidden="true"><i style="width:62.45%"></i></span></td><td class="r7-student"><span class="r7-value">76.70%</span><span class="r7-track" aria-hidden="true"><i style="width:76.7%"></i></span><span class="r7-gain"><b>+14.25</b> pp</span></td></tr><tr data-result="random-75"><th scope="row">Random thrust</th><td class="r7-direct"><span class="r7-value">64.75%</span><span class="r7-track" aria-hidden="true"><i style="width:64.75%"></i></span></td><td class="r7-student"><span class="r7-value">77.10%</span><span class="r7-track" aria-hidden="true"><i style="width:77.1%"></i></span><span class="r7-gain"><b>+12.35</b> pp</span></td></tr></tbody>
+</table></div><details class="r7-details"><summary>Teacher scores and 95% intervals for student gains</summary>
+<p>The gain is the local student’s delivery rate minus direct RL, in percentage points (pp). The paired 95% intervals reflect variation across five training seeds evaluated on the same 400 layouts.</p>
+<table class="r7-stats"><caption class="r7-sr">Teacher delivery percentages and student gains over direct reinforcement learning</caption><colgroup><col><col><col></colgroup><thead><tr><th scope="col">Condition</th><th scope="col">Teacher</th><th scope="col">Gain in pp (95% interval)</th></tr></thead>
+<tbody><tr class="r7-group"><th scope="rowgroup" colspan="3">Healthy team</th></tr><tr data-result="clean-0"><th scope="row">No fault</th><td>80.30%</td><td>+13.90<br><span>(+10.04 to +17.76)</span></td></tr></tbody>
+<tbody><tr class="r7-group"><th scope="rowgroup" colspan="3">Fault starts at action 0</th></tr><tr data-result="adversarial-0" class="r7-primary"><th scope="row">Opposing push</th><td>66.50%</td><td>+11.35<br><span>(+7.71 to +14.99)</span></td></tr><tr data-result="frozen-0"><th scope="row">Drive loss</th><td>76.45%</td><td>+13.85<br><span>(+10.07 to +17.63)</span></td></tr><tr data-result="random-0"><th scope="row">Random thrust</th><td>76.90%</td><td>+13.50<br><span>(+9.56 to +17.44)</span></td></tr></tbody>
+<tbody><tr class="r7-group"><th scope="rowgroup" colspan="3">Fault starts at action 75</th></tr><tr data-result="adversarial-75"><th scope="row">Opposing push</th><td>80.05%</td><td>+13.70<br><span>(+9.64 to +17.76)</span></td></tr><tr data-result="frozen-75"><th scope="row">Drive loss</th><td>76.85%</td><td>+14.25<br><span>(+10.42 to +18.08)</span></td></tr><tr data-result="random-75"><th scope="row">Random thrust</th><td>76.75%</td><td>+12.35<br><span>(+8.91 to +15.79)</span></td></tr></tbody>
+</table></details></div>
+<div class="take"><strong>Earlier fault-exposure study.</strong> Does learning from a teacher that has experienced faults help specifically with recovery? On two unfamiliar schedules, its students gained 2.25 percentage points over students of a healthy-only teacher. After accounting for the 1.00-point gain on healthy teams, the estimate was <strong>1.25 points</strong> (95% interval −0.41 to +2.91). <a href="#new-results">The new study measured how many extra actions these faults cost.</a></div>
+<details class="info"><summary>What earlier experiments established</summary><div class="details-body"><p><strong>Timing changes the task.</strong> On the same 400 layouts, the original controller delivered 55.25% of crates when an opposing push started immediately and 68.00% when it started at action 75. Both faults lasted 75 actions. By the later start, robots had had time to move behind the crate.</p><p><strong>Short memory and extra labels.</strong> In an earlier three-seed study, four-frame memory changed delayed-fault delivery by −0.64 points on average. Telling the training critic which fault was active changed it by −0.08. In a later test, hiding the teacher’s fault hints when it suggested student actions also gave similar results. The critic is the training component that estimates the value of a situation.</p><p><strong>Demonstrations.</strong> A scripted rear push raised the position-aware teacher’s delivery from 58.45% to 64.75% during early opposition. In a separate matched experiment, a teacher trained on demonstrations reached 65.10% versus 56.05% for ordinary teacher training. Both acted on their own in that test.</p></div></details>
+<details class="refs"><summary>Experiment records</summary><ul class="ref-list"><li><a href="results/students/RESULTS.md">All seven student, direct and teacher results</a></li><li><a href="results/teacher_exposure/RESULTS.md">Healthy-only and fault-trained teachers on unfamiliar schedules</a></li><li><a href="results/hint_ablation/RESULTS.md">Hiding teacher hints</a></li><li><span>Timing, memory and critic experiments (project folder)</span></li><li><a href="results/demonstrations/RESULTS.md">Demonstration-trained teachers</a></li></ul></details>
+</section>
+<section class="chapter" id="new-results" aria-labelledby="title-new-results">
+<p class="chapter-no">05 / New results</p><h2 id="title-new-results">Who finishes sooner, and who loses less time to a fault?</h2>
+<p class="lede">On the two hardest tests, average delivery time fell from <strong>610 actions</strong> with rewards alone to <strong>496–498 actions</strong> for students of the longer-trained teachers. These averages count an unfinished trial as 900 actions. <strong>Direct RL had the smallest slowdown</strong> relative to its own healthy runs. It was already slower when all four robots were healthy.</p>
+<div class="card er-chart">
+<h3>How did each training approach perform?</h3>
+<p class="note">Every local controller here practiced for 1.2 million simulator steps. The two hard tests start immediately. One robot pushes against the team for 150 actions, or two robots do so together for 75 actions. Each test counts equally in the average.</p>
+<div class="er-controls">
+<label for="er-schedule">Test condition<select id="er-schedule"><option value="hard_average">Average of the two hard tests</option><option value="single_150">One faulty robot · 150 actions</option><option value="double_75">Two faulty robots · 75 actions</option><option value="single_75">One faulty robot · 75 actions</option><option value="healthy">Healthy team</option></select></label>
+<label for="er-metric">Measure<select id="er-metric"><option value="time">Average actions to deliver</option><option value="by300">Delivered by action 300</option><option value="by600">Delivered by action 600</option><option value="unfinished">Still unfinished at action 900</option><option value="delay">Extra actions relative to healthy</option></select></label>
+</div>
+<p id="er-explain" class="er-guide">Shorter bars mean faster delivery. Unfinished trials count as 900 actions.</p>
+<table class="er-bars" aria-describedby="er-explain"><caption id="er-caption">Average actions to deliver · Average of the two hard tests</caption><thead><tr><th scope="col">Student’s training</th><th scope="col">Teacher practice</th><th scope="col" id="er-measure">Actions · lower is better ↓</th></tr></thead><tbody>
+<tr data-group="direct" data-arm="direct"><th scope="row">Direct RL · rewards alone</th><td>—</td><td><span class="er-reading"><span aria-hidden="true" class="er-track"><i style="width:67.80394%"></i></span><b>610.24</b></span></td></tr>
+<tr data-group="healthy_3m6" data-arm="healthy"><th scope="row">Student of healthy-only teacher</th><td>3.6M steps</td><td><span class="er-reading"><span aria-hidden="true" class="er-track"><i style="width:67.03858%"></i></span><b>603.35</b></span></td></tr>
+<tr data-group="exposed_3m6" data-arm="exposed"><th scope="row">Student of fault-exposed teacher</th><td>3.6M steps</td><td><span class="er-reading"><span aria-hidden="true" class="er-track"><i style="width:65.92542%"></i></span><b>593.33</b></span></td></tr>
+<tr data-group="healthy_6m6" data-arm="healthy"><th scope="row">Student of healthy-only teacher</th><td>6.6M steps</td><td><span class="er-reading"><span aria-hidden="true" class="er-track"><i style="width:55.34403%"></i></span><b>498.10</b></span></td></tr>
+<tr data-group="exposed_6m6" data-arm="exposed" class="er-best"><th scope="row">Student of fault-exposed teacher <small class="er-mark">Lowest mean</small></th><td>6.6M steps</td><td><span class="er-reading"><span aria-hidden="true" class="er-track"><i style="width:55.06483%"></i></span><b>495.58</b></span></td></tr>
+</tbody></table>
+<span class="er-sr" aria-live="polite" id="er-live"></span>
+</div>
+<p class="note" style="margin:14px 0"><strong>Why does the ranking change?</strong> Direct RL averaged 477 actions on healthy layouts and 610 under hard faults, a slowdown of 133. The student of the longer-trained fault-exposed teacher went from 308 to 496, a slowdown of 188. The student still finished about 115 actions sooner under faults.</p>
+<div class="take"><strong>Did the teacher’s fault experience help recovery?</strong> With the longer teacher budget, a fault added 188.70 actions for students of healthy-only teachers and 187.83 for students of fault-exposed teachers. The estimated saving was <strong>0.87 actions</strong>. The paired 95% interval ran from 24.56 actions slower to 26.30 faster. These runs leave the recovery benefit uncertain.</div>
+<details class="info"><summary>Training budgets, uncertainty and the direct comparison</summary><div class="details-body">
+<p>Five paired training seeds shared one starting policy. We evaluated 70 checkpoints on 400 fresh layouts under four conditions (112,000 trials). Each condition used the same layouts and affected robots across methods. Both student groups practiced with failures. Both teachers learned from the same healthy pushing examples, and their fault hints were switched off when they advised students. The intervals summarize variation across training seeds on this layout bank.</p>
+<p><strong>More teacher practice.</strong> With student practice fixed at 1.2M steps, extending teacher practice from 3.6M to 6.6M shortened average delivery time on hard tests by 105.25 actions for the healthy-only teacher’s students (95% interval 73.07–137.43) and 97.75 for the fault-exposed teacher’s students (43.62–151.87).</p>
+<p><strong>More student practice.</strong> Keeping the 6.6M-step fault-exposed teacher fixed, increasing student practice from 600k to 1.2M shortened average delivery by 7.43 actions on the hard tests (3.95–10.90).</p>
+<p><strong>Teaching versus rewards alone.</strong> The full-budget student of a fault-exposed teacher beat direct reinforcement learning by 114.65 actions (57.93–171.38) and by 12.00 percentage points in deliveries by action 300 (6.91–17.09). Teaching also improved healthy performance. The primary recovery comparison above subtracts each student’s healthy delivery time before comparing the two teachers.</p>
+</div></details>
+<h3 class="subhead">Pilot study · When is a scripted push especially helpful?</h3>
+<p class="body-copy">We replayed one saved controller on 400 layouts. At action 30, each scene branched into healthy and opposing-drive versions. In each version we let three robots continue normally, then replayed it with those same robots using a 25-action scripted rear push. This isolates what the maneuver did in the same starting situation.</p>
+<table class="er-pilot"><caption>Average actions saved by the scripted push</caption><thead><tr><th scope="col">How the controller chose actions</th><th scope="col">Healthy team</th><th scope="col">One fault</th><th scope="col">Extra saving under fault</th></tr></thead><tbody>
+<tr><th scope="row">Fixed actions</th><td>81.85</td><td>81.83</td><td>−0.03</td></tr>
+<tr><th scope="row">Sampled actions · one replay per layout</th><td>19.21</td><td>29.27</td><td>+10.06</td></tr>
+</tbody></table>
+<p class="note">With fixed action choices, 47 layouts saved at least 20 actions during the fault and at least 20 more than in the healthy replay. Only 12 of those 47 met both cutoffs when actions were sampled once. Whether choosing examples this way improves student training is still open.</p>
+<details class="info"><summary>What happened when a repaired robot waited to rejoin?</summary><div class="details-body"><p>A separate pilot used one saved student on 400 other layouts. After a 75-action drive loss, the repaired robot either resumed immediately or coasted for another 25 actions. Waiting added <strong>5.12 actions</strong> to average delivery time, with unfinished trials capped at 900. Both pilots reused fixed controllers and measured the consequences of changing their actions.</p></div></details>
+<details class="refs"><summary>New experiment records</summary><ul class="ref-list">
+<li><a href="results/extended_training/full_scores.csv">Delivery time, completion rates and fault delays by seed</a></li><li><a href="results/extended_training/full_effects.csv">Paired effects of teacher fault exposure and 95% intervals</a></li><li><a href="results/extended_training/budget_and_direct_contrasts.csv">Teacher budget, student budget and direct-training comparisons</a></li><li><a href="TRAINING_SCOPE.md">Prespecified extended study design</a></li><li><span>Demonstration and re-entry pilots · data and replay scripts (ZIP) (project folder)</span></li></ul></details>
+</section>
+<section class="chapter" id="next" aria-labelledby="title-tests"><p class="chapter-no">06 / What to test</p><h2 id="title-tests">Which part helps when the job gets harder?</h2>
+<p class="lede">First isolate what the teacher contributes. Then change one feature of the world at a time. In each comparison, give the controllers the same layouts, affected robots and practice budget, and include a healthy run on each layout.</p>
+<div class="status-line"><strong>Completed · Longer training.</strong> Five paired training seeds and 70 checkpoints were evaluated on 400 fresh layouts through action 900. Students of longer-trained teachers delivered sooner under both hard faults on average. <a href="#new-results">See the new results and demonstration pilot.</a></div>
+<h3 class="subhead">Ablations to isolate what was learned</h3>
+<div class="plan-grid"><article class="plan-card"><h3>Does the recovery demonstration matter?</h3><p><strong>Done.</strong> We compared demonstration training with ordinary teacher training, and local students with direct learning. The new replay pilot also screened individual situations for a fault-specific benefit.</p><p><strong>Proposed.</strong> Give matched teachers either ordinary pushing examples or fault-recovery examples. Keep teacher fault exposure, example count and student practice fixed.</p></article>
+<article class="plan-card"><h3>Does history help identify a useful response?</h3><p><strong>Done.</strong> We tested four recent observations in an earlier controller and hid explicit hints during teacher labeling.</p><p><strong>Proposed.</strong> Train matched students on current inputs or a longer history of readings and past pushes. Use the same teacher and sample budget.</p></article></div>
+<h3 class="subhead">Generalization tests for the team</h3>
+<div class="plan-grid">
+<article class="plan-card"><h3>Different situations</h3><p><strong>Tested.</strong> Immediate and delayed faults, a 150-action opposing fault, and an exploratory comparison of immediate versus delayed return after drive loss.</p><p><strong>Next.</strong> Vary onset, repeat a burst, or use a heavier crate. Hold fault duration fixed when testing timing, and include a healthy heavy-crate control.</p></article>
+<article class="plan-card"><h3>Different fault types</h3><p><strong>Tested.</strong> Zero drive, random thrust and opposing push.</p><p><strong>Next.</strong> Train without one fault and test on it. Then try a new failure such as half-strength drive or a motor with a persistent sideways bias.</p></article>
+<article class="plan-card"><h3>Different numbers of failed robots</h3><p><strong>Tested.</strong> Local students faced two simultaneous 75-action opposing faults in a separate study. Earlier baseline policies were also tested with zero through three affected robots out of four.</p><p><strong>Next.</strong> Extend the matched student and direct-training comparison to three failures. Test staggered failures and mixed fault types.</p></article>
+<article class="plan-card"><h3>Different total team sizes</h3><p><strong>Tested.</strong> Four robots in the student studies.</p><p><strong>Next.</strong> Try three and six robots. First reuse the four-robot policy, then retrain at each size. Compare both one failed robot and matched failure fractions where possible.</p></article>
+<article class="plan-card"><h3>Different environments and tasks</h3><p><strong>Tested.</strong> Crate transport in VMAS.</p><p><strong>Next.</strong> Start with VMAS Wheel, where robots rotate a bar at a target speed. Retrain teacher-guided and direct policies for that task. Score speed error and recovery time. VMAS Balance is a further transfer test.</p></article>
+<article class="plan-card"><h3>What to measure</h3><p><strong>For each test.</strong> Report both healthy and faulted performance. For transport, record delivery by action 300 and the extra time the fault costs on the same layout. Keep unfinished runs in the analysis at the 900-action cap.</p></article>
+</div>
+<details class="info"><summary>Current training and course deliverables</summary><div class="details-body"><p>The 20M-frame starting policy delivered 53% of healthy crates by action 300 on its development layouts. The archived policy delivered 67% on those same layouts. All extended arms share the new starting policy.</p><p>The extended budget comparison is complete. A separate remaining check is to replay the 20 policies from the earlier fault-exposure study through 900 actions and verify their first 300 actions against their archived outcomes.</p><p>The course submission is due December 16. The remaining deliverables are the five-page, double-column ICML report, references, member contributions, and GitHub code and records that reproduce the reported results.</p></div></details>
+<details class="refs"><summary>Study plans and existing tests</summary><ul class="ref-list"><li><a href="TRAINING_SCOPE.md">Extended training design</a></li><li><a href="TEACHER_EXPOSURE.md">One- and two-robot held-out faults</a></li><li><a href="results/eval.csv">Earlier baseline sweep over fault counts</a></li><li><span>Project proposal and cross-task ideas (project folder)</span></li><li><span>Course submission requirements (project folder)</span></li></ul></details>
+</section>
+<section class="chapter" id="online" aria-labelledby="title-online"><p class="chapter-no">07 / Possible extension</p><h2 id="title-online">Could the student ask for help with a new fault?</h2>
+<p class="lede">Today the student reacts in real time using fixed weights. <strong>Online learning would let it change those weights as new experience arrives.</strong> We could start in simulation with a fault the student has never practiced, such as a drive that always veers sideways.</p>
+<ol class="loop-list">
+<li><div><h3>Notice trouble</h3><p>The robot compares its recent commands with crate motion. Repeated strong pushes with little progress trigger a request. That signal can also occur during normal repositioning.</p></div></li>
+<li><div><h3>Ask the teacher</h3><p>Send the recent situation to a teacher with simulator access. Ask for a target push. If the teacher is also unfamiliar with the fault, first train or validate a response in simulation.</p></div></li>
+<li><div><h3>Update the student</h3><p>After the episode, combine the new labeled examples with examples from familiar situations. Update the student, then let it attempt the next episode on its own.</p></div></li>
+<li><div><h3>Test a fresh layout</h3><p>Check whether the student handles the new fault faster with the teacher disconnected. Retest healthy teams and familiar faults to see whether earlier skills were lost.</p></div></li>
+</ol>
+<div class="metric-grid"><div class="card"><h3>What would make the test fair?</h3><p>Compare a frozen student, teacher advice without a weight update, and advice followed by an update. Give the assisted arms the same query and interaction budgets. A random-query control tests whether the trouble signal adds value.</p></div><div class="card"><h3>What would count as success?</h3><p>Less recovery delay on new layouts with the new fault, few requests on healthy teams, and preserved delivery on familiar faults. Record teacher calls and added simulator practice alongside the gains.</p></div></div>
+<div class="take"><strong>Decision for the team.</strong> For the next experiment, is it more important to show that special recovery examples help, or that a deployed student can learn a genuinely new failure with a small amount of advice?</div>
+</section>
+<div class="foot-nav" aria-label="Chapter navigation"><a href="#overview" class="prev"></a><a href="#robot" class="next"></a></div>
+</main></div>
+<script>
+(() => {
+  const chapters = [...document.querySelectorAll('section.chapter')];
+  const links = [...document.querySelectorAll('.rail nav a')];
+  const footer = document.querySelector('.foot-nav');
+  const previous = footer.querySelector('.prev'), next = footer.querySelector('.next');
+  const names = links.map(link => link.lastChild.textContent.trim());
+  function activeIndex() { return Math.max(0, chapters.findIndex(ch => '#' + ch.id === location.hash)); }
+  function display(focus) {
+    const i = activeIndex();
+    chapters.forEach((ch,j) => { ch.hidden = j!==i; });
+    links.forEach((link,j) => j===i ? link.setAttribute('aria-current','step') : link.removeAttribute('aria-current'));
+    previous.hidden = i===0;
+    if(i){previous.href='#'+chapters[i-1].id; previous.textContent='← '+names[i-1];}
+    next.href='#'+chapters[(i+1)%chapters.length].id;
+    next.textContent = i===chapters.length-1?'Back to the task ↑':names[i+1]+' →';
+    if(focus) {
+      const heading = chapters[i].querySelector('h1,h2'); heading.tabIndex=-1; heading.focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+    }
+  }
+  document.documentElement.classList.add('js');
+  window.addEventListener('hashchange',()=>display(true));
+  document.addEventListener('keydown', e => {
+    if(e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.target.closest('input,textarea,select,button,summary,[contenteditable]')) return;
+    const i = activeIndex(), delta=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+    if(delta && i+delta>=0 && i+delta<chapters.length){e.preventDefault();location.hash=chapters[i+delta].id;}
+  });
+  display(false);
+  document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();const heading=chapters[activeIndex()].querySelector('h1,h2');heading.tabIndex=-1;heading.focus();});
+  const scene=document.querySelector('.transport-scene');
+  const data={
+    clean:['Healthy robot','All four robots choose their own pushes. The dotted path marks the direction toward the goal.'],
+    opposing:['Opposing push','One drive steers toward the goal-facing side of the crate and then pushes away from the goal. Starting on the other side can temporarily help the team.'],
+    frozen:['Drive loss','The affected robot produces zero drive force. A collision can still move its body.'],
+    random:['Random thrust','The simulator chooses a new random force for the affected robot each tick.']
+  };
+  function setFault(mode) {
+    document.querySelectorAll('[data-fault]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fault===mode)));
+    const [label,description]=data[mode];
+    scene.querySelector('.fault-tag').textContent=label;
+    const unit=scene.querySelector('#selected-unit-mark').parentElement, clean=mode==='clean';
+    unit.style.setProperty('--unit-top',clean?'#a0d9bb':'#efb18b');
+    unit.style.setProperty('--unit-side',clean?'#63a98f':'#d18869');
+    unit.style.setProperty('--unit-line',clean?'#316657':'#854b37');
+    unit.querySelector('use').setAttribute('transform',clean?'translate(414 141)':'translate(414 141) scale(-1 1)');
+    scene.querySelectorAll('[data-symbol]').forEach(p=>p.style.display=p.dataset.symbol===mode?'':'none');
+    scene.querySelector('desc').textContent='Illustrative top-down transport scene. '+description;
+    scene.querySelector('figcaption').textContent=description;
+  }
+  document.querySelectorAll('[data-fault]').forEach(b=>b.addEventListener('click',()=>setFault(b.dataset.fault)));
+  setFault('clean');
+})();
+</script><script type="application/json" id="er-data">{"direct":{"hard_average":{"time":610.2355,"by300":19.825,"by600":48.825,"unfinished":46.25,"delay":133.2345},"single_150":{"time":615.7905,"by300":16.6,"by600":49.15,"unfinished":44.85,"delay":138.7895},"double_75":{"time":604.6805,"by300":23.05,"by600":48.5,"unfinished":47.65,"delay":127.6795},"single_75":{"time":542.5355,"by300":31.25,"by600":57.1,"unfinished":38.8,"delay":65.5345},"healthy":{"time":477.001,"by300":42.6,"by600":65.35,"unfinished":32.7,"delay":0.0}},"healthy_3m6":{"hard_average":{"time":603.34725,"by300":19.7,"by600":50.35,"unfinished":44.325,"delay":160.80675},"single_150":{"time":617.5,"by300":16.45,"by600":48.65,"unfinished":44.65,"delay":174.9595},"double_75":{"time":589.1945,"by300":22.95,"by600":52.05,"unfinished":44.0,"delay":146.654},"single_75":{"time":520.2395,"by300":31.1,"by600":61.95,"unfinished":33.8,"delay":77.699},"healthy":{"time":442.5405,"by300":46.75,"by600":70.4,"unfinished":27.25,"delay":0.0}},"exposed_3m6":{"hard_average":{"time":593.32875,"by300":20.8,"by600":51.975,"unfinished":42.75,"delay":157.53125},"single_150":{"time":604.116,"by300":17.1,"by600":51.15,"unfinished":42.35,"delay":168.3185},"double_75":{"time":582.5415,"by300":24.5,"by600":52.8,"unfinished":43.15,"delay":146.744},"single_75":{"time":511.997,"by300":31.95,"by600":63.1,"unfinished":32.95,"delay":76.1995},"healthy":{"time":435.7975,"by300":48.35,"by600":70.65,"unfinished":26.55,"delay":0.0}},"healthy_6m6":{"hard_average":{"time":498.09625,"by300":31.35,"by600":67.175,"unfinished":28.3,"delay":188.69825},"single_150":{"time":501.7085,"by300":29.35,"by600":67.65,"unfinished":27.25,"delay":192.3105},"double_75":{"time":494.484,"by300":33.35,"by600":66.7,"unfinished":29.35,"delay":185.086},"single_75":{"time":395.8605,"by300":46.85,"by600":80.2,"unfinished":15.9,"delay":86.4625},"healthy":{"time":309.398,"by300":64.15,"by600":89.05,"unfinished":8.6,"delay":0.0}},"exposed_6m6":{"hard_average":{"time":495.5835,"by300":31.825,"by600":67.975,"unfinished":27.8,"delay":187.828},"single_150":{"time":504.913,"by300":29.15,"by600":67.35,"unfinished":27.85,"delay":197.1575},"double_75":{"time":486.254,"by300":34.5,"by600":68.6,"unfinished":27.75,"delay":178.4985},"single_75":{"time":392.002,"by300":47.75,"by600":81.4,"unfinished":14.9,"delay":84.2465},"healthy":{"time":307.7555,"by300":64.15,"by600":89.4,"unfinished":8.7,"delay":0.0}}}</script>
+<script>
+(() => {
+  const section = document.getElementById('new-results');
+  const schedule = section.querySelector('#er-schedule');
+  const metric = section.querySelector('#er-metric');
+  const rows = [...section.querySelectorAll('.er-bars tbody tr')];
+  const data = JSON.parse(document.getElementById('er-data').textContent);
+  const hints = {
+    time: 'Shorter bars mean faster delivery. Unfinished trials count as 900 actions.',
+    by300: 'Longer bars mean more crates reached the goal within 300 actions.',
+    by600: 'Longer bars mean more crates reached the goal within 600 actions.',
+    unfinished: 'Shorter bars mean fewer crates were still undelivered after 900 actions.',
+    delay: 'Shorter bars mean less delay. Subtract each controller’s healthy time from its faulted time on the same layouts. The healthy reference has zero delay.'
+  };
+  const readout = new Intl.NumberFormat('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  function render() {
+    const key = metric.value;
+    const isTime = key === 'time' || key === 'delay';
+    const higherIsBetter = key === 'by300' || key === 'by600';
+    const direction = higherIsBetter ? 'higher is better ↑' : 'lower is better ↓';
+    const values = rows.map(row => data[row.dataset.group][schedule.value][key]);
+    const best = higherIsBetter ? Math.max(...values) : Math.min(...values);
+    const bestCount = values.filter(value => value === best).length;
+    const allTied = bestCount === rows.length;
+    const limit = key === 'time' ? 900 : key === 'delay' ? 250 : 100;
+    const caption = metric.selectedOptions[0].text + ' · ' + schedule.selectedOptions[0].text;
+    section.querySelector('#er-caption').textContent = caption;
+    section.querySelector('#er-measure').textContent = (isTime ? 'Actions' : 'Layouts (%)') + ' · ' + direction;
+    section.querySelector('#er-explain').textContent = allTied
+      ? 'All five methods tie. Healthy delivery is the reference, so the added delay is zero for each.'
+      : hints[key];
+    for (const row of rows) {
+      const value = data[row.dataset.group][schedule.value][key];
+      const isBest = value === best && !allTied;
+      row.classList.toggle('er-best', isBest);
+      const header = row.querySelector('th');
+      let label = header.querySelector('.er-mark');
+      if (isBest) {
+        if (!label) {
+          label = document.createElement('small');
+          label.className = 'er-mark';
+          header.append(' ', label);
+        }
+        const rank = higherIsBetter ? 'Highest' : 'Lowest';
+        label.textContent = bestCount > 1 ? rank + ' mean (tie)' : rank + ' mean';
+      } else if (label) {
+        label.remove();
+      }
+      row.querySelector('.er-track i').style.width = (100 * value / limit) + '%';
+      row.querySelector('.er-reading b').textContent = readout.format(value) + (isTime ? '' : '%');
+    }
+    const leaders = rows.filter(row => row.classList.contains('er-best'))
+      .map(row => row.querySelector('th').firstChild.textContent.trim() +
+        (row.dataset.arm === 'direct' ? '' : ', ' + row.cells[1].textContent));
+    const description = allTied ? 'All methods tie.' : 'Best observed mean: ' + leaders.join(' and ') + '.';
+    section.querySelector('#er-live').textContent = caption + '. ' + direction + '. ' + description;
+  }
+  schedule.addEventListener('change', render);
+  metric.addEventListener('change', render);
+  render();
+})();
+</script></body></html>

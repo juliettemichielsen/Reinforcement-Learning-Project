@@ -5,7 +5,7 @@ from tensordict.nn import InteractionType, set_interaction_type
 
 from actor_memory import OBSERVATION_KEY
 from demonstration_study import DEMO_FRAMES
-from position_teacher import HINT_KEY, active_contact
+from position_teacher import BURST_LENGTH, HINT_KEY, active_contact
 from watch import push_policy
 
 DEMO_BATCH = 256
@@ -18,8 +18,20 @@ def recovery_mask(scenario, triggered):
     return triggered, triggered[:, None] & ~scenario.faulty
 
 
+def healthy_demo_mask(scenario, triggered):
+    """Use a sham schedule to select three demonstrators on fully functioning teams."""
+    if not scenario.healthy_team or scenario.faulty.any() or scenario.hint.any():
+        raise ValueError("Healthy demonstrations require fully functional drives and zero hints")
+    window = (scenario.onset == 0) & (scenario.episode_fault_mode == 3) & (scenario.elapsed < BURST_LENGTH)
+    touching = torch.stack([scenario.world.is_overlapping(a, scenario.packages[0]).bool()
+                            for a in scenario.world.agents], dim=1)
+    contact = (touching & scenario.selected).any(1)
+    triggered = window & ((triggered & (scenario.elapsed != 0)) | contact)
+    return triggered, triggered[:, None] & ~scenario.selected
+
+
 @torch.no_grad()
-def collect(actor, env, frames):
+def collect(actor, env, frames, *, healthy_bank=False):
     scenario = env.base_env._env.scenario
     n = scenario.world.batch_dim
     if frames % n:
@@ -27,9 +39,10 @@ def collect(actor, env, frames):
     td = env.reset()
     triggered = torch.zeros(n, dtype=torch.bool)
     data = {k: [] for k in ("obs", "hint", "target", "healthy")}
+    select = healthy_demo_mask if healthy_bank else recovery_mask
     with set_interaction_type(InteractionType.DETERMINISTIC):
         for _ in range(frames // n):
-            triggered, mask = recovery_mask(scenario, triggered)
+            triggered, mask = select(scenario, triggered)
             acted = actor(td)
             if triggered.any():
                 expert = torch.stack([push_policy(a, scenario.packages[0])
@@ -40,8 +53,8 @@ def collect(actor, env, frames):
                     data[k].append(value[triggered])
             _, td = env.step_and_maybe_reset(acted)
     if not data["target"]:
-        raise ValueError("No active early opposing maneuver occurred")
-    return {**{k: torch.cat(v) for k, v in data.items()}, "frames": frames}
+        raise ValueError("No eligible demonstration frames occurred")
+    return {**{k: torch.cat(v) for k, v in data.items()}, "frames": frames, "healthy_bank": healthy_bank}
 
 
 def load_demonstrations(path):
@@ -55,8 +68,10 @@ def load_demonstrations(path):
             or data["target"].shape != (rows, 4, 2)):
         raise ValueError(f"Expected three healthy robots per maneuver frame in {path}")
     actions = data["target"][mask]
-    if not data["hint"][..., 2].eq(1).all() or not actions.abs().le(1.00001).all():
-        raise ValueError(f"Invalid opposing-fault hint or expert action in {path}")
+    valid_hint = (data["hint"].eq(0).all() if data.get("healthy_bank", False)
+                  else data["hint"][..., 2].eq(1).all())
+    if not valid_hint or not actions.abs().le(1.00001).all():
+        raise ValueError(f"Invalid demonstration hint or expert action in {path}")
     return data
 
 

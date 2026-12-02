@@ -62,6 +62,10 @@ def get_args(): # define all options to type after python train.py
     p.add_argument("--num_envs", type=int, default=100)
     p.add_argument("--frames_per_batch", type=int, default=10_000)
     p.add_argument("--save_at_iter", type=int, help="Save an additional policy after this many complete updates")
+    p.add_argument("--checkpoint_iters", type=int, nargs="+", default=argparse.SUPPRESS,
+                   help="Save named policy checkpoints at these completed update counts")
+    p.add_argument("--deterministic", action="store_true", default=argparse.SUPPRESS,
+                   help="Seed all training RNGs and require deterministic PyTorch operations")
     p.add_argument("--n_iters", type=int, default=300)
     p.add_argument("--num_epochs", type=int, default=20)
     p.add_argument("--minibatch_size", type=int, default=1000)
@@ -76,6 +80,10 @@ def get_args(): # define all options to type after python train.py
     p.add_argument("--actor_memory", choices=["off", "current", "history"], default="off",
                    help="Original actor, or a matched four-frame actor with current-only or past observations")
     p.add_argument("--init_actor", help="Start from a trained actor with exactly matching inputs")
+    p.add_argument("--burst_faults", action="store_true", help="Use balanced fault bursts with a local actor")
+    p.add_argument("--healthy_team", action="store_true", help="Disable drive faults throughout teacher PPO")
+    p.add_argument("--mask_teacher_hint", action="store_true", help="Label student states with the teacher’s healthy hint")
+    p.add_argument("--distill_teacher", help="Frozen position-aware teacher directory for local action targets")
     p.add_argument("--demonstrations", help="Bank of scripted recovery actions for auxiliary imitation")
     p.add_argument("--init_nominal", metavar="POLICY_PT",
                    help="Initialize a history or fault-hint study actor from the original one-frame nominal actor")
@@ -98,12 +106,23 @@ def get_args(): # define all options to type after python train.py
         p.error("--fault_hint requires --fault_mode balanced, unstacked observations and no ID flags")
     if args.init_nominal and not args.fault_hint and (not args.critic_study or args.actor_memory == "off"):
         p.error("--init_nominal requires a critic study and --actor_memory current or history")
+    if args.burst_faults and args.fault_mode != "balanced":
+        p.error("--burst_faults requires --fault_mode balanced")
+    if args.healthy_team and args.fault_hint != "type_side":
+        p.error("--healthy_team requires a position teacher")
+    if args.mask_teacher_hint and not args.distill_teacher:
+        p.error("--mask_teacher_hint requires --distill_teacher")
+    if args.distill_teacher and (not args.burst_faults or args.fault_hint or args.obs_faults
+                                 or args.actor_memory != "off" or args.device != "cpu"):
+        p.error("Student distillation requires a CPU local actor and balanced bursts")
     if args.init_actor and args.init_nominal:
         p.error("Choose one actor initialization")
     if args.demonstrations and (args.fault_hint != "type_side" or args.device != "cpu" or not args.init_actor):
         p.error("Demonstration training requires the CPU position-aware pretrained actor")
     if args.save_at_iter is not None and not 1 <= args.save_at_iter <= args.n_iters:
         p.error("--save_at_iter must fall inside the training run")
+    if any(not 1 <= it <= args.n_iters for it in getattr(args, "checkpoint_iters", ())):
+        p.error("--checkpoint_iters must fall inside the training run")
     return args
 
 
@@ -115,9 +134,12 @@ def make_env(args, num_envs, device, **fault_kwargs):
 
     #create the environment continuous_actions=True means robots output a force (x, y) 
     #rather than choosing from fixed moves, max_steps ends an episode after 300 steps if the package hasn't arrived.
-    scenario = BurstTransport() if getattr(args, "fault_hint", None) else FaultyTransport()
+    burst = getattr(args, "burst_faults", False) or getattr(args, "fault_hint", None)
+    scenario = BurstTransport() if burst else FaultyTransport()
     if getattr(args, "fault_hint", None) == CONTACT_HINT:
         scenario = ContactBurstTransport()
+    if getattr(args, "healthy_team", False):
+        kw["healthy_team"] = True
     env = VmasEnv(scenario=scenario, num_envs=num_envs,
                   continuous_actions=True, max_steps=args.max_steps,
                   device=device, seed=args.seed, **kw)
@@ -247,7 +269,7 @@ def make_critic(env, args, device):
 
 def main():
     args = get_args() #read options
-    if args.fault_hint:
+    if args.fault_hint or args.burst_faults or getattr(args, "deterministic", False):
         random.seed(args.seed)
         np.random.seed(args.seed)
         torch.use_deterministic_algorithms(True)
@@ -282,6 +304,11 @@ def main():
     if args.demonstrations:
         from maneuver_demos import DemonstrationLoss
         imitation = DemonstrationLoss(args.demonstrations, args.seed)
+    teacher = None
+    if args.distill_teacher:
+        from student_distillation import load_teacher, label_rollout, imitation_loss
+        with torch.random.fork_rng(devices=[]):
+            teacher = load_teacher(args.distill_teacher, env)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "config.json"), "w") as config_file:
         json.dump(vars(args), config_file, indent=2)
@@ -344,6 +371,8 @@ def main():
             mu, sd = adv[healthy].mean(), adv[healthy].std() + 1e-8
             td.set("advantage", torch.where(healthy, (adv - mu) / sd, torch.zeros_like(adv)))
 
+        if teacher is not None:
+            label_rollout(teacher, td, mask_hint=args.mask_teacher_hint)
         buffer.extend(td.reshape(-1))
         for _ in range(args.num_epochs):
             for _ in range(args.frames_per_batch // args.minibatch_size):
@@ -352,6 +381,8 @@ def main():
                 loss = l["loss_objective"] + l["loss_critic"] + l["loss_entropy"]
                 if imitation is not None:
                     loss = loss + imitation(policy)
+                if teacher is not None:
+                    loss = loss + imitation_loss(policy, sub)
                 loss.backward()
                 # clip actor and critic separately so a large critic gradient
                 # doesn't shrink the policy update
@@ -377,7 +408,7 @@ def main():
         log_f.flush()
         print(f"iter {it:4d} | frames {frames:>10,} | ep_reward {mean_rew:8.2f} | "
               f"success {sr:5.2f} | faulty {frac_faulty:.2f} | critic {l['loss_critic'].item():7.3f} | {secs/60:6.1f} min", flush=True)
-        if it + 1 == args.save_at_iter:
+        if it + 1 == args.save_at_iter or it + 1 in getattr(args, "checkpoint_iters", ()):
             torch.save(policy.state_dict(), os.path.join(out, f"policy_{frames}.pt"))
         if it % 10 == 0:
             torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))

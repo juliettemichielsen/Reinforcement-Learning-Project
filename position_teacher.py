@@ -52,6 +52,7 @@ class BurstTransport(FaultyTransport):
     def make_world(self, batch_dim, device, **kwargs):
         if kwargs.get("fault_mode") != "balanced":
             raise ValueError("Burst training requires balanced clean/single-fault episodes.")
+        self.healthy_team = kwargs.pop("healthy_team", False)
         world = super().make_world(batch_dim, device, **kwargs)
         self.elapsed = torch.zeros(batch_dim, dtype=torch.long, device=device)
         self.onset = torch.zeros_like(self.elapsed)
@@ -75,6 +76,8 @@ class BurstTransport(FaultyTransport):
     def _update_fault(self):
         active = (self.onset <= self.elapsed) & (self.elapsed < self.onset + BURST_LENGTH)
         self.faulty.copy_(self.selected & active[:, None])
+        if self.healthy_team:
+            self.faulty.zero_()
         self.hint = team_hint(self)
 
     def info(self, agent):
