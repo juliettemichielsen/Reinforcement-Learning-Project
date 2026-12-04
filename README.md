@@ -154,3 +154,55 @@ Success = the box reached the goal within 300 steps, over 200 test games.
 For comparison, simple hand-written rules get about 38% with nobody broken.
 
 In this initial comparison, the fault-trained team delivered less often than the healthy-trained team. The five studies above follow up on this result.
+
+
+
+## SCENARIO 2: Doorway
+
+Robots push the crate through a door in a wall to a goal on the other side. Robots and crate always start left of the wall, and the goal is always on the right. Fault options (`n_faulty`, `fault_mode`, ...) work the same as in `FaultyTransport`.
+
+**Files**
+- `transport/doorway.py`: the `DoorwayTransport` environment. The wall is a row of fixed round posts, because a solid box wall let the crate pass through in VMAS 1.5.
+- `experiments/scenarios/doorway_check.py`: draws example missions and tests whether the task can be done at different door widths.
+- `experiments/scenarios/doorway_watch.py`: plays one mission as an animation, or saves it as a GIF.
+
+**Settings**
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `door_width` | width of the gap (crate is 0.3 wide) | 0.6 |
+| `door_y` | height of the door centre | 0.0 |
+| `mirror` | flip the layout top/bottom | False |
+| `obs_door` | add the door position to each robot's observation (2 extra inputs) | False (keeps the 11 inputs, so existing policies load) |
+
+**Scenario IDs**
+
+`door_w0.60_y0.30_m0_s3` means door width 0.60, door centre at y=0.30, not mirrored, seed 3. The same ID always rebuilds the same mission:
+```python
+from transport.doorway import make_doorway_env
+env = make_doorway_env("door_w0.60_y0.30_m0_s3", num_envs=100)
+```
+
+**Commands** (from the repo root)
+```
+python -m experiments.scenarios.doorway_check                  # full check, about 10 min
+python -m experiments.scenarios.doorway_check --episodes 30    # quick check
+python -m experiments.scenarios.doorway_watch                  # watch the trained baseline
+python -m experiments.scenarios.doorway_watch --who push       # watch the hand-written pusher
+python -m experiments.scenarios.doorway_watch --id door_w0.45_y0.30_m1_s2 --save door.gif
+
+python -m experiments.scenarios.doorway_watch --id door_w0.90_y0.30_m2_s1  # mirror left-right
+```
+The check saves `results/scenarios/doorway_layouts.png` and `doorway_feasibility.csv`.
+
+**Feasibility, nobody broken** (share of 100 episodes where the crate reached the goal within 300 steps)
+
+| Door width | Trained baseline | Best hand-written pusher |
+|---|---|---|
+| 0.90 | 0.59–0.62 | 0.39 |
+| 0.60 | 0.39–0.40 | 0.28 |
+| 0.45 | 0.24–0.27 | 0.21 |
+| 0.35 | 0.16–0.19 | 0.14 |
+| 0.25 (narrower than crate) | 0 | 0 |
+
+Mirrored missions give the same results. The baseline was trained on an open floor and can't see walls, so it often jams the crate against the edge of the door. Training with `obs_door=True` is the next step.
