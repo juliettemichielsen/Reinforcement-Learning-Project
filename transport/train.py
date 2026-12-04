@@ -56,6 +56,8 @@ def get_args(): # define all options to type after python -m transport.train
                    help="do NOT mask faulty robots out of the policy loss (ablation)")
                     #switch for the ablation; when on, broken robots are not removed from the loss
     p.add_argument("--max_steps", type=int, default=300, help="episode length") #episode length before giving up
+    p.add_argument("--package_mass", type=float, default=10.0,
+                   help="crate mass (default 10; use 20 for 8 robots to keep the same load per robot as 4 at 10)")
 
 
     # training
@@ -80,6 +82,9 @@ def get_args(): # define all options to type after python -m transport.train
     p.add_argument("--actor_memory", choices=["off", "current", "history"], default="off",
                    help="Original actor, or a matched four-frame actor with current-only or past observations")
     p.add_argument("--init_actor", help="Start from a trained actor with exactly matching inputs")
+    p.add_argument("--init_actor_pad", action="store_true",
+                   help="With --init_actor: zero-pad input columns of 2-D weights that only differ in input size "
+                        "(e.g. a plain actor loaded into an --obs_faults actor)")
     p.add_argument("--burst_faults", action="store_true", help="Use balanced fault bursts with a local actor")
     p.add_argument("--healthy_team", action="store_true", help="Disable drive faults throughout teacher PPO")
     p.add_argument("--mask_teacher_hint", action="store_true", help="Label student states with the teacher’s healthy hint")
@@ -117,6 +122,8 @@ def get_args(): # define all options to type after python -m transport.train
         p.error("Student distillation requires a CPU local actor and balanced bursts")
     if args.init_actor and args.init_nominal:
         p.error("Choose one actor initialization")
+    if args.init_actor_pad and not args.init_actor:
+        p.error("--init_actor_pad requires --init_actor")
     if args.demonstrations and (args.fault_hint != "type_side" or args.device != "cpu" or not args.init_actor):
         p.error("Demonstration training requires the CPU position-aware pretrained actor")
     if args.save_at_iter is not None and not 1 <= args.save_at_iter <= args.n_iters:
@@ -129,7 +136,8 @@ def get_args(): # define all options to type after python -m transport.train
 def make_env(args, num_envs, device, **fault_kwargs):
     #collect task options from command line
     kw = dict(n_agents=args.n_agents, fault_mode=args.fault_mode,
-              obs_faults=args.obs_faults, p_fault=args.p_fault)
+              obs_faults=args.obs_faults, p_fault=args.p_fault,
+              package_mass=getattr(args, "package_mass", 10.0))  # old configs lack package_mass
     kw.update(fault_kwargs)
 
     #create the environment continuous_actions=True means robots output a force (x, y)
@@ -150,6 +158,27 @@ def make_env(args, num_envs, device, **fault_kwargs):
     if getattr(args, "actor_memory", "off") == "history":
         env.append_transform(frame_transform())
     return env
+
+
+def load_actor(policy, path, device, pad=False):
+    """Load actor weights. With pad=True, a 2-D weight that differs only in its
+    input dimension (e.g. (256, 11) -> (256, 19) when --obs_faults adds fault
+    flags) is copied into the first columns and the extra columns are zero, so
+    the padded actor ignores the new inputs and acts exactly like the source."""
+    source = torch.load(path, map_location=device, weights_only=True)
+    if pad:
+        target = policy.state_dict()
+        for key, value in source.items():
+            want = target[key].shape if key in target else None
+            if want is None or want == value.shape:
+                continue
+            if value.dim() != 2 or want[0] != value.shape[0] or want[1] < value.shape[1]:
+                raise ValueError(f"Cannot pad {key}: checkpoint {tuple(value.shape)} vs actor {tuple(want)}")
+            padded = value.new_zeros(want)
+            padded[:, :value.shape[1]] = value
+            source[key] = padded
+            print(f"padded {key}: {tuple(value.shape)} -> {tuple(want)} (extra input columns zero)", flush=True)
+    policy.load_state_dict(source)
 
 
 def make_policy(env, args, device, *, memory=None, nominal=False): #what each robot does
@@ -300,7 +329,7 @@ def main():
     if args.init_actor:
         if os.path.realpath(args.init_actor) == os.path.realpath(os.path.join(out, "policy.pt")):
             raise ValueError("Choose a separate output directory for the trained actor")
-        policy.load_state_dict(torch.load(args.init_actor, map_location=device, weights_only=True))
+        load_actor(policy, args.init_actor, device, pad=args.init_actor_pad)
     if args.demonstrations:
         from transport.maneuver_demos import DemonstrationLoss
         imitation = DemonstrationLoss(args.demonstrations, args.seed)
