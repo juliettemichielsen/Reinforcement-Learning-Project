@@ -26,6 +26,8 @@ Open [Robot_Team_Recovery.html](docs/Robot_Team_Recovery.html) in a browser from
 | Do the teacher’s fault hints matter? | [Hint ablation](experiments/hint_ablation/) | [Hints on and off](results/hint_ablation/RESULTS.md) |
 | Does the teacher need to experience failures? | [Teacher exposure](experiments/teacher_exposure/) | [Matched teacher comparison](results/teacher_exposure/RESULTS.md) |
 | Does more teacher or student practice help? | [Extended training](experiments/extended_training/) | [Training budgets and direct controls](results/extended_training/RESULTS.md) |
+| How sensitive are trained teams to random angular errors and fault onset? | [Model-random](experiments/model_random/) | [102,000-case comparison](results/model_random/noise_102000_episodes/analysis/COMPARISON.md) |
+| Does physical phase and noise persistence affect recovery? | [Stage-noise](experiments/model_random/stage_noise.py) | [Combined stage analysis and doorway comparison](results/model_random/stage_noise/combined_1000_30000/COMBINED_ANALYSIS.md) |
 
 Run commands from the repository root. With Python 3.12, you can install the dependencies, run the tests, and watch a saved policy.
 
@@ -206,22 +208,17 @@ additional policy training.
 
 #### 1.1 Cooperative reinforcement learning
 
-Let $s_t$ denote the environment state, $o_t^{(i)}$ the local observation
-of robot $i$, and $a_t^{(i)}$ its intended action.
+Let $`s_t`$ denote the environment state, $`o_t^{(i)}`$ the local observation
+of robot $`i`$, and $`a_t^{(i)}`$ its intended action.
 
 The cooperative learning objective is
 
-$$
-J(\phi)
-=
-\mathbb E_{\pi_\phi,P}
-\left[
-\sum_{t=0}^{H-1}\gamma^t r_t
-\right],
-$$
+```math
+J(\phi) = \mathbb E_{\pi_\phi,P} \left[ \sum_{t=0}^{H-1}\gamma^t r_t \right],
+```
 
-where $\pi_\phi$ is the parameterized policy, $P$ is the environment
-transition kernel and $\gamma$ is the discount factor.
+where $`\pi_\phi`$ is the parameterized policy, $`P`$ is the environment
+transition kernel and $`\gamma`$ is the discount factor.
 
 The existing policies are trained using Multi-Agent Proximal Policy
 Optimization (MAPPO), following
@@ -235,51 +232,35 @@ than modifying the training algorithm.
 
 Let
 
-$$
-a_t^{(i)}
-=
-\begin{pmatrix}
-a_x\\
-a_y
-\end{pmatrix}
-$$
+```math
+a_t^{(i)} = \begin{pmatrix} a_x\\ a_y \end{pmatrix}
+```
 
-be the intended two-dimensional force of robot $i$.
+be the intended two-dimensional force of robot $`i`$.
 
-For the selected faulty robot $v$, define
+For the selected faulty robot $`v`$, define
 
-$$
-\widetilde a_t^{(v)}
-=
-R(\varepsilon_t)a_t^{(v)},
-$$
+```math
+\widetilde a_t^{(v)} = R(\varepsilon_t)a_t^{(v)},
+```
 
 where
 
-$$
-R(\varepsilon_t)
-=
-\begin{pmatrix}
-\cos\varepsilon_t & -\sin\varepsilon_t\\
-\sin\varepsilon_t & \cos\varepsilon_t
-\end{pmatrix},
-\qquad
-\varepsilon_t\sim\mathcal U(-\theta,\theta).
-$$
+```math
+R(\varepsilon_t) = \begin{pmatrix} \cos\varepsilon_t & -\sin\varepsilon_t\\ \sin\varepsilon_t & \cos\varepsilon_t \end{pmatrix}, \qquad \varepsilon_t\sim\mathcal{U}(-\theta,\theta).
+```
 
 Since the rotation matrix satisfies
 
-$$
+```math
 R^\top R=I,
-$$
+```
 
 we obtain
 
-$$
-\|\widetilde a_t^{(v)}\|_2
-=
-\|a_t^{(v)}\|_2.
-$$
+```math
+\|\widetilde a_t^{(v)}\|_2 = \|a_t^{(v)}\|_2.
+```
 
 Thus, the perturbation preserves force magnitude at the action-injection
 point while introducing uncertainty in its direction.
@@ -303,14 +284,9 @@ evaluation rather than their robust training algorithms.
 
 For independently sampled angular noise,
 
-$$
-\mathbb E[\widetilde a\mid a]
-=
-\frac{1}{2\theta}
-\int_{-\theta}^{\theta} R(e)a\,de
-=
-\frac{\sin\theta}{\theta}a.
-$$
+```math
+\mathbb{E}[\widetilde a\mid a] = \frac{1}{2\theta} \int_{-\theta}^{\theta} R(e)a\,de = \frac{\sin\theta}{\theta}a.
+```
 
 Consequently, angular noise can retain useful directional information
 even when the executed action is substantially corrupted.
@@ -333,19 +309,15 @@ actions through the environment dynamics.
 
 #### 1.4 Perturbed transition dynamics
 
-Let $\mathbf a$ denote the joint action of all four robots and let
-$\mathcal R_v(e)$ rotate only the action of robot $v$.
+Let $`\mathbf a`$ denote the joint action of all four robots and let
+$`\mathcal R_v(e)`$ rotate only the action of robot $`v`$.
 
 During an active fault with independently sampled angular noise, the
 induced transition kernel is
 
-$$
-P_\theta(ds'\mid s,\mathbf a,v)
-=
-\frac{1}{2\theta}
-\int_{-\theta}^{\theta}
-P(ds'\mid s,\mathcal R_v(e)\mathbf a)\,de.
-$$
+```math
+P_\theta(ds'\mid s,\mathbf a,v) = \frac{1}{2\theta} \int_{-\theta}^{\theta} P(ds'\mid s,\mathcal R_v(e)\mathbf a)\,de.
+```
 
 The learning policy is unchanged, but uncertainty is introduced at the
 interface between the policy and the physical environment.
@@ -396,9 +368,9 @@ The complete design contains 17 conditions:
 The pilot evaluates two policies, one crate mass and 16 matched scenes
 per condition.
 
-$$
+```math
 2\times17\times16=544.
-$$
+```
 
 For early ±90° noise, the pilot produces the following capped delays:
 
@@ -416,19 +388,17 @@ The preliminary results motivate a larger evaluation on fresh layouts.
 The larger experiment evaluates two policies, three crate masses,
 17 conditions, five layout seeds and 200 scenes per seed.
 
-$$
+```math
 2\times3\times17\times5\times200=102000.
-$$
+```
 
-To quantify recovery, let $T^H$ and $T^F$ denote the first delivery
-times in the matched healthy and faulted rollouts. With horizon $H$,
+To quantify recovery, let $`T^H`$ and $`T^F`$ denote the first delivery
+times in the matched healthy and faulted rollouts. With horizon $`H`$,
 define the capped delivery delay
 
-$$
-\Delta_H
-=
-\min(T^F,H)-\min(T^H,H).
-$$
+```math
+\Delta_H = \min(T^F,H)-\min(T^H,H).
+```
 
 Positive delay indicates impairment relative to the healthy control.
 
@@ -480,13 +450,11 @@ milestones in matched healthy reference trajectories.
 
 #### Physical task stages
 
-Let $d(t)$ denote the crate-to-goal distance. Define normalized progress:
+Let $`d(t)`$ denote the crate-to-goal distance. Define normalized progress:
 
-$$
-q(t)
-=
-1-\frac{d(t)}{d(0)}.
-$$
+```math
+q(t) = 1-\frac{d(t)}{d(0)}.
+```
 
 | Stage | Definition |
 |---|---|
@@ -507,18 +475,12 @@ Independent directional noise represents rapid fluctuations in the
 actuator direction. A more persistent fault may instead introduce
 a stable misalignment over several consecutive actions.
 
-Let $B$ be the number of actions for which an angular perturbation
+Let $`B`$ be the number of actions for which an angular perturbation
 remains fixed. During the 75-action burst,
 
-$$
-\varepsilon_{\tau+r}
-=
-\theta z_{\lfloor r/B\rfloor},
-\qquad
-z_k\overset{\mathrm{iid}}{\sim}\mathcal U(-1,1),
-\qquad
-0\le r<75.
-$$
+```math
+\varepsilon_{\tau+r} = \theta z_{\lfloor r/B\rfloor}, \qquad z_k\overset{\mathrm{iid}}{\sim}\mathcal{U}(-1,1), \qquad 0\le r<75.
+```
 
 | Hold length | Interpretation |
 |---:|---|
@@ -547,44 +509,38 @@ prescribed duration fixed, we isolate the effect of temporal persistence.
 
 The design contains 25 conditions:
 
-$$
+```math
 1+4\times2\times3=25.
-$$
+```
 
 The pilot evaluates 20 scenes per condition and policy:
 
-$$
+```math
 2\times25\times20=1000.
-$$
+```
 
 The full study evaluates five fresh layout seeds with 120 scenes each:
 
-$$
+```math
 2\times25\times5\times120=30000.
-$$
+```
 
 #### Recovery metrics
 
-For an eligible onset $\tau$, the capped recovery delay is
+For an eligible onset $`\tau`$, the capped recovery delay is
 
-$$
-D_\tau
-=
-\min(T^F,\tau+300)
--
-\min(T^H,\tau+300).
-$$
+```math
+D_\tau = \min(T^F,\tau+300) - \min(T^H,\tau+300).
+```
 
 We also measure progress deficits relative to the healthy reference:
 
-$$
-L(r)
-=
-q^H(\tau+r)-q^F(\tau+r).
-$$
+```math
+L(r) = q^H(\tau+r)-q^F(\tau+r).
+```
 
-The progress deficit is measured at the end of the burst ($r=75$)
-and after another 75 actions of recovery ($r=150$).
+The progress deficit is measured at the end of the burst ($`r=75`$)
+and after another 75 actions of recovery ($`r=150`$).
 
 The analysis distinguishes stage-specific eligible scenes from
 common eligible scenes that reach all four physical milestones.
@@ -715,16 +671,14 @@ a joint doorway-noise effect.
 The next experiment will introduce magnitude-preserving angular
 noise before, during and after doorway crossing.
 
-For doorway width $w$, physical stage $s$ and hold length $B$,
-let $D(w,s,B)$ denote the matched fault-induced delay.
+For doorway width $`w`$, physical stage $`s`$ and hold length $`B`$,
+let $`D(w,s,B)`$ denote the matched fault-induced delay.
 
 A proposed geometry-dependent impairment measure is
 
-$$
-I(s,B)
-=
-D(0.60,s,B)-D(0.90,s,B).
-$$
+```math
+I(s,B) = D(0.60,s,B)-D(0.90,s,B).
+```
 
 A positive value would indicate greater additional noise-induced
 delay at the narrower doorway.
@@ -903,4 +857,4 @@ The conclusions remain subject to the following limitations:
 
 4. Michielsen, J.
    [Doorway experiment](https://github.com/juliettemichielsen/Reinforcement-Learning-Project/tree/40e2dc8211a293b49ef1a331a431d24690236060).
-   Reinforcement Learning Project, Columbia University, New York, New York. 
+   Reinforcement Learning Project, Columbia University, New York, New York.
