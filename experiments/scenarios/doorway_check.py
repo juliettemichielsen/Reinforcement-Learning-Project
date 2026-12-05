@@ -11,6 +11,7 @@
 Usage (from the repository root):
     python -m experiments.scenarios.doorway_check
     python -m experiments.scenarios.doorway_check --episodes 50 --widths 0.9 0.6   # quick
+    python -m experiments.scenarios.doorway_check --n_faulty 1 --fault_mode adversarial   # one wrong-way robot
 """
 import argparse
 import csv
@@ -45,14 +46,14 @@ def push_towards(agent, pkg, aim):
 def door_aim(scn):
     """Where the crate should go next: line up with the door, go through it, then to the goal."""
     pkg = scn.packages[0]
-    wx, dy = scn.door_centre
+    dc = scn.door_centre                    # (n, 2)
+    wx, dy = dc[:, :1], dc[:, 1:]
     p = pkg.state.pos
-    n = p.shape[0]
-    sx = scn.sx  # +1: start on the left, -1: start on the right
-    line_up = torch.tensor([wx - sx * 0.35, dy]).expand(n, 2)
-    through = torch.tensor([wx + sx * 0.45, dy]).expand(n, 2)
+    sx = scn.sx.unsqueeze(-1)               # +1: start on the left, -1: start on the right
+    line_up = torch.cat([wx - sx * 0.35, dy], -1)
+    through = torch.cat([wx + sx * 0.45, dy], -1)
     slack = scn.door_width / 2 - max(scn.package_length, scn.package_width) / 2
-    ahead = (p[:, :1] - wx) * sx          # < 0 while still on the start side
+    ahead = (p[:, :1] - wx) * sx            # < 0 while still on the start side
     start_side = ahead < 0
     aligned = (p[:, 1:] - dy).abs() < max(slack, 0.02)
     near_wall = ahead > -0.4
@@ -60,8 +61,8 @@ def door_aim(scn):
     return torch.where(start_side, aim, pkg.goal.state.pos)
 
 
-def run_scripted(sid, episodes, steps, door_aware):
-    env = make_doorway_env(sid, num_envs=episodes, max_steps=steps, torchrl=False)
+def run_scripted(sid, episodes, steps, door_aware, faults):
+    env = make_doorway_env(sid, num_envs=episodes, max_steps=steps, torchrl=False, **faults)
     env.reset()
     scn = env.scenario
     pkg = scn.packages[0]
@@ -75,12 +76,14 @@ def run_scripted(sid, episodes, steps, door_aware):
     return crossed.float().mean().item(), delivered.float().mean().item()
 
 
-def run_policy(run, sid, episodes, steps):
+def run_policy(run, sid, episodes, steps, faults):
     from tensordict.nn import InteractionType, set_interaction_type
     from torchrl.envs import RewardSum, TransformedEnv
     from transport.train import make_policy
     cfg = argparse.Namespace(**json.load(open(os.path.join("runs", run, "config.json"))))
-    env = make_doorway_env(sid, num_envs=episodes, max_steps=steps, n_agents=cfg.n_agents)
+    env = make_doorway_env(sid, num_envs=episodes, max_steps=steps, n_agents=cfg.n_agents,
+                           obs_faults=getattr(cfg, "obs_faults", False),
+                           obs_door=getattr(cfg, "obs_door", False), **faults)
     env = TransformedEnv(env, RewardSum(in_keys=[env.reward_key], out_keys=[("agents", "episode_reward")]))
     policy = make_policy(env, cfg, torch.device("cpu"))
     policy.load_state_dict(torch.load(os.path.join("runs", run, "policy.pt"), map_location="cpu"))
@@ -138,28 +141,35 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--mirrors", type=int, nargs="+", default=[0, 1, 2, 3])
     p.add_argument("--run", default="baseline")
+    p.add_argument("--n_faulty", type=int, default=0, help="number of broken robots (0 = healthy)")
+    p.add_argument("--fault_mode", default="adversarial", choices=["frozen", "random", "adversarial"])
+    p.add_argument("--no_draw", action="store_true", help="skip the layout picture")
     args = p.parse_args()
     os.makedirs(OUT, exist_ok=True)
 
-    draw_layouts(os.path.join(OUT, "doorway_layouts.png"))
+    faults = dict(n_faulty=args.n_faulty, fault_mode=args.fault_mode) if args.n_faulty else {}
+    tag = f"_{args.n_faulty}{args.fault_mode}" if args.n_faulty else ""
+    if not args.no_draw:
+        draw_layouts(os.path.join(OUT, "doorway_layouts.png"))
     rows = []
     for w in args.widths:
         for mirror in args.mirrors:
             sid = scenario_id(w, door_y=args.door_y, mirror=mirror, seed=args.seed)
             for name in ("push_direct", "push_door", args.run):
                 if name == args.run:
-                    crossed, delivered = run_policy(args.run, sid, args.episodes, args.steps)
+                    crossed, delivered = run_policy(args.run, sid, args.episodes, args.steps, faults)
                 else:
-                    crossed, delivered = run_scripted(sid, args.episodes, args.steps, name == "push_door")
-                rows.append(dict(scenario=sid, door_width=w, mirror=mirror, controller=name,
+                    crossed, delivered = run_scripted(sid, args.episodes, args.steps, name == "push_door", faults)
+                rows.append(dict(scenario=sid, door_width=w, mirror=mirror, n_faulty=args.n_faulty,
+                                 fault_mode=args.fault_mode if args.n_faulty else "none", controller=name,
                                  through_door=round(crossed, 3), delivered=round(delivered, 3)))
                 print(f"{sid:28s} {name:12s} through door {crossed:5.2f}   delivered {delivered:5.2f}", flush=True)
-    path = os.path.join(OUT, "doorway_feasibility.csv")
+    path = os.path.join(OUT, f"doorway_feasibility{tag}.csv")
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print("saved", path, "and", os.path.join(OUT, "doorway_layouts.png"))
+    print("saved", path)
 
 
 if __name__ == "__main__":

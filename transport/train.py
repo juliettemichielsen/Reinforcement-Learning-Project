@@ -9,6 +9,9 @@ Examples
   python -m transport.train --p_fault 0.25 --run_name faults
   # oracle variant: robots observe who is broken
   python -m transport.train --p_fault 0.25 --obs_faults --run_name faults_oracle
+  # doorway: robots see the door, start from the open-floor baseline
+  python -m transport.train --scenario doorway --obs_door --p_fault 0 \
+      --init_actor runs/baseline/policy.pt --init_actor_pad --lr 1e-4 --run_name door_healthy
 
 Outputs go to runs/<run_name>/ : policy.pt, config.json, log.csv
 
@@ -40,6 +43,7 @@ from transport.actor_memory import (
     FRAME_COUNT, FRAME_KEY, OBSERVATION_KEY, RepeatCurrentFrame, frame_transform, initialize_from_nominal,
 )
 from transport.faulty_transport import FaultyTransport
+from transport.doorway import DoorwayTransport
 from transport.position_teacher import CONTACT_HINT, ContactBurstTransport, BurstTransport, HintedActor, HINT_KEY, HINT_WIDTH
 
 def get_args(): # define all options to type after python -m transport.train
@@ -56,6 +60,14 @@ def get_args(): # define all options to type after python -m transport.train
                    help="do NOT mask faulty robots out of the policy loss (ablation)")
                     #switch for the ablation; when on, broken robots are not removed from the loss
     p.add_argument("--max_steps", type=int, default=300, help="episode length") #episode length before giving up
+
+    # world: open floor (original) or doorway (wall with a door, see transport/doorway.py)
+    p.add_argument("--scenario", default="open", choices=["open", "doorway"])
+    p.add_argument("--door_width", type=float, default=0.6, help="doorway only (crate is 0.3 wide)")
+    p.add_argument("--door_y", type=float, default=0.3, help="doorway only: height of the door centre")
+    p.add_argument("--mirror", type=int, default=-1, choices=[-1, 0, 1, 2, 3],
+                   help="doorway only: -1 = random layout each episode, 0-3 = fixed layout")
+    p.add_argument("--obs_door", action="store_true", help="doorway only: robots observe where the door is")
 
 
     # training
@@ -80,6 +92,8 @@ def get_args(): # define all options to type after python -m transport.train
     p.add_argument("--actor_memory", choices=["off", "current", "history"], default="off",
                    help="Original actor, or a matched four-frame actor with current-only or past observations")
     p.add_argument("--init_actor", help="Start from a trained actor with exactly matching inputs")
+    p.add_argument("--init_actor_pad", action="store_true",
+                   help="With --init_actor: allow extra inputs (e.g. --obs_door); their weights start at zero")
     p.add_argument("--burst_faults", action="store_true", help="Use balanced fault bursts with a local actor")
     p.add_argument("--healthy_team", action="store_true", help="Disable drive faults throughout teacher PPO")
     p.add_argument("--mask_teacher_hint", action="store_true", help="Label student states with the teacher’s healthy hint")
@@ -115,6 +129,10 @@ def get_args(): # define all options to type after python -m transport.train
     if args.distill_teacher and (not args.burst_faults or args.fault_hint or args.obs_faults
                                  or args.actor_memory != "off" or args.device != "cpu"):
         p.error("Student distillation requires a CPU local actor and balanced bursts")
+    if args.scenario == "open" and args.obs_door:
+        p.error("--obs_door needs --scenario doorway")
+    if args.init_actor_pad and not args.init_actor:
+        p.error("--init_actor_pad needs --init_actor")
     if args.init_actor and args.init_nominal:
         p.error("Choose one actor initialization")
     if args.demonstrations and (args.fault_hint != "type_side" or args.device != "cpu" or not args.init_actor):
@@ -140,6 +158,12 @@ def make_env(args, num_envs, device, **fault_kwargs):
         scenario = ContactBurstTransport()
     if getattr(args, "healthy_team", False):
         kw["healthy_team"] = True
+    if getattr(args, "scenario", "open") == "doorway":
+        if burst:
+            raise ValueError("doorway does not support burst faults / fault hints yet")
+        scenario = DoorwayTransport()
+        kw.update(door_width=args.door_width, door_y=args.door_y, mirror=args.mirror,
+                  obs_door=args.obs_door)
     env = VmasEnv(scenario=scenario, num_envs=num_envs,
                   continuous_actions=True, max_steps=args.max_steps,
                   device=device, seed=args.seed, **kw)
@@ -150,6 +174,28 @@ def make_env(args, num_envs, device, **fault_kwargs):
     if getattr(args, "actor_memory", "off") == "history":
         env.append_transform(frame_transform())
     return env
+
+
+def load_actor(policy, path, device, pad=False):
+    """Load actor weights. With pad=True, a weight that differs only in its input size
+    (e.g. (256, 11) -> (256, 13) when --obs_door adds 2 door inputs) is copied into the
+    first columns and the extra columns start at zero, so the new actor initially
+    behaves exactly like the old one."""
+    saved = torch.load(path, map_location=device, weights_only=True)
+    if not pad:
+        policy.load_state_dict(saved)
+        return
+    own = policy.state_dict()
+    for k, w in saved.items():
+        if k in own and own[k].shape != w.shape:
+            o = own[k]
+            if w.dim() == 2 and o.dim() == 2 and o.shape[0] == w.shape[0] and o.shape[1] > w.shape[1]:
+                new = torch.zeros_like(o)
+                new[:, : w.shape[1]] = w
+                saved[k] = new
+            else:
+                raise ValueError(f"{k}: cannot pad {tuple(w.shape)} -> {tuple(o.shape)}")
+    policy.load_state_dict(saved)
 
 
 def make_policy(env, args, device, *, memory=None, nominal=False): #what each robot does
@@ -300,7 +346,7 @@ def main():
     if args.init_actor:
         if os.path.realpath(args.init_actor) == os.path.realpath(os.path.join(out, "policy.pt")):
             raise ValueError("Choose a separate output directory for the trained actor")
-        policy.load_state_dict(torch.load(args.init_actor, map_location=device, weights_only=True))
+        load_actor(policy, args.init_actor, device, pad=args.init_actor_pad)
     if args.demonstrations:
         from transport.maneuver_demos import DemonstrationLoss
         imitation = DemonstrationLoss(args.demonstrations, args.seed)

@@ -4,8 +4,9 @@
     python -m experiments.scenarios.doorway_watch --who push               # hand-written pusher
     python -m experiments.scenarios.doorway_watch --id door_w0.45_y0.30_m1_s2
     python -m experiments.scenarios.doorway_watch --save doorway.gif       # save instead of showing
+    python -m experiments.scenarios.doorway_watch --n_faulty 1 --fault_mode adversarial   # one wrong-way robot
 
-Blue = robots, red = crate (turns green on the goal), green circle = goal, black = wall.
+Blue = robots, orange = broken robot, red = crate (turns green on the goal), green circle = goal, black = wall.
 """
 import argparse
 import json
@@ -17,10 +18,10 @@ from transport.doorway import make_doorway_env
 from experiments.scenarios.doorway_check import door_aim, push_towards
 
 
-def record(sid, who, steps):
+def record(sid, who, steps, faults):
     """Run one episode and return a list of frames (positions per step)."""
     if who == "push":
-        env = make_doorway_env(sid, num_envs=1, max_steps=steps, torchrl=False)
+        env = make_doorway_env(sid, num_envs=1, max_steps=steps, torchrl=False, **faults)
         env.reset()
         scn = env.scenario
         agents = env.agents
@@ -31,7 +32,9 @@ def record(sid, who, steps):
         from torchrl.envs import RewardSum, TransformedEnv
         from transport.train import make_policy
         cfg = argparse.Namespace(**json.load(open(os.path.join("runs", who, "config.json"))))
-        env = make_doorway_env(sid, num_envs=1, max_steps=steps, n_agents=cfg.n_agents)
+        env = make_doorway_env(sid, num_envs=1, max_steps=steps, n_agents=cfg.n_agents,
+                               obs_faults=getattr(cfg, "obs_faults", False),
+                               obs_door=getattr(cfg, "obs_door", False), **faults)
         env = TransformedEnv(env, RewardSum(in_keys=[env.reward_key], out_keys=[("agents", "episode_reward")]))
         policy = make_policy(env, cfg, torch.device("cpu"))
         policy.load_state_dict(torch.load(os.path.join("runs", who, "policy.pt"), map_location="cpu"))
@@ -50,7 +53,7 @@ def record(sid, who, steps):
         if pkg.on_goal[0]:
             break
         step()
-    return scn, frames
+    return scn, frames, scn.faulty[0].tolist()
 
 
 def main():
@@ -59,6 +62,8 @@ def main():
     p.add_argument("--who", default="baseline", help="'push' or a run name in runs/")
     p.add_argument("--steps", type=int, default=300)
     p.add_argument("--save", default=None, help="e.g. doorway.gif")
+    p.add_argument("--n_faulty", type=int, default=0, help="number of broken robots")
+    p.add_argument("--fault_mode", default="adversarial", choices=["frozen", "random", "adversarial"])
     args = p.parse_args()
 
     import matplotlib
@@ -68,7 +73,8 @@ def main():
     from matplotlib.animation import FuncAnimation, PillowWriter
     from matplotlib.patches import Circle, Rectangle
 
-    scn, frames = record(args.id, args.who, args.steps)
+    faults = dict(n_faulty=args.n_faulty, fault_mode=args.fault_mode) if args.n_faulty else {}
+    scn, frames, broken = record(args.id, args.who, args.steps, faults)
     fig, ax = plt.subplots(figsize=(5, 5))
     lim = scn.y_hi
     ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect("equal")
@@ -80,8 +86,9 @@ def main():
     L, W = scn.package_length, scn.package_width
     crate = Rectangle((0, 0), L, W, color="#d9534f")
     ax.add_patch(crate)
-    robots = [ax.add_patch(Circle((0, 0), scn.agent_radius * 1.5, color="#1f5fbf")) for _ in frames[0]["robots"]]
-    title = ax.set_title("")
+    robots = [ax.add_patch(Circle((0, 0), scn.agent_radius * 1.5, color="#f0a020" if b else "#1f5fbf"))
+              for b in broken]
+    title = ax.set_title("", fontsize=9)
 
     def draw(i):
         f = frames[i]
@@ -89,7 +96,7 @@ def main():
         crate.set_color("#2e9e44" if f["on_goal"] else "#d9534f")
         for c, pos in zip(robots, f["robots"]):
             c.center = pos
-        title.set_text(f"{args.id}  |  {args.who}  |  step {i}" + ("  DELIVERED" if f["on_goal"] else ""))
+        title.set_text(f"{args.id}  |  {args.who}" + (f"  |  {args.n_faulty} {args.fault_mode}" if args.n_faulty else "") + f"  |  step {i}" + ("  DELIVERED" if f["on_goal"] else ""))
         return [crate, *robots, title]
 
     anim = FuncAnimation(fig, draw, frames=len(frames), interval=30, blit=False, repeat=False)

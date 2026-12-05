@@ -157,52 +157,68 @@ In this initial comparison, the fault-trained team delivered less often than the
 
 
 
+#############################################################################
 ## SCENARIO 2: Doorway
 
-Robots push the crate through a door in a wall to a goal on the other side. Robots and crate always start left of the wall, and the goal is always on the right. Fault options (`n_faulty`, `fault_mode`, ...) work the same as in `FaultyTransport`.
+
+Robots push the crate through a door in a wall to a goal on the other side. The crate can only get through the door. Broken-robot options (`n_faulty`, `fault_mode`, ...) work the same as in `FaultyTransport`.
 
 **Files**
 - `transport/doorway.py`: the `DoorwayTransport` environment. The wall is a row of fixed round posts, because a solid box wall let the crate pass through in VMAS 1.5.
-- `experiments/scenarios/doorway_check.py`: draws example missions and tests whether the task can be done at different door widths.
+- `experiments/scenarios/doorway_check.py`: measures how often a team gets the crate through the door and to the goal, alongside two hand-written pushers (no learning, fixed rules): `push_direct` pushes straight at the goal, and `push_door` lines the crate up with the door first.
 - `experiments/scenarios/doorway_watch.py`: plays one mission as an animation, or saves it as a GIF.
+- `transport/train.py --scenario doorway`: trains a team in the doorway (MAPPO, same as the open floor).
 
 **Settings**
 
 | Setting | Meaning | Default |
 |---|---|---|
 | `door_width` | width of the gap (crate is 0.3 wide) | 0.6 |
-| `door_y` | height of the door centre | 0.0 |
-| `mirror` | flip the layout top/bottom | False |
-| `obs_door` | add the door position to each robot's observation (2 extra inputs) | False (keeps the 11 inputs, so existing policies load) |
+| `door_y` | height of the door centre | 0.3 in train.py, 0.0 in doorway.py |
+| `mirror` | 0 = original, 1 = top/bottom flip, 2 = left/right flip (start on the right), 3 = both, -1 = random each episode (for training) | 0 (-1 in train.py) |
+| `obs_door` | add the door position to each robot's observation (2 extra inputs) | False |
+| `path_reward` | measure progress along the path through the door (crate → door → goal) instead of in a straight line to the goal | True |
 
 **Scenario IDs**
 
-`door_w0.60_y0.30_m0_s3` means door width 0.60, door centre at y=0.30, not mirrored, seed 3. The same ID always rebuilds the same mission:
+`door_w0.60_y0.30_m2_s3` means door width 0.60, door centre at y=0.30, layout 2 (left/right flip), seed 3. The same ID always rebuilds the same mission:
 ```python
 from transport.doorway import make_doorway_env
-env = make_doorway_env("door_w0.60_y0.30_m0_s3", num_envs=100)
+env = make_doorway_env("door_w0.60_y0.30_m2_s3", num_envs=100)
 ```
 
-**Commands** (from the repo root)
+**Test and watch**
 ```
-python -m experiments.scenarios.doorway_check                  # full check, about 10 min
-python -m experiments.scenarios.doorway_check --episodes 30    # quick check
-python -m experiments.scenarios.doorway_watch                  # watch the trained baseline
-python -m experiments.scenarios.doorway_watch --who push       # watch the hand-written pusher
-python -m experiments.scenarios.doorway_watch --id door_w0.45_y0.30_m1_s2 --save door.gif
+python -m experiments.scenarios.doorway_check                                      # baseline, all widths and layouts (~20 min)
+python -m experiments.scenarios.doorway_check --episodes 30                        # quick check
+python -m experiments.scenarios.doorway_check --run door_healthy --no_draw         # test another trained team
+python -m experiments.scenarios.doorway_check --n_faulty 1 --fault_mode adversarial --no_draw   # with one wrong-way robot
 
-python -m experiments.scenarios.doorway_watch --id door_w0.90_y0.30_m2_s1  # mirror left-right
+python -m experiments.scenarios.doorway_watch                                      # watch the baseline
+python -m experiments.scenarios.doorway_watch --who push                           # watch the hand-written pusher
+python -m experiments.scenarios.doorway_watch --who door_healthy --id door_w0.45_y0.30_m2_s1
+python -m experiments.scenarios.doorway_watch --n_faulty 1 --fault_mode adversarial   # broken robot shown in orange
+python -m experiments.scenarios.doorway_watch --save door.gif                      # save a GIF instead of a window
 ```
-The check saves `results/scenarios/doorway_layouts.png` and `doorway_feasibility.csv`.
+Results are saved to `results/scenarios/doorway_<team>.csv` (plus `_<n><fault>` with broken robots), and the layout picture to `results/scenarios/doorway_layouts.png`.
 
-**Feasibility, nobody broken** (share of 100 episodes where the crate reached the goal within 300 steps)
+**Train** (starts from the open-floor baseline; the 2 door inputs start at zero so it begins identical to the baseline)
+```
+python -m transport.train --scenario doorway --obs_door --p_fault 0 --init_actor runs/baseline/policy.pt --init_actor_pad --lr 1e-4 --n_iters 200 --run_name door_path
+```
 
-| Door width | Trained baseline | Best hand-written pusher |
-|---|---|---|
-| 0.90 | 0.59–0.62 | 0.39 |
-| 0.60 | 0.39–0.40 | 0.28 |
-| 0.45 | 0.24–0.27 | 0.21 |
-| 0.35 | 0.16–0.19 | 0.14 |
-| 0.25 (narrower than crate) | 0 | 0 |
+**Results so far** 
+(share delivered within 300 steps, 100 episodes per layout, averaged over the four layouts, nobody broken)
 
-Mirrored missions give the same results. The baseline was trained on an open floor and can't see walls, so it often jams the crate against the edge of the door. Training with `obs_door=True` is the next step.
+| Door width | Hand-written pusher | Baseline (open floor) | door_healthy (doorway, straight-line reward) | door_path (doorway, path reward) |
+|---|---|---|---|---|
+| 0.90 | 0.39 | 0.60 | 0.64 | **0.71** |
+| 0.60 | 0.26 | 0.39 | 0.43 | **0.54** |
+| 0.45 | 0.22 | 0.25 | 0.32 | **0.38** |
+| 0.25 (narrower than crate) | 0 | 0 | not tested | not tested |
+
+All three trained teams start from the open-floor baseline and train for 200 rounds (2M steps) in the doorway with `--obs_door`. The baseline can't see walls and often jams the crate against the edge of the door. Training with the straight-line reward helped only a little, because lining the crate up with the door lost points. Measuring progress along the path through the door (`path_reward`, `door_path`) gave the best team at every width, ahead of `door_healthy` in all 12 width-and-layout combinations.
+
+With one broken robot, the baseline delivers about 0.29–0.49 if it's frozen and 0.09–0.15 if it pushes the wrong way (door widths 0.45–0.9).
+
+Per-layout numbers: `results/scenarios/doorway_door_healthy.csv`, `results/scenarios/doorway_door_path.csv`.
