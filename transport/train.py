@@ -12,6 +12,9 @@ Examples
   # doorway: robots see the door, start from the open-floor baseline
   python -m transport.train --scenario doorway --obs_door --p_fault 0 \
       --init_actor runs/baseline/policy.pt --init_actor_pad --lr 1e-4 --run_name door_healthy
+  # corner: L-shaped corridor, robots see the corner, 500-step episodes
+  python -m transport.train --scenario corner --obs_corner --p_fault 0 \
+      --init_actor runs/baseline/policy.pt --init_actor_pad --lr 1e-4 --run_name corner_path
 
 Outputs go to runs/<run_name>/ : policy.pt, config.json, log.csv
 
@@ -44,6 +47,7 @@ from transport.actor_memory import (
 )
 from transport.faulty_transport import FaultyTransport
 from transport.doorway import DoorwayTransport
+from transport.corner import CornerTransport
 from transport.position_teacher import CONTACT_HINT, ContactBurstTransport, BurstTransport, HintedActor, HINT_KEY, HINT_WIDTH
 
 def get_args(): # define all options to type after python -m transport.train
@@ -59,15 +63,20 @@ def get_args(): # define all options to type after python -m transport.train
     p.add_argument("--no_mask", action="store_true",
                    help="do NOT mask faulty robots out of the policy loss (ablation)")
                     #switch for the ablation; when on, broken robots are not removed from the loss
-    p.add_argument("--max_steps", type=int, default=300, help="episode length") #episode length before giving up
+    p.add_argument("--max_steps", type=int, default=None, help="episode length (default 300; 500 for corner)") #episode length before giving up
 
     # world: open floor (original) or doorway (wall with a door, see transport/doorway.py)
-    p.add_argument("--scenario", default="open", choices=["open", "doorway"])
+    p.add_argument("--scenario", default="open", choices=["open", "doorway", "corner"])
     p.add_argument("--door_width", type=float, default=0.6, help="doorway only (crate is 0.3 wide)")
     p.add_argument("--door_y", type=float, default=0.3, help="doorway only: height of the door centre")
     p.add_argument("--mirror", type=int, default=-1, choices=[-1, 0, 1, 2, 3],
                    help="doorway only: -1 = random layout each episode, 0-3 = fixed layout")
     p.add_argument("--obs_door", action="store_true", help="doorway only: robots observe where the door is")
+    # corner: L-shaped corridor (see transport/corner.py); --mirror applies here too
+    p.add_argument("--corner_width", type=float, default=0.7, help="corner only: entry corridor width")
+    p.add_argument("--exit_width", type=float, default=None, help="corner only: exit corridor width (default: same)")
+    p.add_argument("--crate_length", type=float, default=0.3, help="corner only: crate length (width stays 0.3)")
+    p.add_argument("--obs_corner", action="store_true", help="corner only: robots observe where the corner is")
 
 
     # training
@@ -129,8 +138,12 @@ def get_args(): # define all options to type after python -m transport.train
     if args.distill_teacher and (not args.burst_faults or args.fault_hint or args.obs_faults
                                  or args.actor_memory != "off" or args.device != "cpu"):
         p.error("Student distillation requires a CPU local actor and balanced bursts")
-    if args.scenario == "open" and args.obs_door:
+    if args.scenario != "doorway" and args.obs_door:
         p.error("--obs_door needs --scenario doorway")
+    if args.scenario != "corner" and args.obs_corner:
+        p.error("--obs_corner needs --scenario corner")
+    if args.max_steps is None:
+        args.max_steps = 500 if args.scenario == "corner" else 300
     if args.init_actor_pad and not args.init_actor:
         p.error("--init_actor_pad needs --init_actor")
     if args.init_actor and args.init_nominal:
@@ -164,6 +177,12 @@ def make_env(args, num_envs, device, **fault_kwargs):
         scenario = DoorwayTransport()
         kw.update(door_width=args.door_width, door_y=args.door_y, mirror=args.mirror,
                   obs_door=args.obs_door)
+    if getattr(args, "scenario", "open") == "corner":
+        if burst:
+            raise ValueError("corner does not support burst faults / fault hints yet")
+        scenario = CornerTransport()
+        kw.update(width=args.corner_width, exit_width=args.exit_width, crate_length=args.crate_length,
+                  mirror=args.mirror, obs_corner=args.obs_corner)
     env = VmasEnv(scenario=scenario, num_envs=num_envs,
                   continuous_actions=True, max_steps=args.max_steps,
                   device=device, seed=args.seed, **kw)
@@ -178,7 +197,7 @@ def make_env(args, num_envs, device, **fault_kwargs):
 
 def load_actor(policy, path, device, pad=False):
     """Load actor weights. With pad=True, a weight that differs only in its input size
-    (e.g. (256, 11) -> (256, 13) when --obs_door adds 2 door inputs) is copied into the
+    (e.g. (256, 11) -> (256, 13) when --obs_door or --obs_corner adds 2 inputs) is copied into the
     first columns and the extra columns start at zero, so the new actor initially
     behaves exactly like the old one."""
     saved = torch.load(path, map_location=device, weights_only=True)
