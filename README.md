@@ -222,3 +222,41 @@ All three trained teams start from the open-floor baseline and train for 200 rou
 With one broken robot, the baseline delivers about 0.29–0.49 if it's frozen and 0.09–0.15 if it pushes the wrong way (door widths 0.45–0.9).
 
 Per-layout numbers: `results/scenarios/doorway_door_healthy.csv`, `results/scenarios/doorway_door_path.csv`.
+
+
+
+
+#############################################################################
+## SCENARIO 3: Corner
+
+Robots push the crate along an L-shaped corridor and around a 90° turn to a goal in the second leg. The walls are rows of fixed round posts, like the doorway wall, and the arena edge closes the far ends of the corridor. Broken-robot options (`n_faulty`, `fault_mode`, ...) work the same as in `FaultyTransport`.
+
+**Files**
+- `transport/corner.py`: the `CornerTransport` environment.
+- `experiments/scenarios/corner_check.py`: measures how often a team gets the crate round the turn and to the goal, alongside two hand-written pushers (no learning, fixed rules): `push_direct` pushes straight at the goal, and `push_corner` drives the crate into the corner first, then up the second leg.
+- `experiments/scenarios/corner_watch.py`: plays one mission as an animation, or saves it as a GIF.
+- `transport/train.py --scenario corner`: trains a team in the corner (MAPPO, same as the open floor and the doorway).
+- `tests/test_corner.py`: checks scenario IDs, mirrors, that the crate never passes through a wall, the impossible case, the extra observation and partial resets.
+
+**Settings**
+
+| Setting | Meaning | Default |
+|---|---|---|
+| `width` | width of the first leg (crate is 0.3 wide) | 0.7 |
+| `exit_width` | width of the second leg, i.e. the room to turn into. Narrower than the crate = impossible | same as `width` |
+| `crate_length` | crate length (width stays 0.3). A long crate has to rotate in the turn | 0.3 |
+| `mirror` | 0 = turn up (left turn), 1 = turn down (right turn), 2 = start on the right and turn up (right turn), 3 = both flips (left turn), -1 = random each episode (for training) | 0 (-1 in train.py) |
+| `obs_corner` | add the corner position to each robot's observation (2 extra inputs) | False |
+| `path_reward` | measure progress along the corridor (crate → corner → goal) instead of in a straight line to the goal | True |
+| episode length | the turn takes longer, so corner missions get 500 steps (doorway and open floor: 300) | 500 |
+
+In train.py the settings are `--corner_width`, `--exit_width`, `--crate_length`, `--mirror` and `--obs_corner`.
+
+**Scenario IDs**
+
+`corner_w0.70_e0.45_l0.50_m1_s3` means first leg 0.70 wide, second leg 0.45 wide, crate length 0.50, layout 1 (turn down), seed 3. The same ID always rebuilds the same mission:
+```python
+from transport.corner import make_corner_env
+env = make_corner_env("corner_w0.70_e0.45_l0.50_m1_s3", num_envs=100)
+```
+The seed is applied when the environment is built, so build and reset one environment before building the next (this holds for doorway IDs too).
