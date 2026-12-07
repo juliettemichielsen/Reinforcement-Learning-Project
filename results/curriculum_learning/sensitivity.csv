@@ -1,0 +1,13 @@
+comparison,metric,unit,n_seeds,mean_effect,ci95_low,ci95_high,curriculum_wins
+curriculum_vs_healthy,success_300,percentage_points,4,0.9062499999999973,-2.9141179988082397,4.726617998808234,2
+curriculum_vs_healthy,success_900,percentage_points,4,1.2187499999999991,-0.6847342328807899,3.122234232880788,4
+curriculum_vs_healthy,mean_capped_steps,actions,4,4.644999999999968,-13.636394257981049,22.926394257980984,2
+curriculum_vs_healthy,fault_delay,actions,4,9.171874999999957,-6.896973546320261,25.240723546320176,4
+curriculum_vs_matched,success_300,percentage_points,4,-0.37500000000000033,-4.454529807395342,3.704529807395341,1
+curriculum_vs_matched,success_900,percentage_points,4,-1.5625,-7.208212498656344,4.083212498656344,1
+curriculum_vs_matched,mean_capped_steps,actions,4,-11.75218750000002,-48.69869992158347,25.19432492158343,1
+curriculum_vs_matched,fault_delay,actions,4,-4.219687500000035,-25.793698839658823,17.354323839658754,1
+curriculum_vs_standard,success_300,percentage_points,4,-0.9062500000000014,-6.646645783859628,4.834145783859625,2
+curriculum_vs_standard,success_900,percentage_points,4,-1.593750000000002,-8.223265674564871,5.035765674564868,2
+curriculum_vs_standard,mean_capped_steps,actions,4,-13.058125000000018,-57.60111395268487,31.484863952684833,2
+curriculum_vs_standard,fault_delay,actions,4,-0.3262500000000301,-16.94566943556568,16.29316943556562,2

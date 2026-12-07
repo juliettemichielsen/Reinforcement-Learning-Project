@@ -98,7 +98,23 @@ def get_args(): # define all options to type after python -m transport.train
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--run_name", default="run")
+    p.add_argument("--episode_fault_prob", type=float, default=argparse.SUPPRESS)
+    p.add_argument("--fault_curriculum", type=float, nargs=4, default=argparse.SUPPRESS,
+                   metavar=("P1", "P2", "P3", "P4"),
+                   help="Fault probability in each training quarter")
     args = p.parse_args()
+    schedule = getattr(args, "fault_curriculum", None)
+    probability = getattr(args, "episode_fault_prob", None)
+    if schedule is not None or probability is not None:
+        if args.fault_mode != "balanced":
+            p.error("Episode fault scheduling requires balanced mode")
+        if schedule is not None and probability is not None:
+            p.error("Choose constant probability or curriculum")
+        values = schedule if schedule is not None else [probability]
+        if any(not 0 <= v <= 1 for v in values):
+            p.error("Fault probabilities must be in [0, 1]")
+        if schedule is not None and args.n_iters % 4:
+            p.error("Curriculum requires n_iters divisible by 4")
     args.critic_study = args.critic_study or args.critic_focal or args.critic_faults
     if args.critic_study and args.obs_faults:
         p.error("the critic study requires the original fault-blind actor; omit --obs_faults")
@@ -130,6 +146,12 @@ def make_env(args, num_envs, device, **fault_kwargs):
     #collect task options from command line
     kw = dict(n_agents=args.n_agents, fault_mode=args.fault_mode,
               obs_faults=args.obs_faults, p_fault=args.p_fault)
+    schedule = getattr(args, "fault_curriculum", None)
+    probability = getattr(args, "episode_fault_prob", None)
+    if schedule is not None:
+        kw["episode_fault_prob"] = schedule[0]
+    elif probability is not None:
+        kw["episode_fault_prob"] = probability
     kw.update(fault_kwargs)
 
     #create the environment continuous_actions=True means robots output a force (x, y)
@@ -314,6 +336,9 @@ def main():
         json.dump(vars(args), config_file, indent=2)
 
     #collector: run policy in env, stop after 300 bacthes (each batch: 10 000 steps)
+    schedule = getattr(args, "fault_curriculum", None)
+    scenario = env.base_env._env.scenario if schedule is not None else None
+
     collector = SyncDataCollector(env, policy, device=device, storing_device=device,
                                   frames_per_batch=args.frames_per_batch,
                                   total_frames=args.frames_per_batch * args.n_iters)
@@ -391,6 +416,16 @@ def main():
                 optim.step()
                 optim.zero_grad()
         collector.update_policy_weights_()
+
+        # Change the probability for future episode resets.
+        # Preserve the policy, critic, optimizer and ongoing episodes.
+        if schedule is not None:
+            next_stage = min(3, (it + 1) * 4 // args.n_iters)
+            next_prob = schedule[next_stage]
+            if scenario.episode_fault_prob != next_prob:
+                scenario.episode_fault_prob = next_prob
+                print(f"Curriculum: next stage probability = {next_prob:.2f}",
+                      flush=True)
 
         # ---- logging ----
         frames += td.numel()

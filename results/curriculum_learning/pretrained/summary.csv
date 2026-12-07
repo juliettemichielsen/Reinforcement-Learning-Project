@@ -1,0 +1,17 @@
+arm,seed,condition,episodes,success_300,success_900,mean_capped_steps
+healthy,201,healthy,400,0.69,0.9275,279.575
+healthy,201,single_75,400,0.58,0.88,347.3225
+healthy,201,single_150,400,0.3975,0.8075,435.8275
+healthy,201,double_75,400,0.435,0.78,432.3025
+matched,201,healthy,400,0.6775,0.8925,304.7825
+matched,201,single_75,400,0.5525,0.84,369.535
+matched,201,single_150,400,0.38,0.7825,450.0675
+matched,201,double_75,400,0.425,0.7575,441.245
+standard,201,healthy,400,0.6825,0.8975,298.2225
+standard,201,single_75,400,0.5575,0.855,361.265
+standard,201,single_150,400,0.385,0.8,438.0025
+standard,201,double_75,400,0.435,0.7775,429.8125
+curriculum,201,healthy,400,0.7025,0.93,279.1625
+curriculum,201,single_75,400,0.5825,0.88,344.9225
+curriculum,201,single_150,400,0.39,0.8025,437.2325
+curriculum,201,double_75,400,0.4625,0.7825,426.9775

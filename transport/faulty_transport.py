@@ -44,6 +44,10 @@ FAULT_CODES = {"frozen": 1, "random": 2, "adversarial": 3}
 class FaultyTransport(Transport):
     def make_world(self, batch_dim, device, **kwargs):
         self.p_fault = kwargs.pop("p_fault", 0.25)
+        self.episode_fault_prob = kwargs.pop("episode_fault_prob", None)
+        if self.episode_fault_prob is not None:
+            if not 0 <= self.episode_fault_prob <= 1:
+                raise ValueError("episode_fault_prob must be in [0, 1]")
         self.n_faulty = kwargs.pop("n_faulty", None)
         self.fault_mode = kwargs.pop("fault_mode", "random")
         self.obs_faults = kwargs.pop("obs_faults", False)
@@ -109,7 +113,17 @@ class FaultyTransport(Transport):
         count = self.world.batch_dim if env_index is None else 1
         if self.fault_mode == "balanced":
             device = self.world.device
-            modes = torch.randint(4, (count,), device=device)
+            if self.episode_fault_prob is None:
+                modes = torch.randint(4, (count,), device=device)
+            else:
+                has_fault = (
+                    torch.rand(count, device=device)
+                    < self.episode_fault_prob
+                )
+                modes = torch.randint(1, 4, (count,), device=device)
+                modes = torch.where(
+                    has_fault, modes, torch.zeros_like(modes)
+                )
             victims = torch.randint(len(self.world.agents), (count, 1), device=device)
             mask = torch.zeros(count, len(self.world.agents), dtype=torch.bool, device=device)
             mask.scatter_(1, victims, modes.ne(0).unsqueeze(1))
