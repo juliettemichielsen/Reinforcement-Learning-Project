@@ -77,6 +77,8 @@ def get_args(): # define all options to type after python -m transport.train
     p.add_argument("--exit_width", type=float, default=None, help="corner only: exit corridor width (default: same)")
     p.add_argument("--crate_length", type=float, default=0.3, help="corner only: crate length (width stays 0.3)")
     p.add_argument("--obs_corner", action="store_true", help="corner only: robots observe where the corner is")
+    p.add_argument("--package_mass", type=float, default=10.0,
+                   help="crate mass (default 10; use 20 for 8 robots to keep the same load per robot as 4 at 10)")
 
 
     # training
@@ -148,6 +150,8 @@ def get_args(): # define all options to type after python -m transport.train
         p.error("--init_actor_pad needs --init_actor")
     if args.init_actor and args.init_nominal:
         p.error("Choose one actor initialization")
+    if args.init_actor_pad and not args.init_actor:
+        p.error("--init_actor_pad requires --init_actor")
     if args.demonstrations and (args.fault_hint != "type_side" or args.device != "cpu" or not args.init_actor):
         p.error("Demonstration training requires the CPU position-aware pretrained actor")
     if args.save_at_iter is not None and not 1 <= args.save_at_iter <= args.n_iters:
@@ -160,7 +164,8 @@ def get_args(): # define all options to type after python -m transport.train
 def make_env(args, num_envs, device, **fault_kwargs):
     #collect task options from command line
     kw = dict(n_agents=args.n_agents, fault_mode=args.fault_mode,
-              obs_faults=args.obs_faults, p_fault=args.p_fault)
+              obs_faults=args.obs_faults, p_fault=args.p_fault,
+              package_mass=getattr(args, "package_mass", 10.0))  # old configs lack package_mass
     kw.update(fault_kwargs)
 
     #create the environment continuous_actions=True means robots output a force (x, y)
