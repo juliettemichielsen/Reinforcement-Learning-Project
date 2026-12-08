@@ -260,3 +260,74 @@ from transport.corner import make_corner_env
 env = make_corner_env("corner_w0.70_e0.45_l0.50_m1_s3", num_envs=100)
 ```
 The seed is applied when the environment is built, so build and reset one environment before building the next (this holds for doorway IDs too).
+
+
+
+
+
+
+#############################################################################
+## SCENARIO DATABASE
+
+
+One table where **each row is one mission**, described completely enough that anyone can rebuild exactly that mission and test any team on it. Everyone tests on the same missions, so teacher-student and demonstrations are compared fairly.
+
+**Files**
+- `results/database/manifest.csv`: the database (9,504 rows). Freeze it (commit it) before anyone trains on it.
+- `experiments/database/generate.py`: creates the database from a grid of settings.
+- `experiments/database/run.py`: tests a team (hand-written or trained) on chosen rows and logs every episode.
+- `transport/database.py`: reads rows and builds a mission from a row (`make_env(row)`).
+- `transport/scheduled.py`: the environments behind it. Faults start on a chosen robot at a chosen step or moment, and there is noise on actions and states. Works for the open floor, doorway and corner.
+- `tests/test_database.py`: checks the row format, splits, fault timing, robot choice and noise.
+
+
+**Columns**
+
+| Column | Example | Meaning |
+|---|---|---|
+| `id` | `corner_w0.70_e0.45_l0.50_m1_r4_partial-closest-turn_mid-perm_a0.00s0.00_s4` | built from the other columns |
+| `env` | `open` / `doorway` / `corner` | |
+| `geometry` | `width=0.70;exit_width=0.45;crate_length=0.50;mirror=1` | doorway: `door_width;door_y;mirror`, open: empty |
+| `robots` | `4` / `8` | team size |
+| `faults` | `frozen\|closest\|turn_entry\|perm;adversarial\|closest\|turn_mid\|perm` | `healthy`, or up to 2 faults `type\|robot\|start\|duration` |
+| `noise` | `action=0.10;state=0.02` | noise on each push (fraction of max force) and on everything a robot sees |
+| `seed` | `4` | fixes the starting positions |
+| `split` | `train` / `dev` / `test` / `heldout` / `excluded` | |
+
+
+**Faults:** `type|robot|start|duration`
+- type: `frozen`, `random`, `adversarial` (pushes the wrong way), `partial` (half power)
+- robot: a number, `closest` (the healthy robot closest to the crate when the fault starts) or `farthest` (a bystander, as a control)
+- start: `step:N`, `contact` (a robot first touches the crate), `progress:0.5` (half of the route done), doorway: `door_near` / `door_entry` / `door_straddle`, corner: `turn_entry` / `turn_start` / `turn_mid`
+- duration: `perm` or a number of steps
+
+
+**Starting positions are shared:** rows that differ only in faults or noise start from exactly the same positions (the noise has its own random generator), so a faulted row can be compared with its healthy twin.
+
+
+**Splits:** decided by the seed. Seeds 0–2 are train, 3 is dev (for choosing settings), 4–5 are test, so test rows are familiar layout types with fresh starting positions. A layout, its mirrors and its healthy/faulted/noisy versions always share a split. Three held-out combinations never appear in training: `heldout` in test seeds, `excluded` (never used) in train/dev seeds.
+1. Tight doorway (≤ 0.45), the pusher nearest the crate fails just before or at entry
+2. Long crate in a tight corner, a pusher drops to half power halfway round
+3. A temporary fault halfway round the corner
+
+Training may include their parts in other combinations (tight doors, long crates, half power, temporary faults elsewhere).
+
+
+**Make the database**
+```
+python -m experiments.database.generate                          # default grid -> results/database/manifest.csv
+python -m experiments.database.generate --print_default > grid.json   # copy the grid, edit it, then:
+python -m experiments.database.generate --config grid.json
+```
+
+**Test a team on it**
+```
+python -m experiments.database.run --split test --sample 30                       # hand-written pusher, 30 random test rows
+python -m experiments.database.run --who baseline --split test --env open         # trained team from runs/baseline
+python -m experiments.database.run --who door_path --split test --env doorway --robots 4
+python -m experiments.database.run --who baseline --split heldout                  # the held-out combinations
+```
+Each faulted row automatically gets its healthy twin run too. Results go to `results/database/<team>/`:
+- `episodes.csv`: one line per episode: delivered, steps to delivery, for each fault whether it started (before delivery), at which step and on which robot, and whether the crate went through the door / round the turn.
+- `summary.csv`: one line per row: delivery rate, mean steps, how often each fault started, the healthy twin's delivery rate, and `fault_cost` (healthy minus faulted).
+
