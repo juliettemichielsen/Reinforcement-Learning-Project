@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 rl/
 position_study/
+
+# Include model-random recovery demonstrations
+!results/model_random/training/visualizations/*.gif
