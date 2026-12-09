@@ -126,3 +126,7 @@ python -m experiments.database.train --env corner  --robots 8 --run_name db_corn
 Saves to `runs/<run_name>/`.
 
 ---
+
+### Dec 9
+
+I trained all 6 and saved in `runs/db_<env>_r<robots>/`. Training looked stable for open (4 and 8 robots) and doorway (4 robots). **`db_doorway_r8` got worse during training** (0.61 → 0.31), so plain MAPPO looks unstable there.
