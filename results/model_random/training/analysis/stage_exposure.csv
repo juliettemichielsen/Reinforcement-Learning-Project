@@ -1,0 +1,17 @@
+arm,stage,exposure_pct
+baseline,approach,100.0
+baseline,contact,100.0
+baseline,transport50,70.5
+baseline,goal80,0.0
+control,approach,100.0
+control,contact,100.0
+control,transport50,25.1
+control,goal80,0.0
+jitter,approach,100.0
+jitter,contact,100.0
+jitter,transport50,25.7
+jitter,goal80,0.0
+persistent,approach,100.0
+persistent,contact,100.0
+persistent,transport50,25.8
+persistent,goal80,0.0
