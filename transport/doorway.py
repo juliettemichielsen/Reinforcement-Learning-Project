@@ -129,17 +129,32 @@ class DoorwayTransport(FaultyTransport):
         margin = self.wall_thickness / 2 + crate_half + 0.1
         semi = self.world_semidim
         # positions are drawn in the un-flipped layout, then flipped
-        # robots: left side, away from the wall
-        self._place(self.world.agents, env_index,
-                    (-semi, self.wall_x - margin), (-semi * 0.9, semi * 0.9),
-                    self.agent_radius * 2)
-        occ = torch.stack([a.state.pos for a in self.world.agents], dim=1)
-        if env_index is not None:
-            occ = occ[env_index].unsqueeze(0)
-        # crate: left side, between the robots' area and the wall
-        self._place([pkg], env_index,
-                    (-semi + 0.4, self.wall_x - margin), (-semi * 0.7, semi * 0.7),
-                    pkg.shape.circumscribed_radius() + self.agent_radius + 0.01, occupied=occ)
+        crate_gap = pkg.shape.circumscribed_radius() + self.agent_radius + 0.01
+        if len(self.world.agents) <= 4:
+            # robots: left side, away from the wall
+            self._place(self.world.agents, env_index,
+                        (-semi, self.wall_x - margin), (-semi * 0.9, semi * 0.9),
+                        self.agent_radius * 2)
+            occ = torch.stack([a.state.pos for a in self.world.agents], dim=1)
+            if env_index is not None:
+                occ = occ[env_index].unsqueeze(0)
+            # crate: left side, between the robots' area and the wall
+            self._place([pkg], env_index,
+                        (-semi + 0.4, self.wall_x - margin), (-semi * 0.7, semi * 0.7),
+                        crate_gap, occupied=occ)
+        else:
+            # Bigger teams: with many robots spread out first, there is sometimes no room
+            # left for the crate and VMAS would retry forever. So place the crate first
+            # (same area as above), then the robots around it, keeping them clear of the
+            # crate. (4-robot teams keep the original order, so their missions are unchanged.)
+            self._place([pkg], env_index,
+                        (-semi + 0.4, self.wall_x - margin), (-semi * 0.7, semi * 0.7), 0.0)
+            occ = pkg.state.pos.unsqueeze(1)
+            if env_index is not None:
+                occ = occ[env_index].unsqueeze(0)
+            self._place(self.world.agents, env_index,
+                        (-semi, self.wall_x - margin), (-semi * 0.9, semi * 0.9),
+                        crate_gap, occupied=occ)
         # goal: right side
         self._place([goal], env_index,
                     (self.wall_x + margin, semi - 0.1), (-semi * 0.7, semi * 0.7), 0.0)
