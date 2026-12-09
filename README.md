@@ -61,6 +61,7 @@ A team of robots pushes a crate to a goal together. Sometimes a robot breaks: it
 - **robot (which one fails):** `closest` (the healthy robot nearest the crate when the fault starts), `farthest` (a bystander, as a control), or a robot number (since robots start at random positions, this is effectively a random robot). The dataset uses `closest` (the worst case: a pusher fails) and `farthest` (a control: a robot that probably wasn't helping much).
 - **duration:** `perm` (until the end) or a number of steps
 - **start:** when it breaks
+
 | Value | The fault starts when... | Environments |
 |---|---|---|
 | `step:N` | step N is reached (`step:0` = broken from the very start) | all |
