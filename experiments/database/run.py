@@ -25,6 +25,8 @@ Writes (in results/database/<who>/ unless --out is given):
 import argparse
 import csv
 import json
+import hashlib
+import math
 import os
 import random
 
@@ -59,13 +61,13 @@ def load_config(who):
     return argparse.Namespace(**json.load(open(os.path.join("runs", who, "config.json"))))
 
 
-def run_row(row, who, episodes, device="cpu", cfg=None):
+def run_row(row, who, episodes, device="cpu", cfg=None, package_mass=10.0, horizon=None):
     """Run one row; returns a list of per-episode dicts."""
     env_name = row["env"]
-    steps = MAX_STEPS[env_name]
+    steps = MAX_STEPS[env_name] if horizon is None else horizon
     n_faults = len(parse_faults(row["faults"]))
     if who == "push":
-        env = make_env(row, num_envs=episodes, device=device)
+        env = make_env(row, num_envs=episodes, device=device, package_mass=package_mass, max_steps=steps)
         env.reset()
         scn = env.scenario
 
@@ -82,11 +84,13 @@ def run_row(row, who, episodes, device="cpu", cfg=None):
             if env_name == "open":
                 return None  # this team needs a door/corner position that the open floor doesn't have
             extra["obs_door" if env_name == "doorway" else "obs_corner"] = True
-        env = make_env(row, num_envs=episodes, device=device, torchrl=True, **extra)
+        env = make_env(row, num_envs=episodes, device=device, torchrl=True,
+                       package_mass=package_mass, max_steps=steps, **extra)
         env = TransformedEnv(env, RewardSum(in_keys=[env.reward_key], out_keys=[("agents", "episode_reward")]))
         cfg = argparse.Namespace(**{**vars(cfg), "n_agents": int(row["robots"])})  # shared network: any team size
         policy = make_policy(env, cfg, torch.device(device))
-        policy.load_state_dict(torch.load(os.path.join("runs", who, "policy.pt"), map_location=device))
+        policy.load_state_dict(torch.load(os.path.join("runs", who, "policy.pt"), map_location=device, weights_only=True))
+        policy.eval()
         scn = env.base_env._env.scenario
         state = {"td": env.reset()}
 
@@ -95,6 +99,12 @@ def run_row(row, who, episodes, device="cpu", cfg=None):
                 state["td"] = env.step(policy(state["td"]))["next"]
 
     pkg = scn.packages[0]
+    if not math.isclose(float(pkg.mass), package_mass):
+        raise ValueError("Requested crate mass was not applied")
+    start_distance = (pkg.state.pos - pkg.goal.state.pos).norm(dim=-1).cpu()
+    start_positions = torch.stack([entity.state.pos for entity in
+                                  [*scn.world.agents, pkg, pkg.goal]], dim=1)
+    start_hash = hashlib.sha256(start_positions.cpu().contiguous().numpy().tobytes()).hexdigest()
     delivered_at = torch.full((episodes,), -1, dtype=torch.long)
     trig = torch.full((episodes, max(n_faults, 1)), -1, dtype=torch.long)
     robot = torch.full((episodes, max(n_faults, 1)), -1, dtype=torch.long)
@@ -115,6 +125,10 @@ def run_row(row, who, episodes, device="cpu", cfg=None):
     out = []
     for e in range(episodes):
         d = dict({k: row[k] for k in COLUMNS}, who=who, episode=e,
+                 mass=package_mass, horizon=steps, start_hash=start_hash,
+                 initial_distance=float(start_distance[e]),
+                 delivered_by300=int(0 <= delivered_at[e] <= 300),
+                 capped_time=int(delivered_at[e]) if delivered_at[e] >= 0 else steps,
                  delivered=int(delivered_at[e] >= 0),
                  steps_to_delivery=int(delivered_at[e]) if delivered_at[e] >= 0 else "")
         for k in range(n_faults):
@@ -124,6 +138,7 @@ def run_row(row, who, episodes, device="cpu", cfg=None):
         d["through_door" if env_name == "doorway" else "turned" if env_name == "corner" else "measure"] = \
             int(measure[e]) if env_name != "open" else ""
         out.append(d)
+    env.close()
     return out
 
 
@@ -137,7 +152,10 @@ def summarise(rows_eps):
     for row, eps in rows_eps:
         s = dict({k: row[k] for k in COLUMNS}, who=eps[0]["who"], episodes=len(eps),
                  delivered=mean([e["delivered"] for e in eps]),
-                 mean_steps_to_delivery=mean([e["steps_to_delivery"] for e in eps]))
+                 mean_steps_to_delivery=mean([e["steps_to_delivery"] for e in eps]),
+                 mass=eps[0]["mass"], horizon=eps[0]["horizon"],
+                 delivered_by300=mean([e["delivered_by300"] for e in eps]),
+                 capped_time=mean([e["capped_time"] for e in eps]))
         for k in range(len(parse_faults(row["faults"]))):
             s[f"fault{k + 1}_started"] = mean([e[f"fault{k + 1}_started"] for e in eps])
             s[f"fault{k + 1}_mean_step"] = mean([e[f"fault{k + 1}_step"] for e in eps])
@@ -152,6 +170,8 @@ def summarise(rows_eps):
         h = by_id.get(twin)
         s["healthy_delivered"] = h["delivered"] if h and twin != s["id"] else ""
         s["fault_cost"] = round(h["delivered"] - s["delivered"], 3) if h and twin != s["id"] else ""
+        s["fault_cost_300"] = round(h["delivered_by300"] - s["delivered_by300"], 3) if h and twin != s["id"] else ""
+        s["fault_delay"] = round(s["capped_time"] - h["capped_time"], 3) if h and twin != s["id"] else ""
     return summary
 
 
@@ -180,7 +200,17 @@ def main():
                    help="don't add the healthy twin of each faulted row (needed for fault_cost)")
     p.add_argument("--device", default="cpu")
     p.add_argument("--out", default=None)
+    p.add_argument("--package_mass", type=float, default=10.0,
+                   help="override the database's default mass")
+    p.add_argument("--horizon", type=int, default=None,
+                   help="override the mission time limit (default: unchanged)")
     args = p.parse_args()
+    if not math.isfinite(args.package_mass) or args.package_mass <= 0:
+        p.error("--package_mass must be finite and positive")
+    if args.episodes < 1 or (args.horizon is not None and args.horizon < 300):
+        p.error("Use positive episodes and a horizon of at least 300")
+    if (args.package_mass != 10 or args.horizon is not None) and args.out is None:
+        p.error("Set --out for mass or horizon extensions to preserve standard benchmarks")
 
     rows = read_manifest(args.manifest, split=args.split, env=args.env, robots=args.robots, id=args.ids)
     if args.split is None and args.ids is None:
@@ -199,15 +229,25 @@ def main():
                 rows.append(all_rows[twin])
                 have.add(twin)
     cfg = None if args.who == "push" else load_config(args.who)
+    digest = ""
+    if cfg is not None:
+        with open(os.path.join("runs", args.who, "policy.pt"), "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+    with open(args.manifest, "rb") as f:
+        manifest_digest = hashlib.sha256(f.read()).hexdigest()
     out = args.out or os.path.join("results", "database", args.who)
     os.makedirs(out, exist_ok=True)
 
     rows_eps, all_eps = [], []
     for i, row in enumerate(rows):
-        eps = run_row(row, args.who, args.episodes, args.device, cfg)
+        eps = run_row(row, args.who, args.episodes, args.device, cfg,
+                      package_mass=args.package_mass, horizon=args.horizon)
         if eps is None:
             print(f"[{i + 1}/{len(rows)}] skip {row['id']} (this team needs a door or corner)")
             continue
+        for e in eps:
+            e["checkpoint_sha256"] = digest
+            e["manifest_sha256"] = manifest_digest
         rows_eps.append((row, eps))
         all_eps += eps
         dl = sum(e["delivered"] for e in eps) / len(eps)

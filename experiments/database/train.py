@@ -23,6 +23,8 @@ and missions.csv (which train row each round used).
 import argparse
 import csv
 import json
+import hashlib
+import math
 import os
 import random
 import sys
@@ -31,7 +33,7 @@ import time
 import torch
 
 from transport import train as base  # same MAPPO pieces (and TorchRL imports) as transport/train.py
-from transport.database import MAX_STEPS, make_env, read_manifest
+from transport.database import MAX_STEPS, make_env, parse_faults, read_manifest
 from transport.train import (ClipPPOLoss, LazyTensorStorage, ReplayBuffer, RewardSum,
                              SamplerWithoutReplacement, SyncDataCollector, TransformedEnv, ValueEstimators)
 
@@ -52,10 +54,31 @@ def get_args():
                    help="start from this actor ('none' = from scratch)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cpu")
+    p.add_argument("--masses", type=float, nargs="+", default=[10.0],
+                   help="crate masses; one per round, balanced shuffled blocks")
+    p.add_argument("--exclude_partial", action="store_true",
+                   help="omit train missions containing partial actuator faults (both arms must match)")
     args = p.parse_args()
     if os.path.realpath(args.init_actor) == os.path.realpath(os.path.join("runs", args.run_name, "policy.pt")):
         p.error("--run_name would overwrite the actor you start from")
+    if args.n_iters < 1 or args.frames_per_round < MAX_STEPS[args.env]:
+        p.error("Use positive training rounds and at least one full episode per round")
+    if any(not math.isfinite(m) or m <= 0 for m in args.masses) or len(set(args.masses)) != len(args.masses):
+        p.error("--masses must be finite, positive and distinct")
+    if len(args.masses) > 1 and args.n_iters % len(args.masses):
+        p.error("Use a number of rounds divisible by the number of masses")
+    if os.path.exists(os.path.join("runs", args.run_name)):
+        p.error("Run directory already exists; choose another --run_name to protect saved weights")
     return args
+
+
+def mass_schedule(masses, rounds, seed):
+    """Independent RNG keeps the mission draw sequence identical between arms."""
+    rng = random.Random(seed + 10_000_000)
+    for _ in range(0, rounds, len(masses)):
+        block = list(masses)
+        rng.shuffle(block)
+        yield from block
 
 
 def base_args(args):
@@ -67,6 +90,7 @@ def base_args(args):
     finally:
         sys.argv = old
     b.n_agents = args.robots
+    b.package_mass = args.masses[0]
     b.lr = args.lr
     b.seed = args.seed
     b.device = args.device
@@ -83,11 +107,16 @@ def base_args(args):
     return b
 
 
-def build(row, b, round_seed, device):
+def build(row, b, round_seed, device, mass=None):
     """A TorchRL env for one train row, with fresh starting positions."""
     fresh = dict(row, seed=round_seed)
     extra = {"obs_door": True} if b.obs_door else {"obs_corner": True} if b.obs_corner else {}
-    env = make_env(fresh, num_envs=b.num_envs, device=device, torchrl=True, max_steps=b.max_steps, **extra)
+    mass = b.package_mass if mass is None else mass
+    env = make_env(fresh, num_envs=b.num_envs, device=device, torchrl=True,
+                   max_steps=b.max_steps, package_mass=mass, **extra)
+    if not math.isclose(float(env._env.scenario.packages[0].mass), mass):
+        env.close()
+        raise ValueError("Requested crate mass was not applied")
     return TransformedEnv(env, RewardSum(in_keys=[env.reward_key], out_keys=[("agents", "episode_reward")]))
 
 
@@ -99,8 +128,11 @@ def main():
     rng = random.Random(args.seed)
 
     rows = read_manifest(args.manifest, split="train", env=args.env, robots=str(args.robots))
+    if args.exclude_partial:
+        rows = [row for row in rows if not any(f["type"] == "partial" for f in parse_faults(row["faults"]))]
     if not rows:
         raise SystemExit(f"No train rows for env={args.env}, robots={args.robots} in {args.manifest}")
+    masses = list(mass_schedule(args.masses, b.n_iters, args.seed))
     print(f"{len(rows)} train missions for {args.env} with {args.robots} robots; "
           f"{b.num_envs} episodes x {b.max_steps} steps per round", flush=True)
 
@@ -112,8 +144,17 @@ def main():
     if b.init_actor:
         base.load_actor(policy, b.init_actor, device, pad=True)
     env.close()
+    with open(args.manifest, "rb") as f:
+        manifest_sha = hashlib.sha256(f.read()).hexdigest()
+    init_sha = None
+    if b.init_actor:
+        with open(b.init_actor, "rb") as f:
+            init_sha = hashlib.sha256(f.read()).hexdigest()
     cfg = dict(vars(b), dataset_manifest=args.manifest, dataset_env=args.env,
-               trained_on="dataset train rows (experiments/database/train.py)")
+               trained_on="dataset train rows (experiments/database/train.py)",
+               dataset_manifest_sha256=manifest_sha, init_actor_sha256=init_sha,
+               training_masses=args.masses, exclude_partial=args.exclude_partial,
+               training_mass_schedule="balanced_shuffled_blocks")
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(cfg, f, indent=2)
 
@@ -133,13 +174,14 @@ def main():
                   "seconds", "loss_actor", "loss_critic", "mission"])
     mis_f = open(os.path.join(out, "missions.csv"), "w", newline="")
     mis = csv.writer(mis_f)
-    mis.writerow(["iter", "id", "geometry", "faults", "noise", "round_seed"])
+    mis.writerow(["iter", "id", "geometry", "faults", "noise", "round_seed", "mass"])
     t0, frames = time.time(), 0
 
     for it in range(b.n_iters):
         row = rng.choice(rows)
         round_seed = SEED_OFFSET + args.seed * 100_000 + it + 1
-        env = build(row, b, round_seed, device)
+        mass = masses[it]
+        env = build(row, b, round_seed, device, mass)
         collector = SyncDataCollector(env, policy, device=device, storing_device=device,
                                       frames_per_batch=b.frames_per_batch, total_frames=b.frames_per_batch)
         td = next(iter(collector))
@@ -184,14 +226,20 @@ def main():
         secs = time.time() - t0
         log.writerow([it, frames, mean_rew, sr, frac_faulty, round(secs, 1),
                       l["loss_objective"].item(), l["loss_critic"].item(), row["id"]])
-        mis.writerow([it, row["id"], row["geometry"], row["faults"], row["noise"], round_seed])
+        mis.writerow([it, row["id"], row["geometry"], row["faults"], row["noise"], round_seed, mass])
         log_f.flush(); mis_f.flush()
         print(f"iter {it:4d} | frames {frames:>9,} | success {sr:5.2f} | faulty {frac_faulty:.2f} | "
-              f"critic {l['loss_critic'].item():7.3f} | {secs / 60:5.1f} min | {row['faults']}", flush=True)
+              f"critic {l['loss_critic'].item():7.3f} | {secs / 60:5.1f} min | mass {mass:g} | {row['faults']}", flush=True)
         if it % 10 == 0:
             torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
 
     torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
+    log_f.close()
+    mis_f.close()
+    if frames != b.n_iters * b.frames_per_batch:
+        raise ValueError("Unexpected total training frames")
+    with open(os.path.join(out, "completed.json"), "w") as f:
+        json.dump({"rounds": b.n_iters, "frames": frames}, f, indent=2)
     print("saved to", out)
 
 
