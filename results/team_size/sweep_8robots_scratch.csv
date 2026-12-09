@@ -1,0 +1,11 @@
+run,n_agents,n_faulty,fault_mode,crate_mass,delivery
+big_plain,8,0,adversarial,10,0.495
+big_plain,8,1,adversarial,10,0.205
+big_plain,8,2,adversarial,10,0.045
+big_plain,8,3,adversarial,10,0.035
+big_plain,8,4,adversarial,10,0.035
+big_informed,8,0,adversarial,10,0.195
+big_informed,8,1,adversarial,10,0.055
+big_informed,8,2,adversarial,10,0.035
+big_informed,8,3,adversarial,10,0.02
+big_informed,8,4,adversarial,10,0.03
