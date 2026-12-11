@@ -20,7 +20,10 @@ Writes (in results/database/<who>/ unless --out is given):
     summary.csv   one line per row: delivery rate, mean steps to delivery, how often each fault
                   started, the environment measure, and - if the healthy twin of the row (same
                   layout, seed and noise, no faults) was also run - its delivery rate and the cost
-                  of the fault (healthy minus faulted)
+                  of the fault (healthy minus faulted). Late faults (e.g. halfway round the turn)
+                  only start when the team gets that far, so fault_cost_started also scores the
+                  fault only on episodes where it started, against the same episodes of the twin
+                  (episodes_fault_started, delivered_fault_started, healthy_same_episodes)
 """
 import argparse
 import csv
@@ -146,12 +149,29 @@ def summarise(rows_eps):
         summary.append(s)
     # healthy twin: same layout, robots, noise and seed without faults
     by_id = {s["id"]: s for s in summary}
+    eps_by_id = {row["id"]: eps for row, eps in rows_eps}
     for s in summary:
         twin = make_id(s["env"], parse_geometry(s["env"], s["geometry"]) if s["env"] != "open" else {},
                        s["robots"], [], parse_noise(s["noise"]), s["seed"])
         h = by_id.get(twin)
-        s["healthy_delivered"] = h["delivered"] if h and twin != s["id"] else ""
-        s["fault_cost"] = round(h["delivered"] - s["delivered"], 3) if h and twin != s["id"] else ""
+        has_twin = bool(h) and twin != s["id"]
+        s["healthy_delivered"] = h["delivered"] if has_twin else ""
+        s["fault_cost"] = round(h["delivered"] - s["delivered"], 3) if has_twin else ""
+        # Scored only on episodes where every fault actually started. Episode e of a mission and
+        # episode e of its healthy twin start from the same positions and play identically until
+        # the first fault, so comparing the same episodes is fair (no selection bias).
+        n_faults = len(parse_faults(s["faults"]))
+        s["episodes_fault_started"] = s["delivered_fault_started"] = ""
+        s["healthy_same_episodes"] = s["fault_cost_started"] = ""
+        if n_faults and has_twin and len(eps_by_id[twin]) == len(eps_by_id[s["id"]]):
+            eps, twin_eps = eps_by_id[s["id"]], eps_by_id[twin]
+            idx = [i for i, e in enumerate(eps) if all(e[f"fault{k + 1}_started"] for k in range(n_faults))]
+            s["episodes_fault_started"] = len(idx)
+            if idx:
+                d = mean([eps[i]["delivered"] for i in idx])
+                hd = mean([twin_eps[i]["delivered"] for i in idx])
+                s["delivered_fault_started"], s["healthy_same_episodes"] = d, hd
+                s["fault_cost_started"] = round(hd - d, 3)
     return summary
 
 
