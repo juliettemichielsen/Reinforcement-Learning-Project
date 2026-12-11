@@ -1,0 +1,14 @@
+id,env,geometry,robots,faults,noise,seed,split,who,episodes,delivered,mean_steps_to_delivery,fault1_started,fault1_mean_step,env_measure,healthy_delivered,fault_cost,fault2_started,fault2_mean_step
+open_r8_adversarial-closest-progress0.5-perm_a0.00s0.00_s3,open,,8,adversarial|closest|progress:0.5|perm,action=0.00;state=0.00,3,dev,dc_open_r8_forward_s203,20,0.85,156.588,0.8,147.562,,0.85,0.0,,
+open_r8_adversarial-closest-progress0.5-perm_a0.10s0.02_s3,open,,8,adversarial|closest|progress:0.5|perm,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,152.824,0.8,148.25,,0.85,0.0,,
+open_r8_healthy_a0.10s0.02_s3,open,,8,healthy,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,155.471,,,,,,,
+open_r8_frozen-closest-contact-perm_a0.00s0.00_s3,open,,8,frozen|closest|contact|perm,action=0.00;state=0.00,3,dev,dc_open_r8_forward_s203,20,0.8,167.875,1.0,18.35,,0.85,0.05,,
+open_r8_frozen-farthest-progress0.5-perm_a0.00s0.00_s3,open,,8,frozen|farthest|progress:0.5|perm,action=0.00;state=0.00,3,dev,dc_open_r8_forward_s203,20,0.85,162.412,0.8,147.562,,0.85,0.0,,
+open_r8_partial-closest-progress0.5-perm_a0.10s0.02_s3,open,,8,partial|closest|progress:0.5|perm,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,157.765,0.8,148.25,,0.85,0.0,,
+open_r8_frozen-closest-contact-perm+adversarial-closest-progress0.5-perm_a0.10s0.02_s3,open,,8,frozen|closest|contact|perm;adversarial|closest|progress:0.5|perm,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,171.765,1.0,18.45,,0.85,0.0,0.8,158.812
+open_r8_frozen-closest-contact-perm_a0.10s0.02_s3,open,,8,frozen|closest|contact|perm,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,173.882,1.0,18.45,,0.85,0.0,,
+open_r8_frozen-closest-progress0.5-75_a0.00s0.00_s3,open,,8,frozen|closest|progress:0.5|75,action=0.00;state=0.00,3,dev,dc_open_r8_forward_s203,20,0.85,163.412,0.8,147.562,,0.85,0.0,,
+open_r8_random-closest-step0-perm_a0.10s0.02_s3,open,,8,random|closest|step:0|perm,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.8,167.938,1.0,0.0,,0.85,0.05,,
+open_r8_frozen-closest-progress0.5-75_a0.10s0.02_s3,open,,8,frozen|closest|progress:0.5|75,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,158.706,0.8,148.25,,0.85,0.0,,
+open_r8_frozen-closest-step0-perm_a0.10s0.02_s3,open,,8,frozen|closest|step:0|perm,action=0.10;state=0.02,3,dev,dc_open_r8_forward_s203,20,0.85,177.176,1.0,0.0,,0.85,0.0,,
+open_r8_healthy_a0.00s0.00_s3,open,,8,healthy,action=0.00;state=0.00,3,dev,dc_open_r8_forward_s203,20,0.85,159.471,,,,,,,
