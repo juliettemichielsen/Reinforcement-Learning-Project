@@ -63,14 +63,18 @@ class SplitTests(unittest.TestCase):
             self.assertTrue({"train", "dev", "test"} <= splits, env)
 
     def test_heldout_combinations_never_trained(self):
-        # e.g. long crate + tight exit + half power halfway round: only heldout/excluded
+        # e.g. tight doorway + nearest pusher fails just before the door: only heldout/excluded
         for r in self.rows:
-            if "partial|closest|turn_mid" in r["faults"] and "exit_width=0.45" in r["geometry"]:
+            if "frozen|closest|door_near" in r["faults"] and "door_width=0.45" in r["geometry"]:
                 self.assertIn(r["split"], ("heldout", "excluded"))
         # ...while its parts are trained on elsewhere
         trained = [r for r in self.rows if r["split"] == "train"]
-        self.assertTrue(any("partial" in r["faults"] for r in trained))
-        self.assertTrue(any("exit_width=0.45" in r["geometry"] for r in trained))
+        self.assertTrue(any("door_near" in r["faults"] for r in trained))
+        self.assertTrue(any("door_width=0.45" in r["geometry"] for r in trained))
+
+    def test_unsolvable_layout_is_gone(self):
+        # corner, crate 0.5, exit 0.45: no team ever delivered, so it was removed
+        self.assertFalse(any("exit_width=0.45;crate_length=0.50" in r["geometry"] for r in self.rows))
 
 
 class FaultTimingTests(unittest.TestCase):
