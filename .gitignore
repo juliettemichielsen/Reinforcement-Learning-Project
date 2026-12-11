@@ -11,3 +11,5 @@ position_study/
 
 # Include geometry-aware recovery demonstrations
 !results/model_random/geometry_noise/visualizations/*.gif
+
+!results/model_random/geometry_noise/visualizations/final/*.gif
