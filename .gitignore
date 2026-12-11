@@ -8,3 +8,6 @@ position_study/
 
 # Include model-random recovery demonstrations
 !results/model_random/training/visualizations/*.gif
+
+# Include geometry-aware recovery demonstrations
+!results/model_random/geometry_noise/visualizations/*.gif

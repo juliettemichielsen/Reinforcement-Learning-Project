@@ -125,6 +125,10 @@ python -m experiments.database.train --env corner  --robots 8 --run_name db_corn
 ```
 Saves to `runs/<run_name>/`.
 
+### Dec 9 — original database training note (Juliette)
+
+I trained all 6 and saved in `runs/db_<env>_r<robots>/`. Training looked stable for open (4 and 8 robots) and doorway (4 robots). **`db_doorway_r8` got worse during training** (0.61 → 0.31), so plain MAPPO looks unstable there.
+
 ---
 
 ## 7. Model-random — Learning under directional actuator noise
@@ -169,6 +173,7 @@ This separates independent directional jitter ($B=1$) from temporally correlated
 | Directional noise | 544 + 102,000 rollouts | Directional rotation causes less average capped delay than random-force replacement under early ±90° faults. |
 | Stage noise | 1,000 + 30,000 rollouts | Recovery depends on physical-stage eligibility; no clear monotonic persistence effect was established. |
 | Database-trained MAPPO | 15 new policies | Matched training comparison of control, jitter and persistent disturbance. |
+| Geometry-aware fine-tuning | 45 fine-tuned policies + 105,600 evaluations | State and geometry modulate the effect of temporal persistence; no consistent training advantage. |
 
 [Directional-noise analysis](results/model_random/noise_102000_episodes/analysis/COMPARISON.md) |
 [Stage-noise and doorway comparison](results/model_random/stage_noise/combined_1000_30000/COMBINED_ANALYSIS.md)
@@ -190,9 +195,7 @@ This separates independent directional jitter ($B=1$) from temporally correlated
 
 ![Doorway comparison](results/model_random/stage_noise/combined_1000_30000/juliette_doorway_reference.png)
 
-The doorway results motivate investigating directional
-uncertainty under geometric constraints. Joint doorway-noise
-training remains future work.
+The doorway results motivated investigating directional uncertainty under geometric constraints. The completed geometry-aware fine-tuning study is presented in Section 8.
 
 
 ### Database-trained MAPPO
@@ -272,9 +275,9 @@ Values are delivery actions; timeout = 300 actions.
 
 These demonstrations illustrate contrasting recovery trajectories rather than statistical superiority.
 
-### Future work
+### Extension to geometry-aware fine-tuning
 
-Juliette's doorway and corner experiments motivate investigating angular precision during spatially constrained transportation. A natural next step is matched-budget fine-tuning from a competent common checkpoint, followed by doorway and corner angular-noise training and evaluation.
+The scratch-trained benchmark motivates initializing from the environment-specific database checkpoints and comparing matched-budget fine-tuning, rather than training from scratch. Section 8 reports this completed extension.
 
 ### Implementation and references
 
@@ -287,3 +290,169 @@ Juliette's doorway and corner experiments motivate investigating angular precisi
 - Schulman et al. (2016). [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438). ICLR.
 - Tessler et al. (2019). [Action Robust Reinforcement Learning and Applications in Continuous Control](https://proceedings.mlr.press/v97/tessler19a.html). ICML.
 - Bettini et al. (2022). [VMAS: A Vectorized Multi-Agent Simulator for Collective Robot Learning](https://arxiv.org/abs/2207.03530).
+---
+
+## 8. Geometry-aware MAPPO — state-dependent and temporally correlated actuator noise
+
+**Research question.** Does the effect of angular actuator noise depend on the task geometry, the physical state at fault onset, and the persistence of the disturbance? Does noise-aware fine-tuning improve recovery relative to matched no-added-angular-noise training?
+
+This extension uses Juliette's [scenario database](results/database/manifest.csv) and three four-robot checkpoint families from `main` (database training commit `b3f9a12`). It retains the open-floor, doorway and corner geometries and their native fault/noise settings, adding the magnitude-preserving rotation defined in Section 7.
+
+### 8.1 Matched training and held-out protocol
+
+- Initialize each training arm from the same environment-specific reference actor (`db_open_r4`, `db_doorway_r4` or `db_corner_r4`); train with a newly initialized centralized critic and matched MAPPO settings.
+- Three training arms: control (no additional angular noise), jitter (hold 1), persistent (hold 15). The two noise arms inject a 75-action disturbance with probability 0.75, using a uniformly selected robot and angular bound 45° or 90° with equal probability.
+- Train each arm at five matched seeds (201–205), with 100 training rounds and a requested 10,000 frames per round. The full study comprises **45 fine-tuned policies**, plus three inherited reference policies.
+- Test ±90° at each physical milestone using holds 1, 15 and 75, alongside a nominal angular control. Hold 75 is unseen during fine-tuning.
+- Evaluate five scenes per held-out healthy-native mission row; retain both native Gaussian-noise backgrounds. The control arm is not necessarily free of native faults/noise during training.
+
+| Environment | Held-out mission rows | Physical fault onset | Delivery deadline | Evaluation rollouts |
+|---|---:|---|---:|---:|
+| Open floor | 4 | Contact, 50% progress, 80% progress | 300 | 3,200 |
+| Doorway | 48 | Contact, door entry, door straddle | 300 | 38,400 |
+| Corner | 80 | Contact, turn entry, turn midpoint | 500 | 64,000 |
+| **Total** | **132** | | | **105,600** |
+
+The count is 16 policies per environment × 10 angular conditions × 5 scenes per row × 132 held-out rows, summed over environments. The 105,600 rollouts are matched evaluations, not independent training replicates.
+
+### 8.2 Nominal delivery performance
+
+| Geometry | Reference | Control | Jitter-trained | Persistent-trained |
+|---|---:|---:|---:|---:|
+| Open floor | 75.00% | 72.00% | 69.00% | 68.00% |
+| Doorway | 25.00% | 28.67% | 28.08% | 27.58% |
+| Corner | 44.00% | 39.85% | 43.70% | 41.85% |
+
+![Nominal delivery across geometries](results/model_random/geometry_noise/analysis/nominal_success.png)
+
+Fine-tuning improves the doorway point estimates relative to the inherited reference, while the corner jitter arm has a descriptive gain of 3.85 percentage points over its matched control. Its paired 95% interval is [−4.00, 11.70] pp. None of the nominal noise-arm versus control contrasts establishes a reliable advantage. Reference values represent single checkpoints, not five-seed estimates.
+
+### 8.3 Geometry × physical stage × persistence
+
+For geometry $g$, milestone $s$, training arm $p$ and angle hold $h$, define the delivery loss $L$ and capped-time persistence contrast $\Delta T$:
+
+```math
+L_{g,s,h}^{(p)}=100\left(S_{g,0}^{(p)}-S_{g,s,h}^{(p)}\right),
+\qquad
+\Delta T_{g,s}^{(p)}=T_{g,s,75}^{(p)}-T_{g,s,1}^{(p)}.
+```
+
+Here $S$ is delivery probability by the native deadline; $T$ is mean capped delivery time, with unsuccessful runs assigned the deadline. Positive $\Delta T$ means hold 75 is more impairing than hold 1.
+
+| Geometry / milestone | Control $\Delta T$ (actions) | Paired 95% interval |
+|---|---:|---:|
+| Open floor / contact | −5.60 | [−7.78, −3.42] |
+| Open floor / 50% progress | +3.25 | [2.31, 4.19] |
+| Doorway / contact | −4.60 | [−8.41, −0.78] |
+| Corner / contact | +5.00 | [0.91, 9.08] |
+| Corner / mid-turn | −1.91 | [−2.67, −1.14] |
+
+![Geometry, state and persistence: normalized capped delivery delay](results/model_random/geometry_noise/analysis/capped_delay.png)
+
+**Main finding:** persistence is not uniformly harmful. At open-floor contact, hold 75 produces less capped delay than hold 1; at 50% progress, the direction of that contrast reverses. The within-open-floor difference of the two persistence contrasts is +8.85 actions (control), +9.85 (jitter) and +8.02 (persistent), with exploratory paired 95% intervals [6.59, 11.11], [5.31, 14.39] and [5.18, 10.86], respectively. Contact-stage contrasts also differ in sign between open floor/doorway and corner. Cross-geometry comparisons are descriptive because the mission banks, deadlines and initializers differ.
+
+Noise-aware fine-tuning does **not** establish consistent robustness improvements. All informative hold-75 delivery-loss reductions versus matched control have intervals including zero. An exploratory open-floor 50%-progress training-regime × persistence interaction is −7.0 pp [−10.40, −3.60] (persistent versus jitter); this is a local finding, not a general advantage.
+
+### 8.4 Exposure and interpretation
+
+![Delivery loss by geometry and milestone](results/model_random/geometry_noise/analysis/fault_cost.png)
+
+![Actual angular-fault exposure](results/model_random/geometry_noise/analysis/fault_exposure.png)
+
+Contact faults are nearly universally applied, while many later milestones are not reached before the deadline or delivery. In particular, open-floor 80% progress has **zero actual fault exposure**; its zero penalty must not be interpreted as fault tolerance. All benchmark scenes remain in the unconditional estimates. Report exposure separately, and interpret low-exposure stages cautiously.
+
+Confidence intervals are exploratory paired t intervals over five training seeds (not over all episodes); they are not adjusted for multiple comparisons. Initializers and mission banks are environment-specific, so this is not a zero-shot transfer or a pure causal comparison of geometry alone.
+
+### 8.5 Matched recovery demonstrations
+
+All replays use Juliette's held-out mission geometry, actual simulator trajectories, the same initial scene and affected robot across panels, a clean Gaussian background, and the original evaluation batch size. The generator checks replay delivery, onset and effective exposure against the stored episode records. Scene selection uses common exposure, **not delivery outcome**. Robots are enlarged for display only; the simulator and force magnitudes are unchanged.
+
+**Open floor — contact, hold 1 versus 75.** All four comparison panels deliver at action 41; the fault ends early because delivery terminates the episode.
+
+![Open-floor contact persistence replay](results/model_random/geometry_noise/visualizations/final/open_contact_persistence.gif)
+
+**Doorway — entry, hold 1 versus 75.** All four panels miss the 300-action deadline in this narrow-door scene, illustrating the difficulty of completing delivery even when a crossing may occur.
+
+![Doorway entry persistence replay](results/model_random/geometry_noise/visualizations/final/doorway_milestone_persistence.gif)
+
+**Corner — contact, four training regimes.** Reference and persistent-trained policies deliver at actions 238 and 223; control and jitter-trained policies miss the 500-action deadline. This selected scene illustrates contrasting behavior, not statistically significant training superiority.
+
+![Corner contact training comparison](results/model_random/geometry_noise/visualizations/final/corner_contact_training.gif)
+
+#### Complete replay gallery (12 GIFs)
+
+| Geometry | Contact: training | Contact: persistence | Milestone: training | Milestone: persistence |
+|---|---|---|---|---|
+| Open floor (50% progress) | [Watch](results/model_random/geometry_noise/visualizations/final/open_contact_training.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/open_contact_persistence.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/open_milestone_training.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/open_milestone_persistence.gif) |
+| Doorway (entry) | [Watch](results/model_random/geometry_noise/visualizations/final/doorway_contact_training.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/doorway_contact_persistence.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/doorway_milestone_training.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/doorway_milestone_persistence.gif) |
+| Corner (mid-turn) | [Watch](results/model_random/geometry_noise/visualizations/final/corner_contact_training.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/corner_contact_persistence.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/corner_milestone_training.gif) | [Watch](results/model_random/geometry_noise/visualizations/final/corner_milestone_persistence.gif) |
+
+[Contact replay records](results/model_random/geometry_noise/visualizations/final/contact_replay_cases.csv) |
+[Milestone replay records](results/model_random/geometry_noise/visualizations/final/milestone_replay_cases.csv)
+
+### 8.6 Results and reproducibility
+
+[Experiment protocol](experiments/model_random/GEOMETRY_NOISE.md) |
+[Full evaluation results](results/model_random/geometry_noise/analysis/RESULTS.md) |
+[Training-seed metrics](results/model_random/geometry_noise/analysis/seed_metrics.csv) |
+[Geometry metrics](results/model_random/geometry_noise/analysis/geometry_metrics.csv) |
+[Training contrasts](results/model_random/geometry_noise/analysis/training_contrasts.csv) |
+[Persistence contrasts](results/model_random/geometry_noise/analysis/persistence_contrasts.csv) |
+[Training–persistence interaction](results/model_random/geometry_noise/analysis/interaction.csv)
+
+From the repository root after the evaluation has completed:
+
+```sh
+python -m experiments.model_random.geometry_analysis
+python -m experiments.model_random.geometry_final_gifs
+python -m experiments.model_random.geometry_final_gifs --contact
+```
+
+[Training and evaluation](experiments/model_random/geometry_noise.py) |
+[Offline analysis](experiments/model_random/geometry_analysis.py) |
+[Parallel evaluation resume](experiments/model_random/geometry_parallel_resume.py) |
+[Matched GIF generation](experiments/model_random/geometry_final_gifs.py)
+
+**Conclusion.** Directional fault tolerance depends on when and where the disturbance occurs, not just its angular bound. The geometry-aware benchmark provides evidence of stage-dependent persistence effects while showing that angular-noise training alone is insufficient to establish a consistent robustness advantage under this protocol. Controlled versus randomized clock-onset training, exposure-matched later-stage studies and cross-environment transfer remain future work.
+
+---
+
+## References
+
+### Reinforcement learning and multi-agent learning
+
+1. Schulman, J., et al. (2017).
+   [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
+   arXiv:1707.06347.
+
+2. Schulman, J., et al. (2016).
+   [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438).
+   International Conference on Learning Representations (ICLR).
+
+3. Yu, C., et al. (2022).
+   [The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games](https://arxiv.org/abs/2103.01955).
+   Advances in Neural Information Processing Systems (NeurIPS), 35.
+
+### Robust reinforcement learning and stochastic actuator disturbances
+
+4. Tessler, C., Efroni, Y., & Mannor, S. (2019).
+   [Action Robust Reinforcement Learning and Applications in Continuous Control](https://proceedings.mlr.press/v97/tessler19a.html).
+   International Conference on Machine Learning (ICML), 6215–6224.
+
+5. Peng, X. B., Andrychowicz, M., Zaremba, W., & Abbeel, P. (2018).
+   [Sim-to-Real Transfer of Robotic Control with Dynamics Randomization](https://arxiv.org/abs/1710.06537).
+   IEEE International Conference on Robotics and Automation (ICRA).
+
+6. Hollenstein, J., Martius, G., & Piater, J. (2024).
+   [Colored Noise in PPO: Improved Exploration and Performance through Correlated Action Sampling](https://arxiv.org/abs/2312.11091).
+   AAAI Conference on Artificial Intelligence, 38, 12466–12472.
+
+### Simulation and statistical evaluation
+
+7. Bettini, M., et al. (2022).
+   [VMAS: A Vectorized Multi-Agent Simulator for Collective Robot Learning](https://arxiv.org/abs/2207.03530).
+   arXiv:2207.03530.
+
+8. Agarwal, R., et al. (2021).
+   [Deep Reinforcement Learning at the Edge of the Statistical Precipice](https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html).
+   Advances in Neural Information Processing Systems (NeurIPS), 34.
