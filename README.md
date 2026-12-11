@@ -36,7 +36,7 @@ A team of robots pushes a crate to a goal together. Sometimes a robot breaks: it
 
 **Mirrors (both doorway and corner environments):** 0 = original, 1 = top/bottom flip, 2 = left/right flip, 3 = both; −1 = random each episode (used for training). In the corner, 0 and 3 are left turns, 1 and 2 right turns.
 
-**Scenario IDs** rebuild a mission exactly: in `door_w0.60_y0.30_m2_s3`, `w` = door width, `y` = door height, `m` = layout, `s` = seed. In `corner_w0.70_e0.45_l0.50_m1_s3`, `w` = width, `e` = exit width, `l` = crate length, `m` = layout, `s` = seed.
+**Scenario IDs** rebuild a mission exactly: in `door_w0.60_y0.30_m2_s3`, `w` = door width, `y` = door height, `m` = layout, `s` = seed. In `corner_w0.70_e0.70_l0.50_m1_s3`, `w` = width, `e` = exit width, `l` = crate length, `m` = layout, `s` = seed.
 
 ![Doorway layouts](results/scenarios/doorway_layouts.png)
 
@@ -94,7 +94,7 @@ Noise has its own random generator, so turning it on never changes the starting 
 | Column | Example |
 |---|---|
 | `env` | `open` / `doorway` / `corner` |
-| `geometry` | `width=0.70;exit_width=0.45;crate_length=0.50;mirror=1` |
+| `geometry` | `width=0.70;exit_width=0.70;crate_length=0.50;mirror=1` |
 | `robots` | `4` / `8` |
 | `faults` | `healthy`, or e.g. `frozen\|closest\|turn_entry\|perm` |
 | `noise` | `action=0.10;state=0.02` or 0 (see section 4) |
@@ -107,7 +107,7 @@ Noise has its own random generator, so turning it on never changes the starting 
 ```sh
 python -m experiments.database.run --who db_doorway_r4 --split test --env doorway --robots 4
 ```
-Results go to `results/database/<team>/summary.csv`: delivery rate per mission, plus `fault_cost` (how much worse than the same mission without the fault).
+Results go to `results/database/<team>/summary.csv`: delivery rate per mission, `fault_cost` (how much worse than the same mission without the fault) and `fault_cost_started` (the same, but only on episodes where the fault actually happened). `python -m experiments.database.report` puts all evaluated teams side by side.
 
 ---
 
@@ -123,10 +123,10 @@ python -m experiments.database.train --env open    --robots 8 --run_name db_open
 python -m experiments.database.train --env doorway --robots 8 --run_name db_doorway_r8
 python -m experiments.database.train --env corner  --robots 8 --run_name db_corner_r8
 ```
-Saves to `runs/<run_name>/`.
+Saves to `runs/<run_name>/`. Uses entropy bonus 0.003 (best in a dev sweep; 0.001 made some models collapse). Use `--seed 1`, `--seed 2`, … with different run names to train several seeds.
 
 ---
 
-### Dec 9
+### Dec 11
 
-I trained all 6 and saved in `runs/db_<env>_r<robots>/`. Training looked stable for open (4 and 8 robots) and doorway (4 robots). **`db_doorway_r8` got worse during training** (0.61 → 0.31), so plain MAPPO looks unstable there.
+The 6 models in `runs/db_*` were trained with the old entropy bonus (0.001), and the corner ones partly on a corner layout that was later removed as unsolvable. Two collapsed during training (corner 4 robots: 0.44 → 0.14, doorway 8 robots: 0.64 → 0.27). Don't use them as the final plain MAPPO results: retrain with the new default and several seeds.
