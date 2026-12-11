@@ -89,7 +89,7 @@ Noise has its own random generator, so turning it on never changes the starting 
 ---
 ## 5. The scenario dataset
 
-`results/database/manifest.csv`: **9,504 fixed missions**, so everyone tests on exactly the same ones. Each row = one mission:
+`results/database/manifest.csv`: **8,352 fixed missions**, so everyone tests on exactly the same ones. Each row = one mission:
 
 | Column | Example |
 |---|---|
@@ -101,7 +101,7 @@ Noise has its own random generator, so turning it on never changes the starting 
 | `seed` | fixes the starting positions |
 | `split` | `train` / `dev` / `test` / `heldout` |
 
-**Splits:** **train** (seeds 0–2) for training, **dev** (seed 3) for trying things out, **test** (seeds 4–5) for the final numbers (don't tune on these). **heldout** = 3 combinations never seen in training, to test whether a team can combine skills it practised separately.
+**Splits:** **train** (seeds 0–2) for training, **dev** (seed 3) for trying things out, **test** (seeds 4–5) for the final numbers (don't tune on these). **heldout** = 2 combinations never seen in training (a tight doorway where the nearest pusher fails just before the door, and a temporary fault halfway round the turn), to test whether a team can combine skills it practised separately.
 
 **Test a team:**
 ```sh
