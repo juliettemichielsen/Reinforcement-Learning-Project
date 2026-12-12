@@ -36,9 +36,11 @@ DEFAULT_GRID = {
     "layouts": {
         "open": [{}],
         "doorway": [{"door_width": w, "door_y": 0.3} for w in (0.9, 0.6, 0.45)],
+        # (a long crate with a 0.45 exit was removed on Dec 11: no team ever solved it, not even
+        # the hand-written pusher or random pushes, because the crate cannot rotate into the exit)
         "corner": [{"width": w, "exit_width": e, "crate_length": l}
                    for w, e, l in ((0.9, 0.9, 0.3), (0.7, 0.7, 0.3), (0.5, 0.5, 0.3),
-                                   (0.7, 0.7, 0.5), (0.7, 0.45, 0.5))],
+                                   (0.7, 0.7, 0.5))],
     },
     "mirrors": [0, 1, 2, 3],
     "robots": [4, 8],
@@ -69,19 +71,14 @@ def _rule_tight_door_early_pusher(env, geom, faults, noise):
         f["robot"] == "closest" and f["start"] in ("door_near", "door_entry") for f in faults)
 
 
-def _rule_long_crate_tight_turn_partial(env, geom, faults, noise):
-    """Long crate in a tight corner, a pusher drops to half power halfway round."""
-    return (env == "corner" and geom["crate_length"] >= 0.5 and geom["exit_width"] <= 0.5
-            and any(f["type"] == "partial" and f["start"] == "turn_mid" for f in faults))
-
-
 def _rule_temporary_fault_mid_turn(env, geom, faults, noise):
     """A temporary (burst) fault halfway round the corner (bursts elsewhere are trained on)."""
     return env == "corner" and any(f["duration"] is not None and f["start"] == "turn_mid" for f in faults)
 
 
-HELDOUT_RULES = [_rule_tight_door_early_pusher, _rule_long_crate_tight_turn_partial,
-                 _rule_temporary_fault_mid_turn]
+# (a third rule, "long crate in a tight corner, half power halfway round", was removed with the
+# unsolvable long-crate corner it depended on: the crate never got halfway round, so it never fired)
+HELDOUT_RULES = [_rule_tight_door_early_pusher, _rule_temporary_fault_mid_turn]
 
 
 def is_heldout(env, geom, faults, noise):

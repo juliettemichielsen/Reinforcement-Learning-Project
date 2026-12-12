@@ -29,6 +29,11 @@ class DatasetTrainingTests(unittest.TestCase):
         for name in ("policy.pt", "config.json", "log.csv", "missions.csv"):
             self.assertTrue(os.path.exists(os.path.join(self.out, name)), name)
 
+    def test_uses_dataset_entropy_bonus(self):
+        import json
+        cfg = json.load(open(os.path.join(self.out, "config.json")))
+        self.assertAlmostEqual(cfg["entropy_coef"], 3e-3)
+
     def test_only_train_rows_with_fresh_seeds(self):
         train_ids = {r["id"] for r in read_manifest(dbtrain.MANIFEST, split="train", env="open", robots="4")}
         with open(os.path.join(self.out, "missions.csv")) as f:

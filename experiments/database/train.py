@@ -13,6 +13,7 @@ excluded rows never are, so the held-out combinations stay unseen.
     python -m experiments.database.train --env corner --robots 4 --run_name db_corner_r4
     python -m experiments.database.train --env doorway --robots 8 --run_name db_doorway_r8
     python -m experiments.database.train --env open --robots 4 --run_name db_open_r4 --n_iters 100
+    python -m experiments.database.train --env corner --robots 4 --seed 1 --run_name db_corner_r4_s1   # another seed
 
     # then test it on the test missions:
     python -m experiments.database.run --who db_corner_r4 --split test --env corner --robots 4
@@ -48,6 +49,10 @@ def get_args():
     p.add_argument("--n_iters", type=int, default=200, help="training rounds (one mission per round)")
     p.add_argument("--frames_per_round", type=int, default=10_000, help="about this many steps per round")
     p.add_argument("--lr", type=float, default=1e-4)
+    p.add_argument("--entropy_coef", type=float, default=3e-3,
+                   help="entropy bonus. 0.003 (not transport/train.py's 0.001): in a dev sweep (doorway and "
+                        "corner, 4 robots, 2 seeds) it was the only value where every seed beat the starting "
+                        "policy; 0.001 collapsed in one corner seed")
     p.add_argument("--init_actor", default=os.path.join("runs", "baseline", "policy.pt"),
                    help="start from this actor ('none' = from scratch)")
     p.add_argument("--seed", type=int, default=0)
@@ -68,6 +73,7 @@ def base_args(args):
         sys.argv = old
     b.n_agents = args.robots
     b.lr = args.lr
+    b.entropy_coef = args.entropy_coef
     b.seed = args.seed
     b.device = args.device
     b.run_name = args.run_name
