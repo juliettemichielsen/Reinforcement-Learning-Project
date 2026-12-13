@@ -125,6 +125,25 @@ python -m experiments.database.train --env corner  --robots 8 --run_name db_corn
 ```
 Saves to `runs/<run_name>/`. Uses entropy bonus 0.003 (best in a dev sweep; 0.001 made some models collapse). Use `--seed 1`, `--seed 2`, … with different run names to train several seeds.
 
+### Faster CPU training
+
+Add `--fast` to use the vectorized collector for doorway and corner missions with 4 or 8 robots.
+The flag uses one CPU thread. It keeps the existing MAPPO optimizer, epoch count, and checkpoint format.
+The default collector still handles open-floor and GPU runs.
+
+```bash
+python -m experiments.database.train --env doorway --robots 8 --run_name fast_door_r8 --fast
+python -m experiments.database.run --who fast_door_r8 --env doorway --robots 8 --split test --limit 1
+```
+
+Use a fresh run name to keep previous checkpoints. For an optional update limit, add `--target_kl 0.02`.
+The trainer then stops updates for that round when a minibatch exceeds 0.03 approximate KL.
+The limit is off by default. The `updates` column in `log.csv` counts completed optimizer steps.
+
+The collector relies on VMAS 1.5.2 physics internals. After a VMAS or scenario change, run
+`python -m unittest tests.test_fast_mappo` to replay standard rollouts through the fast collector.
+Random draws can differ between collectors, so compare delivery across seeds.
+
 ---
 
 ### Dec 11
