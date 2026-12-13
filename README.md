@@ -166,17 +166,7 @@ The rotation preserves the Euclidean norm of the force. Native drive faults take
 MAPPO uses a shared actor with local observations and a centralized critic. For each sampled action, the clipped actor objective is
 
 ```math
-\begin{aligned}
-J_{\mathrm{clip}}(\phi)
-&= \mathbb{E}_{t,i}\!\left[
-    \min\!\left(\rho\widehat{A},\,\bar{\rho}\widehat{A}\right)
-\right], \\
-\rho
-&= \frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}
-        {\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})}, \\
-\bar{\rho}
-&= \mathrm{clip}\!\left(\rho,\,1-\delta,\,1+\delta\right).
-\end{aligned}
+J_{\mathrm{clip}}(\phi)=\mathbb{E}_{t,i}\!\left[\min\!\left(\rho\widehat{A},\bar{\rho}\widehat{A}\right)\right], \quad \rho=\frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}{\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})}, \quad \bar{\rho}=\mathrm{clip}(\rho,1-\delta,1+\delta).
 ```
 
 - $t$ is the rollout step and $i$ is the robot. The expectation averages over sampled robot–step pairs.
@@ -321,9 +311,7 @@ Each geometry evaluates nine fine-tuned policies and three plain MAPPO reference
 **The effect of persistence depended on the onset milestone.** Let $T_h$ be the delivery action under an angle hold of $h$ actions, with $T_h=+\infty$ if delivery does not occur by the geometry-specific action limit $H_g$. For a fixed training arm, geometry $g$, and milestone $m$, define
 
 ```math
-T_h^{\mathrm{cap}}=\min\{T_h,H_g\},
-\qquad
-\Delta T_{g,m}=\overline{T_{75}^{\mathrm{cap}}-T_{1}^{\mathrm{cap}}}.
+T_h^{\mathrm{cap}} = \min\{T_h,H_g\}, \quad \Delta T_{g,m} = \overline{T_{75}^{\mathrm{cap}} - T_1^{\mathrm{cap}}}.
 ```
 
 We compute the difference on the same policy and held-out scene, average the paired differences within each training seed, and then average across seeds. A positive $\Delta T_{g,m}$ means the 75-action hold increased capped delivery time. The table shows this contrast for the control arm at first contact.
