@@ -128,12 +128,22 @@ def render(out, env, traces, match_label, stride, fps, dpi):
         "#172a3a", "#476078", "#2563a9", "#dc5254", "#268457", "#d97706"
     )
     fig, axes = plt.subplots(2, 2, figsize=(10.8, 10.1), facecolor="white")
-    fig.subplots_adjust(left=.07, right=.93, bottom=.12, top=.83, wspace=.13, hspace=.33)
+    fig.subplots_adjust(left=.07, right=.93, bottom=.15, top=.80, wspace=.13, hspace=.31)
     fig.suptitle(f"{GEOMETRY_LABELS[env]} | Four deliveries after fault onset",
                  y=.97, fontsize=18, fontweight="bold", color=ink)
     fig.text(.5, .93, f"{EVENT_LABELS[EVENTS[env]]}  ·  ±90° angular noise  ·  Hold 75 actions",
              ha="center", fontsize=11, color=ink)
-    fig.text(.5, .901, match_label, ha="center", fontsize=10, color=muted)
+    panel_records = [tr["record"] for tr in traces]
+    shared_scene = len({(r["id"], r["train_seed"], r["episode"]) for r in panel_records}) == 1
+    if shared_scene:
+        r = panel_records[0]
+        fig.text(.5, .895, f"Matched scene · training seed {r['train_seed']} · layout seed {r['seed']} · scene {r['episode']}",
+                 ha="center", fontsize=10, color=muted)
+        geometry = r["geometry"].replace(";", " · ")
+        if geometry:
+            fig.text(.5, .873, geometry, ha="center", fontsize=9, color=muted)
+    else:
+        fig.text(.5, .895, match_label, ha="center", fontsize=10, color=muted)
     fig.legend(
         handles=[
             Line2D([], [], marker="o", color=blue, ls="None", label="Robot"),
@@ -223,10 +233,9 @@ def render(out, env, traces, match_label, stride, fps, dpi):
             ax.text(.025, .028, f"Action {frame['t']:03d} · affected robot {tr['victim']+1}",
                     transform=ax.transAxes, color=ink, fontsize=8.5,
                     bbox={"facecolor": "white", "edgecolor": "none", "alpha": .92, "pad": 2}, zorder=10)
-            ax.text(.5, -.075, f"Training seed {record['train_seed']} · layout seed {record['seed']} · scene {record['episode']}",
-                    transform=ax.transAxes, ha="center", va="top", fontsize=8.5, color=muted)
-            ax.text(.5, -.125, record["geometry"].replace(";", " · ") or "Open floor",
-                    transform=ax.transAxes, ha="center", va="top", fontsize=7, color=muted)
+            if not shared_scene:
+                ax.text(.5, -.055, f"Seed {record['train_seed']} · layout {record['seed']} · scene {record['episode']}",
+                        transform=ax.transAxes, ha="center", va="top", fontsize=8.5, color=muted)
         return []
 
     animation = FuncAnimation(fig, draw, frames=ordered, interval=1000 / fps, cache_frame_data=False)

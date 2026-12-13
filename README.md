@@ -141,7 +141,7 @@ Can a four-robot team learn to recover when one robot pushes in the wrong direct
 
 Let $u_t$ be the selected robot’s force after the database’s native action processing, $\tau$ the fault onset, and $h$ the number of actions between angle draws. During the 75-action fault window,
 
-$$
+```math
 \widetilde{u}_t =
 \begin{pmatrix}
 \cos\varepsilon_k & -\sin\varepsilon_k \\
@@ -149,7 +149,7 @@ $$
 \end{pmatrix}u_t,\quad
 k=\left\lfloor \frac{(t-\tau)}{h} \right\rfloor,\quad
 \varepsilon_k\overset{\mathrm{iid}}{\sim}\mathcal{U}(-\theta,\theta).
-$$
+```
 
 The rotation preserves the Euclidean norm of the force. Native drive faults take priority. In both noise-training arms, a burst is scheduled with probability 0.75. The affected robot and onset are sampled uniformly, with onset at action index 0–150. The angle bound θ is chosen with equal probability from 45° and 90°.
 
@@ -165,11 +165,13 @@ The rotation preserves the Euclidean norm of the force. Native drive faults take
 
 MAPPO uses a shared actor with local observations and a centralized critic. For each sampled action, the clipped actor objective is
 
-$$
-J_{\mathrm{clip}}(\phi)=\mathbb E_{t,i}\!\left[\min\!\left(\rho\widehat A,\bar\rho\widehat A\right)\right],\quad
-\rho=\frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}{\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})},\quad
-\bar\rho=\operatorname{clip}(\rho,1-\delta,1+\delta).
-$$
+```math
+\begin{aligned}
+J_{\mathrm{clip}}(\phi)&=\mathbb E_{t,i}\!\left[\min\!\left(\rho\widehat A,\bar\rho\widehat A\right)\right],\\
+\rho&=\frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}{\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})},\\
+\bar\rho&=\operatorname{clip}(\rho,1-\delta,1+\delta).
+\end{aligned}
+```
 
 - $t$ is the rollout step and $i$ is the robot. The expectation averages over sampled robot–step pairs.
 - $o_t^{(i)}$ is robot $i$’s local observation, and $a_t^{(i)}$ is its sampled action before any actuator fault is applied.
@@ -234,10 +236,12 @@ Both replays use training seed 0 and the same held-out mission. Within each scen
 The dotted line tracks the **distance between the crate and goal centers** in simulator units. A shrinking gap shows progress. We count recovery when the angular fault triggers and VMAS records delivery by action 300. The matched nominal trial shows how delivery time changed for the same policy and scene.
 
 <div align="center">
+
 | Scene | Starting gap | Control | Jitter | Persistent |
 | --- | ---: | --- | --- | --- |
 | 48 | 0.62 | 90 → timeout | 91 → timeout | 95 → **92** |
 | 2 | 0.43 | 76 → **119** | 82 → timeout | 80 → timeout |
+
 </div>
 
 Each policy cell shows delivery actions **without added angular noise → with angular noise**. Timeout means the crate missed the 300-action deadline.
@@ -271,11 +275,11 @@ We use the same MAPPO actor, centralized critic, PPO update, and magnitude-prese
 
 The **fault onset** $\tau_{g,m}$ is the first action index at which the crate reaches milestone $m$ in geometry $g$. Let $M_{g,m}(s_t)$ equal 1 when the simulator state $s_t$ satisfies that milestone condition.
 
-$$
+```math
 \tau_{g,m}=\inf\left\{t\geq 0 \mid M_{g,m}(s_t)=1\right\}.
-$$
+```
 
-For each scheduled training burst, we choose uniformly among four onset modes: a random action index from 0 to $H_g − 75$, or one of the geometry’s three milestones. Here $H_g$ is the action limit. If the chosen milestone is never reached before the episode ends, the fault never starts. Two policies can therefore start in the same scene and experience the fault at different action counts.
+For each scheduled training burst, we choose uniformly among four onset modes: a random action index from 0 to $H_g - 75$, or one of the geometry’s three milestones. Here $H_g$ is the action limit. If the chosen milestone is never reached before the episode ends, the fault never starts. Two policies can therefore start in the same scene and experience the fault at different action counts.
 
 Control adds no angular noise. In jitter and persistent training, a 75-action burst is scheduled with probability 0.75, with an angle bound of 45° or 90° chosen with equal probability. Jitter redraws the angle every action ($h = 1$), while persistent holds each draw for 15 actions ($h = 15$). Native drive faults take priority.
 
@@ -310,22 +314,24 @@ Each geometry evaluates nine fine-tuned policies and three plain MAPPO reference
 
 **The effect of persistence depended on the onset milestone.** Let $T_h$ be the delivery action under an angle hold of $h$ actions, with $T_h=+\infty$ if delivery does not occur by the geometry-specific action limit $H_g$. For a fixed training arm, geometry $g$, and milestone $m$, define
 
-$$
+```math
 T_h^{\mathrm{cap}}=\min\{T_h,H_g\},
 \qquad
 \Delta T_{g,m}=\overline{T_{75}^{\mathrm{cap}}-T_{1}^{\mathrm{cap}}}.
-$$
+```
 
 We compute the difference on the same policy and held-out scene, average the paired differences within each training seed, and then average across seeds. A positive $\Delta T_{g,m}$ means the 75-action hold increased capped delivery time. The table shows this contrast for the control arm at first contact.
 
 We pair the two holds on the same policy and held-out scene, then compute the contrast across matched training seeds. A positive value means hold 75 added capped delay. The table shows this contrast for the control arm at first contact.
 
 <div align="center">
+
 | Geometry | Difference in capped delay (actions) | Exploratory 95% interval |
 | --- | ---: | ---: |
 | Open floor | **−5.22** | [−7.51, −2.92] |
 | Doorway | **−2.32** | [−3.59, −1.05] |
 | Corner | +6.65 | [−3.40, +16.70] |
+
 </div>
 
 Doorway shows a reversal within the same geometry. At **door straddle**, hold 75 added **0.78 actions** relative to hold 1 (interval **[0.45, 1.11]**). The intervals use **three paired training seeds**. Comparisons across geometries are descriptive because the mission banks, deadlines, and initial actors differ.
@@ -350,7 +356,7 @@ After the 75-action fault ended, Monte Carlo tree search (MCTS) simulated adjust
 
 For a simulated rollout of length $L$, let $d_0$ and $d_L$ be the initial and final remaining route distances. If delivery occurs at simulated action $j$, the score rewards earlier delivery. Otherwise, it rewards progress along the route.
 
-$$
+```math
 S =
 \begin{cases}
 1 + (L-j)/L, & \text{if delivered at action } j, \\
@@ -358,7 +364,7 @@ S =
 \dfrac{d_0-d_L}{\max(d_0, 0.1)}, -1, 0.99
 \right), & \text{otherwise}.
 \end{cases}
-$$
+```
 
 After trying each adjustment at a node, search selected branches using
 $\overline{S}(v,a) + \sqrt{2\log N(v)/N(v,a)}$, where $\overline{S}(v,a)$ is the mean simulated score and $N(v)$ and $N(v,a)$ count visits to the node and branch. The executed root adjustment was the one with the highest mean score.
