@@ -139,47 +139,52 @@ Can a four-robot team learn to recover when one robot pushes in the wrong direct
 
 ### Fault model and training
 
-Let $u_t$ be the selected robot’s force after the database’s native action processing, $\tau$ the fault onset, and $h$ the number of actions between angle draws. During the 75-action fault window,
+Let `u_t` be the selected robot’s force after the database’s native action processing, τ the fault onset, and `h` the number of actions between angle draws. During the 75-action fault window,
 
-```math
-\widetilde u_t =
-\begin{pmatrix}
-\cos \varepsilon_k & -\sin \varepsilon_k \\
-\sin \varepsilon_k & \cos \varepsilon_k
-\end{pmatrix}u_t,\qquad
-k=\left\lfloor\frac{t-\tau}{h}\right\rfloor,\qquad
-\varepsilon_k\overset{\mathrm{iid}}{\sim}\mathcal U(-\theta,\theta).
-```
+![The applied force is the original force rotated by epsilon_k, with the x and y components shown separately. The block index is floor((t minus tau) divided by h), and each angle is drawn uniformly.](docs/model_random_math/directional_rotation.svg)
 
-The rotation preserves force magnitude, $\|\widetilde u_t\|_2=\|u_t\|_2$. Native drive faults take priority. In both noise-training arms, a burst is scheduled with probability 0.75. The affected robot and onset are sampled uniformly, with onset at action index 0–150. The angle bound $\theta$ is chosen with equal probability from $45^\circ$ and $90^\circ$.
+<!-- LaTeX source
+\begin{aligned}
+      \widetilde{u}_t
+      &=\begin{pmatrix}
+      \cos\varepsilon_k & -\sin\varepsilon_k\\
+      \sin\varepsilon_k & \cos\varepsilon_k
+      \end{pmatrix}u_t,\\[3pt]
+      k&=\left\lfloor\frac{t-\tau}{h}\right\rfloor,\qquad
+      \varepsilon_k\overset{\mathrm{iid}}{\sim}\mathcal{U}(-\theta,\theta).
+      \end{aligned}
+-->
+
+The rotation preserves the Euclidean norm of the force. Native drive faults take priority. In both noise-training arms, a burst is scheduled with probability 0.75. The affected robot and onset are sampled uniformly, with onset at action index 0–150. The angle bound θ is chosen with equal probability from 45° and 90°.
 
 | Training arm | Added directional disturbance |
 | --- | --- |
 | Control | None. The database’s native faults and noise still apply. |
-| Jitter | Redraw the angle each action ($h=1$). |
-| Persistent | Hold each angle for 15 actions ($h=15$). |
+| Jitter | Redraw the angle each action (`h = 1`). |
+| Persistent | Hold each angle for 15 actions (`h = 15`). |
 
-MAPPO uses a shared actor with local observations and a centralized critic to estimate advantages $\widehat A_t^{(i)}$. The clipped policy objective is
+MAPPO uses a shared actor with local observations and a centralized critic to estimate advantages for each agent. The clipped policy objective is
 
-```math
-J_{\mathrm{clip}}(\phi)=
-\mathbb E_{t,i}\!\left[
-\min\!\left(
-r_t^{(i)}(\phi)\widehat A_t^{(i)},
-\operatorname{clip}\!\left(r_t^{(i)}(\phi),1-\delta,1+\delta\right)
-\widehat A_t^{(i)}
-\right)\right],
-\qquad
-r_t^{(i)}(\phi)=
-\frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}
-{\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})}.
-```
+![MAPPO maximizes the expected minimum of the unclipped and clipped likelihood ratios times the advantage. The likelihood ratio is new policy action probability divided by old policy action probability.](docs/model_random_math/mappo_objective.svg)
+
+<!-- LaTeX source
+\begin{gathered}
+      J_{\mathrm{clip}}(\phi)=\mathbb{E}_{t,i}\!\left[\min\!\left(
+      r_t^{(i)}(\phi)\widehat{A}_t^{(i)},
+      \operatorname{clip}\!\left(r_t^{(i)}(\phi),1-\delta,1+\delta\right)
+      \widehat{A}_t^{(i)}
+      \right)\right],\\[3pt]
+      r_t^{(i)}(\phi)=
+      \frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}
+      {\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})}.
+      \end{gathered}
+-->
 
 We trained each arm at matched seeds 0, 1, and 2. Each policy used 200 rounds (**1.98 million environment frames**) and an entropy coefficient of **0.003**.
 
 ### Held-out results
 
-We evaluated nine policies on four held-out missions, with 50 scenes per mission and 25 conditions per policy, for **45,000 rollouts**. Each policy faced one nominal condition and 24 angular-noise conditions. The noise conditions crossed four onset stages (approach, first crate contact, 50% progress, and 80% progress), two angle bounds ($\pm45^\circ$ and $\pm90^\circ$), and three angle holds (1, 15, and 75 actions). The 75-action hold was unseen during training.
+We evaluated nine policies on four held-out missions, with 50 scenes per mission and 25 conditions per policy, for **45,000 rollouts**. Each policy faced one nominal condition and 24 angular-noise conditions. The noise conditions crossed four onset stages (approach, first crate contact, 50% progress, and 80% progress), two angle bounds (±45° and ±90°), and three angle holds (1, 15, and 75 actions). The 75-action hold was unseen during training.
 
 ![Section 7 delivery rates and paired differences](results/model_random/training/db_v2_test/analysis/section7_db_v2_directional_noise.png)
 
@@ -197,7 +202,7 @@ Persistent training reduced the drop from nominal delivery by **1.14 percentage 
 
 ### Recovery replays
 
-Both replays use training seed 0 and the same held-out mission. Within each scene, all three policies share the initial layout and affected robot. At first crate contact, one angle is sampled from $[-90^\circ,90^\circ]$ and held for 75 actions. The dashed gray arrow shows the force before rotation, and the solid orange arrow shows the applied force direction.
+Both replays use training seed 0 and the same held-out mission. Within each scene, all three policies share the initial layout and affected robot. At first crate contact, one angle is sampled from the interval from −90° to 90° and held for 75 actions. The dashed gray arrow shows the force before rotation, and the solid orange arrow shows the applied force direction.
 
 The dotted line tracks the **distance between the crate and goal centers** in simulator units. A shrinking gap shows progress. We count recovery when the angular fault triggers and VMAS records delivery by action 300. The matched nominal trial shows how delivery time changed for the same policy and scene.
 
@@ -235,21 +240,23 @@ Previous section tested directional-noise training on open floor. Persistent tra
 
 We use the same MAPPO actor, centralized critic, PPO update, and magnitude-preserving force rotation as in Section 7. Doorway and corner policies also receive local observations of the relevant geometry.
 
-The new variable is the **fault onset** $\tau$. For geometry $g$ and milestone $m$, let $M_{g,m}(s_t)$ indicate whether simulator state $s_t$ has reached that milestone. The fault begins at the first hitting time:
+The new variable is the **fault onset** τ. For geometry `g` and milestone `m`, let `M(g, m, s_t)` indicate whether simulator state `s_t` has reached that milestone. The fault begins at the first hitting time:
 
-```math
+![Fault onset is the first action index t where the geometry-specific milestone indicator M_g,m equals one.](docs/model_random_math/milestone_onset.svg)
+
+<!-- LaTeX source
 \tau_{g,m}=\inf\{t\ge 0:M_{g,m}(s_t)=1\}.
-```
+-->
 
-For each scheduled training burst, we choose uniformly among four onset modes: a random action index from $0$ to $H_g-75$, or one of the geometry’s three milestones. Here $H_g$ is the action limit. If the chosen milestone is never reached before the episode ends, the fault never starts. Two policies can therefore start in the same scene and experience the fault at different action counts.
+For each scheduled training burst, we choose uniformly among four onset modes: a random action index from 0 to `H_g − 75`, or one of the geometry’s three milestones. Here `H_g` is the action limit. If the chosen milestone is never reached before the episode ends, the fault never starts. Two policies can therefore start in the same scene and experience the fault at different action counts.
 
-Control adds no angular noise. In jitter and persistent training, a 75-action burst is scheduled with probability 0.75, with an angle bound of $45^\circ$ or $90^\circ$ chosen with equal probability. Jitter redraws the angle every action ($h=1$), while persistent holds each draw for 15 actions ($h=15$). Native drive faults take priority.
+Control adds no angular noise. In jitter and persistent training, a 75-action burst is scheduled with probability 0.75, with an angle bound of 45° or 90° chosen with equal probability. Jitter redraws the angle every action (`h = 1`), while persistent holds each draw for 15 actions (`h = 15`). Native drive faults take priority.
 
 For each geometry and seed (0, 1, and 2), all three arms start from the **same geometry-specific plain MAPPO actor**. This gives 27 fine-tuned policies, each trained for 100 additional rounds with entropy coefficient 0.003. The effective budget is 990,000 environment frames per policy on open floor and doorway, and 1,000,000 for corner.
 
 ### Held-out benchmark
 
-Each geometry evaluates nine fine-tuned policies and three plain MAPPO references on the same held-out scenes. Each policy runs five scenes per mission under one nominal condition and nine angular conditions. The angular conditions cross three onset milestones with holds of 1, 15, and 75 actions at a $\pm90^\circ$ angle bound. Hold 75 tests persistence beyond either noise-training setting.
+Each geometry evaluates nine fine-tuned policies and three plain MAPPO references on the same held-out scenes. Each policy runs five scenes per mission under one nominal condition and nine angular conditions. The angular conditions cross three onset milestones with holds of 1, 15, and 75 actions at a ±90° angle bound. Hold 75 tests persistence beyond either noise-training setting.
 
 | Geometry | Onset milestones | Action limit | Missions | Rollouts |
 | --- | --- | ---: | ---: | ---: |
@@ -260,11 +267,13 @@ Each geometry evaluates nine fine-tuned policies and three plain MAPPO reference
 
 ### Results
 
-**The effect of persistence depended on the onset milestone.** Let $T_h^{\mathrm{cap}}$ be the delivery action under hold $h$, with timeouts assigned the action limit $H_g$. For a given geometry, milestone, and training arm, the paired persistence contrast is
+**The effect of persistence depended on the onset milestone.** Capped delivery time is the delivery action under hold `h`, with timeouts assigned the action limit `H_g`. For a given geometry, milestone, and training arm, the paired persistence contrast is
 
-```math
+![The persistence contrast is mean capped delivery time under hold 75 minus capped delivery time under hold 1 for the same geometry and milestone.](docs/model_random_math/persistence_contrast.svg)
+
+<!-- LaTeX source
 \Delta T_{g,m}=\overline{T_{75}^{\mathrm{cap}}-T_{1}^{\mathrm{cap}}}.
-```
+-->
 
 We pair the two holds on the same policy and held-out scene, then compute the contrast across matched training seeds. A positive value means hold 75 added capped delay. The table shows this contrast for the control arm at first contact.
 
