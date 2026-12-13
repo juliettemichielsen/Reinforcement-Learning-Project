@@ -167,9 +167,15 @@ MAPPO uses a shared actor with local observations and a centralized critic. For 
 
 ```math
 \begin{aligned}
-J_{\mathrm{clip}}(\phi)&=\mathbb E_{t,i}\!\left[\min\!\left(\rho\widehat A,\bar\rho\widehat A\right)\right],\\
-\rho&=\frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}{\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})},\\
-\bar\rho&=\operatorname{clip}(\rho,1-\delta,1+\delta).
+J_{\mathrm{clip}}(\phi)
+&= \mathbb{E}_{t,i}\!\left[
+    \min\!\left(\rho\widehat{A},\,\bar{\rho}\widehat{A}\right)
+\right], \\
+\rho
+&= \frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}
+        {\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})}, \\
+\bar{\rho}
+&= \mathrm{clip}\!\left(\rho,\,1-\delta,\,1+\delta\right).
 \end{aligned}
 ```
 
@@ -360,7 +366,7 @@ For a simulated rollout of length $L$, let $d_0$ and $d_L$ be the initial and fi
 S =
 \begin{cases}
 1 + (L-j)/L, & \text{if delivered at action } j, \\
-\operatorname{clip}\!\left(
+\mathrm{clip}\!\left(
 \dfrac{d_0-d_L}{\max(d_0, 0.1)}, -1, 0.99
 \right), & \text{otherwise}.
 \end{cases}
