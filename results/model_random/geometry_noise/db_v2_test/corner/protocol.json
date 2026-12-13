@@ -1,0 +1,34 @@
+{
+  "command": "evaluate",
+  "env": "corner",
+  "split": "test",
+  "out": "results/model_random/geometry_noise/db_v2_test/corner",
+  "angles": [
+    90
+  ],
+  "holds": [
+    1,
+    15,
+    75
+  ],
+  "limit": null,
+  "nominal_only": false,
+  "device": "cpu",
+  "manifest": "results/database/manifest.csv",
+  "who": [
+    "db_v2_corner_r4_s0",
+    "geo_v2_corner_control_s0",
+    "geo_v2_corner_jitter_s0",
+    "geo_v2_corner_persistent_s0",
+    "db_v2_corner_r4_s1",
+    "geo_v2_corner_control_s1",
+    "geo_v2_corner_jitter_s1",
+    "geo_v2_corner_persistent_s1",
+    "db_v2_corner_r4_s2",
+    "geo_v2_corner_control_s2",
+    "geo_v2_corner_jitter_s2",
+    "geo_v2_corner_persistent_s2"
+  ],
+  "episodes": 5,
+  "threads": 2
+}

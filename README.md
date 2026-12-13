@@ -130,3 +130,185 @@ Saves to `runs/<run_name>/`. Uses entropy bonus 0.003 (best in a dev sweep; 0.00
 ### Dec 11
 
 The 6 models in `runs/db_*` were trained with the old entropy bonus (0.001), and the corner ones partly on a corner layout that was later removed as unsolvable. Two collapsed during training (corner 4 robots: 0.44 → 0.14, doorway 8 robots: 0.64 → 0.27). Don't use them as the final plain MAPPO results: retrain with the new default and several seeds.
+
+---
+
+## 7. Database-trained MAPPO — Learning under directional actuator noise
+
+Can a four-robot team learn to recover when one robot pushes in the wrong direction? Using the corrected open-floor benchmark, we vary how long the directional error persists while keeping the force magnitude fixed. All nine policies are trained from scratch on the corrected database.
+
+### Fault model and training
+
+Let $u_t$ be the selected robot’s force after the database’s native action processing, $\tau$ the fault onset, and $h$ the number of actions between angle draws. During the 75-action fault window,
+
+```math
+\widetilde u_t =
+\begin{pmatrix}
+\cos \varepsilon_k & -\sin \varepsilon_k \\
+\sin \varepsilon_k & \cos \varepsilon_k
+\end{pmatrix}u_t,\qquad
+k=\left\lfloor\frac{t-\tau}{h}\right\rfloor,\qquad
+\varepsilon_k\overset{\mathrm{iid}}{\sim}\mathcal U(-\theta,\theta).
+```
+
+The rotation preserves force magnitude, $\|\widetilde u_t\|_2=\|u_t\|_2$. Native drive faults take priority. In both noise-training arms, a burst is scheduled with probability 0.75. The affected robot and onset are sampled uniformly, with onset at action index 0–150. The angle bound $\theta$ is chosen with equal probability from $45^\circ$ and $90^\circ$.
+
+| Training arm | Added directional disturbance |
+| --- | --- |
+| Control | None. The database’s native faults and noise still apply. |
+| Jitter | Redraw the angle each action ($h=1$). |
+| Persistent | Hold each angle for 15 actions ($h=15$). |
+
+MAPPO uses a shared actor with local observations and a centralized critic to estimate advantages $\widehat A_t^{(i)}$. The clipped policy objective is
+
+```math
+J_{\mathrm{clip}}(\phi)=
+\mathbb E_{t,i}\!\left[
+\min\!\left(
+r_t^{(i)}(\phi)\widehat A_t^{(i)},
+\operatorname{clip}\!\left(r_t^{(i)}(\phi),1-\delta,1+\delta\right)
+\widehat A_t^{(i)}
+\right)\right],
+\qquad
+r_t^{(i)}(\phi)=
+\frac{\pi_\phi(a_t^{(i)}\mid o_t^{(i)})}
+{\pi_{\phi_{\mathrm{old}}}(a_t^{(i)}\mid o_t^{(i)})}.
+```
+
+We trained each arm at matched seeds 0, 1, and 2. Each policy used 200 rounds (**1.98 million environment frames**) and an entropy coefficient of **0.003**.
+
+### Held-out results
+
+We evaluated nine policies on four held-out missions, with 50 scenes per mission and 25 conditions per policy, for **45,000 rollouts**. Each policy faced one nominal condition and 24 angular-noise conditions. The noise conditions crossed four onset stages (approach, first crate contact, 50% progress, and 80% progress), two angle bounds ($\pm45^\circ$ and $\pm90^\circ$), and three angle holds (1, 15, and 75 actions). The 75-action hold was unseen during training.
+
+![Section 7 delivery rates and paired differences](results/model_random/training/db_v2_test/analysis/section7_db_v2_directional_noise.png)
+
+| Training arm | Nominal delivery by action 300 | Delivery in angular-noise conditions by action 300 |
+| --- | ---: | ---: |
+| Control | 25.33% | 24.37% |
+| Jitter | 21.33% | 20.62% |
+| Persistent | 19.83% | 20.01% |
+
+The angular-noise average covers approach, first contact, and 50% progress. It includes scenes where the scheduled fault never triggered. Fault exposure was **100%** at approach and first contact, **33–40%** at 50% progress, and **0%** at 80% progress. The 80% stage is reported in the exposure table and excluded from the angular-noise average.
+
+Persistent training reduced the drop from nominal delivery by **1.14 percentage points** versus control (exploratory 95% interval **[0.12, 2.16]**). Its nominal delivery rate was already **5.50 points lower** than control. Under angular noise, persistent delivered **4.36 points less often** than control on average (interval **[−15.80, 7.08]**), and control delivered more often in every matched seed. Both intervals use the **three paired training seeds**.
+
+[Full report and fault exposure](results/model_random/training/db_v2_test/analysis/RESULTS.md) · [Seed-level contrasts](results/model_random/training/db_v2_test/analysis/matched_seed_statistics.csv)
+
+### Recovery replays
+
+Both replays use training seed 0 and the same held-out mission. Within each scene, all three policies share the initial layout and affected robot. At first crate contact, one angle is sampled from $[-90^\circ,90^\circ]$ and held for 75 actions. The dashed gray arrow shows the force before rotation, and the solid orange arrow shows the applied force direction.
+
+The dotted line tracks the **distance between the crate and goal centers** in simulator units. A shrinking gap shows progress. We count recovery when the angular fault triggers and VMAS records delivery by action 300. The matched nominal trial shows how delivery time changed for the same policy and scene.
+
+| Scene | Starting gap | Control | Jitter | Persistent |
+| --- | ---: | --- | --- | --- |
+| 48 | 0.62 | 90 → timeout | 91 → timeout | 95 → **92** |
+| 2 | 0.43 | 76 → **119** | 82 → timeout | 80 → timeout |
+
+Each policy cell shows delivery actions **without added angular noise → with angular noise**. Timeout means the crate missed the 300-action deadline.
+
+**Scene 48.** Persistent delivered five actions after the fault window ended.
+
+![Scene 48, where the persistent-trained team recovers](results/model_random/training/db_v2_test/visualizations/contact_hold75_s0_scene48_distance.gif)
+
+**Scene 2.** Control delivered 22 actions after the fault window ended and 43 actions later than in its nominal trial.
+
+![Scene 2, where the control team recovers](results/model_random/training/db_v2_test/visualizations/contact_hold75_s0_scene2_distance.gif)
+
+All three policies delivered in the nominal version of both scenes. The replays show how recovery can vary by scene and policy even when the crate starts close to the goal.
+
+### Code and references
+
+- [Corrected scenario database](results/database/manifest.csv) · [Training and evaluation](experiments/model_random/database_noise.py) · [Statistical report](experiments/model_random/section7_report.py) · [Replay renderer](experiments/model_random/trained_visualization.py)
+- Yu et al. (2022), [The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games](https://papers.nips.cc/paper_files/paper/2022/hash/9c1535a02f0ce079433344e14d910597-Abstract-Datasets_and_Benchmarks.html), NeurIPS.
+- Schulman et al. (2017), [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
+- Bettini et al. (2022), [VMAS: A Vectorized Multi-Agent Simulator for Collective Robot Learning](https://arxiv.org/abs/2207.03530).
+
+---
+
+## 8. Geometry-aware MAPPO — State-dependent and temporally correlated actuator noise
+
+Previous section tested directional-noise training on open floor. Persistent training showed a smaller drop from nominal delivery alongside a lower absolute delivery rate under noise.  In this experiment, we use the same force-rotation model on the four-robot missions in Juliette’s database as a pivot. In particular, we fine-tune separate MAPPO policies for open floor, doorway, and corner. Can a team recover when a directional fault starts just as the crate reaches a doorway or begins a turn? We vary both **the physical milestone that starts the fault** and **how long its direction persists**.
+
+### Geometry-dependent fault onset and learning
+
+We use the same MAPPO actor, centralized critic, PPO update, and magnitude-preserving force rotation as in Section 7. Doorway and corner policies also receive local observations of the relevant geometry.
+
+The new variable is the **fault onset** $\tau$. For geometry $g$ and milestone $m$, let $M_{g,m}(s_t)$ indicate whether simulator state $s_t$ has reached that milestone. The fault begins at the first hitting time:
+
+```math
+\tau_{g,m}=\inf\{t\ge 0:M_{g,m}(s_t)=1\}.
+```
+
+For each scheduled training burst, we choose uniformly among four onset modes: a random action index from $0$ to $H_g-75$, or one of the geometry’s three milestones. Here $H_g$ is the action limit. If the chosen milestone is never reached before the episode ends, the fault never starts. Two policies can therefore start in the same scene and experience the fault at different action counts.
+
+Control adds no angular noise. In jitter and persistent training, a 75-action burst is scheduled with probability 0.75, with an angle bound of $45^\circ$ or $90^\circ$ chosen with equal probability. Jitter redraws the angle every action ($h=1$), while persistent holds each draw for 15 actions ($h=15$). Native drive faults take priority.
+
+For each geometry and seed (0, 1, and 2), all three arms start from the **same geometry-specific plain MAPPO actor**. This gives 27 fine-tuned policies, each trained for 100 additional rounds with entropy coefficient 0.003. The effective budget is 990,000 environment frames per policy on open floor and doorway, and 1,000,000 for corner.
+
+### Held-out benchmark
+
+Each geometry evaluates nine fine-tuned policies and three plain MAPPO references on the same held-out scenes. Each policy runs five scenes per mission under one nominal condition and nine angular conditions. The angular conditions cross three onset milestones with holds of 1, 15, and 75 actions at a $\pm90^\circ$ angle bound. Hold 75 tests persistence beyond either noise-training setting.
+
+| Geometry | Onset milestones | Action limit | Missions | Rollouts |
+| --- | --- | ---: | ---: | ---: |
+| Open floor | First contact, 50% progress, 80% progress | 300 | 4 | 2,400 |
+| Doorway | First contact, door entry, door straddle | 300 | 48 | 28,800 |
+| Corner | First contact, turn entry, mid-turn | 500 | 64 | 38,400 |
+| **Total** | | | **116** | **69,600** |
+
+### Results
+
+**The effect of persistence depended on the onset milestone.** Let $T_h^{\mathrm{cap}}$ be the delivery action under hold $h$, with timeouts assigned the action limit $H_g$. For a given geometry, milestone, and training arm, the paired persistence contrast is
+
+```math
+\Delta T_{g,m}=\overline{T_{75}^{\mathrm{cap}}-T_{1}^{\mathrm{cap}}}.
+```
+
+We pair the two holds on the same policy and held-out scene, then compute the contrast across matched training seeds. A positive value means hold 75 added capped delay. The table shows this contrast for the control arm at first contact.
+
+| Geometry | Difference in capped delay (actions) | Exploratory 95% interval |
+| --- | ---: | ---: |
+| Open floor | **−5.22** | [−7.51, −2.92] |
+| Doorway | **−2.32** | [−3.59, −1.05] |
+| Corner | +6.65 | [−3.40, +16.70] |
+
+Doorway shows a reversal within the same geometry. At **door straddle**, hold 75 added **0.78 actions** relative to hold 1 (interval **[0.45, 1.11]**). The intervals use **three paired training seeds**. Comparisons across geometries are descriptive because the mission banks, deadlines, and initial actors differ.
+
+![Additional capped delivery delay by geometry, fault milestone, and angle hold](results/model_random/geometry_noise/db_v2_test/analysis/capped_delay.png)
+
+**Fault exposure matters when interpreting small effects.** Door entry and turn entry exposed the selected robot in more than 93% of trials across policy arms. Open-floor 80% progress exposed none. All pooled hold-75 delivery-loss reduction intervals for jitter and persistent versus control included zero. The benchmark leaves the benefit of noise-aware fine-tuning uncertain.
+
+![Fraction of trials in which the angular fault actually took effect](results/model_random/geometry_noise/db_v2_test/analysis/fault_exposure.png)
+
+[Nominal delivery chart](results/model_random/geometry_noise/db_v2_test/analysis/nominal_success.png) · [Delivery-loss chart](results/model_random/geometry_noise/db_v2_test/analysis/fault_cost.png) · [Full report and tables](results/model_random/geometry_noise/db_v2_test/analysis/RESULTS.md)
+
+### Four successful deliveries per geometry
+
+Within each GIF, plain MAPPO, control, jitter, and persistent share the same training seed, starting scene, and affected robot. The orange marker identifies the affected robot during the disturbance. The dashed and solid arrows show force directions before and after rotation. Every panel experienced the full **75-action fault** and reached the goal. These scenes were selected to illustrate successful recovery.
+
+| Geometry / fault onset | Seed / scene | Plain MAPPO | Control | Jitter | Persistent |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Doorway / door entry | 0 / 1 | 217 | 210 | 213 | 217 |
+| Corner / turn entry | 0 / 2 | 343 | 177 | 345 | 342 |
+| Open floor / 50% progress | 1 / 3 | 276 | 275 | 275 | 274 |
+
+Values are delivery actions. The fault can start at different actions within the same scene because each policy reaches the milestone at its own pace.
+
+![Doorway recovery after a fault at door entry](results/model_random/geometry_noise/db_v2_test/four_policy_deliveries/doorway_four_policy_delivery.gif)
+
+![Corner recovery after a fault at turn entry](results/model_random/geometry_noise/db_v2_test/four_policy_deliveries/corner_four_policy_delivery.gif)
+
+![Open-floor recovery after a fault at 50% progress](results/model_random/geometry_noise/db_v2_test/four_policy_deliveries/open_four_policy_delivery.gif)
+
+[Exact replay cases](results/model_random/geometry_noise/db_v2_test/four_policy_deliveries/four_policy_replay_cases.csv)
+
+### Code and references
+
+- Juliette Michielsen, [Corrected scenario benchmark](https://github.com/juliettemichielsen/Reinforcement-Learning-Project/blob/d8acdaf/README.md) · [Mission manifest](results/database/manifest.csv).
+- [Geometry training and evaluation](experiments/model_random/geometry_noise.py) · [Statistical analysis](experiments/model_random/geometry_analysis.py) · [Replay generator](experiments/model_random/geometry_success_showcase.py).
+- Yu et al. (2022), [The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games](https://proceedings.neurips.cc/paper/2022/hash/9c1535a02f0ce079433344e14d910597-Abstract-Datasets_and_Benchmarks.html), NeurIPS.
+- Schulman et al. (2017), [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
+- Bettini et al. (2022), [VMAS: A Vectorized Multi-Agent Simulator for Collective Robot Learning](https://arxiv.org/abs/2207.03530).
+- Tessler, Efroni, and Mannor (2019), [Action Robust Reinforcement Learning and Applications in Continuous Control](https://proceedings.mlr.press/v97/tessler19a.html), ICML.

@@ -1,0 +1,13 @@
+stage,arm,exposed,episodes,exposure_pct
+approach,control,3600,3600,100.0
+approach,jitter,3600,3600,100.0
+approach,persistent,3600,3600,100.0
+contact,control,3600,3600,100.0
+contact,jitter,3600,3600,100.0
+contact,persistent,3600,3600,100.0
+transport50,control,1434,3600,39.833333333333336
+transport50,jitter,1200,3600,33.333333333333336
+transport50,persistent,1188,3600,33.0
+goal80,control,0,3600,0.0
+goal80,jitter,0,3600,0.0
+goal80,persistent,0,3600,0.0

@@ -1,0 +1,34 @@
+{
+  "command": "evaluate",
+  "env": "doorway",
+  "split": "test",
+  "out": "results/model_random/geometry_noise/db_v2_test/doorway",
+  "angles": [
+    90
+  ],
+  "holds": [
+    1,
+    15,
+    75
+  ],
+  "limit": null,
+  "nominal_only": false,
+  "device": "cpu",
+  "manifest": "results/database/manifest.csv",
+  "who": [
+    "db_v2_doorway_r4_s0",
+    "geo_v2_doorway_control_s0",
+    "geo_v2_doorway_jitter_s0",
+    "geo_v2_doorway_persistent_s0",
+    "db_v2_doorway_r4_s1",
+    "geo_v2_doorway_control_s1",
+    "geo_v2_doorway_jitter_s1",
+    "geo_v2_doorway_persistent_s1",
+    "db_v2_doorway_r4_s2",
+    "geo_v2_doorway_control_s2",
+    "geo_v2_doorway_jitter_s2",
+    "geo_v2_doorway_persistent_s2"
+  ],
+  "episodes": 5,
+  "threads": 2
+}
