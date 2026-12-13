@@ -1,0 +1,3 @@
+env,pairs,planned_pairs,mappo_delivery_pct,mcts_delivery_pct,gain_pp,capped_actions_saved,recovered,regressed,mean_planning_seconds,gain_s0_pp,gain_s1_pp,gain_s2_pp
+doorway,12,11,41.66666666666667,50.0,8.333333333333334,2,1,0,3.621482159670753,25.0,0,0
+corner,12,12,66.66666666666666,75.0,8.333333333333334,0.16666666666666666,1,0,12.805197351030074,25.0,0,0

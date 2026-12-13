@@ -1,0 +1,27 @@
+{
+  "split": "test",
+  "envs": [
+    "doorway",
+    "corner"
+  ],
+  "missions": 2,
+  "scenes": 2,
+  "budget": 9,
+  "manifest": "results/database/manifest.csv",
+  "out": "results/model_random/geometry_noise/db_v2_mcts/test",
+  "hold": 75,
+  "angle_bound": 90,
+  "block": 5,
+  "depth": 3,
+  "recovery_actions": 40,
+  "rotations": [
+    0,
+    -25,
+    25
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ]
+}

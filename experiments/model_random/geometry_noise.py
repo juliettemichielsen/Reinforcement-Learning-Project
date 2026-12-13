@@ -152,7 +152,7 @@ def train(argv):
         dbtrain.main()
 
 
-def rollout(row, who, episodes, event, angle, hold, scene=None, device="cpu"):
+def rollout(row, who, episodes, event, angle, hold, scene=None, device="cpu", *, planner=None):
     """Same rollout implementation used for metrics and optional GIF trajectory."""
     from tensordict.nn import InteractionType, set_interaction_type
     from torchrl.envs import RewardSum, TransformedEnv
@@ -202,7 +202,13 @@ def rollout(row, who, episodes, event, angle, hold, scene=None, device="cpu"):
 
         with torch.no_grad(), set_interaction_type(InteractionType.DETERMINISTIC):
             for t in range(1, H+1):
-                state = env.step(policy(state))["next"]
+                action = policy(state)
+                planning = planner is not None and not delivered[planner.scene]
+                if planning:
+                    planner.apply(env, action, policy)
+                state = env.step(action)["next"]
+                if planning:
+                    planner.check_step(env, state)
                 running = delivered == 0
                 onset[running] = sc.first[running]
                 first_applied[running] = sc.first_applied[running]
