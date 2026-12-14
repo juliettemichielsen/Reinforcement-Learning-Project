@@ -201,9 +201,9 @@ def detect(arm, seed, rows, ds, twins):
     return stats
 
 
-def validate(name, arm, seed, rows, hashes):
-    file = ROOT / "scores" / name / arm / f"s{seed}"
-    sha = digest(checkpoint(name, arm, seed, 32))
+def validate(name, arm, seed, rows, hashes, *, file=None, model=None, index=32):
+    file = file or ROOT / "scores" / name / arm / f"s{seed}"
+    sha = digest(model or checkpoint(name, arm, seed, index))
     data = [rec for path in sorted(file.glob("p*.jsonl")) for rec in records(path)]
     assert len(data) == len(rows), (file, len(data))
     ds = {d["id"]: d for d in data}
@@ -214,7 +214,7 @@ def validate(name, arm, seed, rows, hashes):
             row["split"],
             arm,
             seed,
-            32,
+            index,
             sha,
         )
         assert d["initial"] == hashes.setdefault((name, row["id"]), d["initial"])

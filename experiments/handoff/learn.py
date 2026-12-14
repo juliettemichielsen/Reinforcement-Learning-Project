@@ -31,7 +31,7 @@ def likelihood(m, out, u):
 
 
 @torch.no_grad()
-def rollout(m, row, n):
+def rollout(m, row, n, *, shaping=None):
     b = Batch(row, n)
     m.reset(b)
     xs = []
@@ -66,6 +66,8 @@ def rollout(m, row, n):
             usable |= live[:, None] & ~b.unforced
             left = b.scn._crate_dist_left()
             reward += gamma**j * ((dist - left - 0.0005) * live + b.new.float())
+            if shaping is not None:
+                reward += gamma**j * live * shaping(m, b)
             dist = left
         rewards.append(reward)
         eligible.append(alive[:, None] if m.central else active & usable)

@@ -1,6 +1,8 @@
 # Robots That Cover for Broken Teammates
 
-**Benchmark and recovery branch.** [Read the comparison](docs/benchmark-results.md), [run the experiments](experiments/longrun/README.md), or open [the learning curves](results/longrun/tables/learning.html) in a local browser. For CPU training with the standard evaluator, see [Faster CPU training](#faster-cpu-training).
+**12M and 16M study.** [Compare the methods](docs/matched-results.md), [run a trained controller](experiments/matched/README.md), or [view the learning curves](results/matched/tables/comparison.png).
+
+**Earlier 8M study.** [Read the comparison](docs/benchmark-results.md), [run the experiments](experiments/longrun/README.md), or open [the learning curves](results/longrun/tables/learning.html) in a local browser. For CPU training with the standard evaluator, see [Faster CPU training](#faster-cpu-training).
 
 **ELEN E6885 Reinforcement Learning: Final Project**
 A team of robots pushes a crate to a goal together. Sometimes a robot breaks: it freezes, wanders, pushes the wrong way or loses power. Can the healthy robots learn to cover for it?

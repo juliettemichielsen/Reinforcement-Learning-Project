@@ -43,7 +43,7 @@ def save(m, seed, count, path=None):
 
 
 @torch.no_grad()
-def collect(m, row, n, iteration):
+def collect(m, row, n, iteration, *, stats=None):
     b = Batch(row, n)
     m.reset(b)
     xs = []
@@ -82,6 +82,9 @@ def collect(m, row, n, iteration):
     data = torch.cat(
         [torch.cat(xs)[mask], torch.cat(ys)[mask], torch.cat(labels)[mask][:, None].float()], -1
     )
+    if stats is not None:
+        live = torch.where(b.stopped, b.finish, b.steps).sum()
+        stats["live"] = stats.get("live", 0) + int(live)
     return data, b.stopped.float().mean().item()
 
 
@@ -103,11 +106,11 @@ def imitation(m, data):
     return gate + 0.5 * F.mse_loss(force, y) + 0.005 * pred[:, :2].square().mean()
 
 
-def pretrain(m, seed, rows, n, smoke=False):
+def pretrain(m, seed, rows, n, smoke=False, *, stats=None):
     optimizer = torch.optim.Adam(m.pi.parameters(), lr=0.002)
     store = []
     for i, row in enumerate(rows):
-        data, sr = collect(m, row, n, i)
+        data, sr = collect(m, row, n, i, stats=stats)
         if m.arm in ("dagger", "distill"):
             # Equal samples per round limit storage and retain early expert states.
             data = data[torch.randperm(len(data))[:12000]]

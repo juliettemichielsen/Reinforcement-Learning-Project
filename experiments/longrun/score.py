@@ -78,8 +78,8 @@ def load(name, arm, seed, j):
 
 
 @torch.no_grad()
-def episode(row, arm, seed, j, count):
-    m, sha = load(row["env"], arm, seed, j)
+def episode(row, arm, seed, j, count, *, loaded=None):
+    m, sha = load(row["env"], arm, seed, j) if loaded is None else loaded
     b = Batch(row, count)
     m.reset(b)
     probes = {}

@@ -7,7 +7,32 @@ Only the centralized baseline gets this planner and the true team state.
 import torch
 
 
-def plan(b, *, audit=False):
+def swept_safe(a, z, door, wall, clearance):
+    """Check the entire segment against the crate-inflated corridor boundaries."""
+    x0, y0 = a.unbind(1)
+    x1, y1 = z.unbind(1)
+    lo, hi = torch.minimum(x0, x1), torch.maximum(x0, x1)
+    dx = x1 - x0
+
+    def at(x):
+        t = ((x - x0) / torch.where(dx == 0, 1.0, dx)).clamp(0, 1)
+        return y0 + t * (y1 - y0)
+
+    if door:
+        # Lateral extrema inside the wall slab occur at the clipped endpoints.
+        peak = torch.maximum(at(-wall).abs(), at(wall).abs())
+        peak = torch.where(dx == 0, torch.maximum(y0.abs(), y1.abs()), peak)
+        return (hi < -wall) | (lo > wall) | (peak <= clearance)
+    # The L is bounded below and to the right. Its missing upper-left
+    # quadrant starts strictly to the left of the exit column.
+    left_y = torch.where(x0 < x1, y0, y1)
+    upper = torch.where(dx == 0, torch.maximum(y0, y1), torch.maximum(left_y, at(-wall)))
+    return (hi <= wall) & (torch.minimum(y0, y1) >= -clearance) & (
+        (lo >= -wall) | (upper <= clearance)
+    )
+
+
+def plan(b, *, audit=False, swept=False):
     s = b.scn
     flip = torch.stack([s.sx, s.sy], -1)
     source = (b.pkg.state.pos - b.knot) * flip
@@ -25,6 +50,9 @@ def plan(b, *, audit=False):
         target = torch.stack([goal[:, 0].clamp(-room, room), goal[:, 1]], 1)
 
     def safe(a, z):
+        if swept:
+            wall = halfx + s.wall_thickness / 2 if door else room
+            return swept_safe(a, z, door, wall, clearance)
         # Check synchronously in the two corridors, including segment endpoints.
         p = a[:, None] + (z - a)[:, None] * torch.linspace(0, 1, 17)[None, :, None]
         x, y = p.unbind(2)
@@ -80,8 +108,8 @@ def plan(b, *, audit=False):
 
 
 class Reference:
-    def __init__(self, b):
-        self.path, self.fallback = plan(b)
+    def __init__(self, b, *, swept=False):
+        self.path, self.fallback = plan(b, swept=swept)
         self.idx = torch.arange(b.n)
         s = b.scn
         dims = (
