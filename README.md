@@ -313,7 +313,7 @@ Each geometry evaluates nine fine-tuned policies and three plain MAPPO reference
 ```math
 \begin{aligned}
 T_h^{\mathrm{cap}} &= \min\{T_h,H_g\}, \\
-\Delta T_{g,m} &= \overline{\;T_{75}^{\mathrm{cap}} - T_1^{\mathrm{cap}}\;}.
+\Delta T_{g,m} &= \mathrm{mean}\left(T_{75}^{\mathrm{cap}} - T_1^{\mathrm{cap}}\right).
 \end{aligned}
 ```
 
