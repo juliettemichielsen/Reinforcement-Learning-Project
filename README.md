@@ -413,6 +413,44 @@ Values are delivery actions. The fault can start at different actions within the
 
 [Exact replay cases](results/model_random/geometry_noise/db_v2_test/four_policy_deliveries/four_policy_replay_cases.csv)
 
+<!-- refreshed-mappo-references:start -->
+### Refreshed plain MAPPO references
+
+We retrained three plain four-robot MAPPO references per geometry on the corrected database. Doorway and corner used the vectorized CPU collector. Open floor used the standard collector. The original and refreshed references were evaluated on the same 17,400 held-out rollout conditions per generation, matched by training seed, mission, scene index, onset, angle bound, and hold. Each mission contributed five scenes. The angle bound was ±90°.
+
+#### Nominal delivery
+
+| Geometry | Original success | Refreshed success | Change (pp) | Matched rollouts across all conditions |
+| --- | ---: | ---: | ---: | ---: |
+| Open floor | 66.67% | 66.67% | 0.00 | 600 |
+| Doorway | 31.11% | 30.69% | −0.42 | 7,200 |
+| Corner | 58.02% | 47.29% | −10.73 | 9,600 |
+
+#### Delivery under angular disturbance
+
+Arrows show original → refreshed. Delivery rates average three training seeds and include every scheduled rollout. The exposure columns show the share of refreshed rollouts with an applied disturbance. Positive capped actions mean hold 75 took longer than hold 1, with timeouts capped at the geometry’s deadline.
+
+| Geometry | Fault onset | Hold 1 delivery | Hold 15 delivery | Hold 75 delivery | Hold 75 − hold 1 (pp) | Refreshed exposure (hold 1 / 75) | Refreshed capped actions (75 − 1) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Open floor | Contact | 61.67% → 63.33% | 71.67% → 70.00% | 68.33% → 63.33% | +6.67 → 0.00 | 100.00% / 100.00% | −4.82 |
+| Open floor | 50% progress | 61.67% → 61.67% | 66.67% → 63.33% | 51.67% → 55.00% | −10.00 → −6.67 | 70.00% / 70.00% | +2.48 |
+| Open floor | 80% progress | 66.67% → 66.67% | 66.67% → 66.67% | 66.67% → 66.67% | 0.00 → 0.00 | 0.00% / 0.00% | 0.00 |
+| Doorway | Contact | 29.58% → 30.14% | 32.36% → 33.75% | 32.22% → 30.69% | +2.64 → +0.56 | 100.00% / 100.00% | −1.57 |
+| Doorway | Door entry | 31.39% → 31.39% | 31.67% → 31.67% | 29.72% → 30.14% | −1.67 → −1.25 | 90.97% / 90.97% | +0.24 |
+| Doorway | Door straddle | 30.42% → 30.14% | 30.00% → 29.44% | 29.44% → 28.06% | −0.97 → −2.08 | 43.47% / 43.47% | +0.60 |
+| Corner | Contact | 57.40% → 46.98% | 56.67% → 46.56% | 53.96% → 46.67% | −3.44 → −0.31 | 100.00% / 100.00% | +2.53 |
+| Corner | Turn entry | 58.44% → 47.50% | 55.42% → 48.44% | 56.98% → 46.46% | −1.46 → −1.04 | 98.44% / 98.44% | +4.44 |
+| Corner | Mid-turn | 57.60% → 47.08% | 57.19% → 46.04% | 57.50% → 46.04% | −0.10 → −1.04 | 65.42% / 65.42% | −0.23 |
+
+Open-floor nominal delivery stayed at 66.67%. The hold-75 delivery penalty at 50% progress persisted after the refresh (−10.00 → −6.67 pp). The fault was never applied at 80% progress in either run, so that stage provides no observations of recovery under disturbance.
+
+Doorway nominal delivery changed by −0.42 pp. At door straddle, hold 75 reduced delivery in all three refreshed seeds. Mean delivery was 30.14% at hold 1 and 28.06% at hold 75, with 43.47% exposure.
+
+Corner nominal delivery fell by 10.73 pp on average. The seed-level changes were −45.31, −9.06, and +22.19 pp. At turn entry, hold 75 reduced refreshed delivery by 1.04 pp and increased capped time by 4.44 actions. The corner comparison is descriptive across three seeds and cannot isolate the collector’s effect.
+
+This evaluation extends the plain references for the [original geometry-aware fine-tuning study](results/model_random/geometry_noise/db_v2_test/analysis/RESULTS.md). The original control, jitter-trained, and persistent-trained arms provide the comparative evidence about training with directional noise.
+<!-- refreshed-mappo-references:end -->
+
 ### Code and references
 
 - Juliette Michielsen, [Corrected scenario benchmark](https://github.com/juliettemichielsen/Reinforcement-Learning-Project/blob/d8acdaf/README.md) · [Mission manifest](results/database/manifest.csv).
