@@ -32,3 +32,13 @@ def collect_generalization(root):
 
         # Extract the evaluation environment and team size.
         environment, robots = path.parent.name.rsplit("_r", 1)
+        records.append({
+            "model": model,
+            "training_seed": int(seed),
+            "environment": environment,
+            "robots": int(robots),
+            "success_rate": df["delivered"].mean(),
+            "fault_cost": df["fault_cost"].mean(),
+            "scenarios": len(df)
+        })
+
