@@ -48,3 +48,7 @@ class MatchedMLPCritic(nn.Module):
         x = observation.flatten(start_dim=-2)
 # Calculate the shared team value.
         value = self.network(x)
+  # Assign the same team value to every robot.
+        return value.unsqueeze(-2).expand(
+            *observation.shape[:-1], 1
+        )
