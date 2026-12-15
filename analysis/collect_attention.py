@@ -76,3 +76,37 @@ def collect_trajectory(row, run_name, device="cpu"):
             out_keys=[("agents", "episode_reward")]
         )
     )
+ cfg.n_agents = int(row["robots"])
+
+    # Reconstruct the trained decentralized actor.
+    policy = make_policy(
+        env,
+        cfg,
+        torch.device(device)
+    )
+
+    policy_path = Path("runs") / run_name / "policy.pt"
+
+    policy.load_state_dict(
+        torch.load(
+            policy_path,
+            map_location=device,
+            weights_only=True
+        )
+    )
+
+    policy.eval()
+
+    # Reset the simulator and read the initial observations.
+    td = env.reset()
+
+    observations = td["agents", "observation"]
+
+    n_obs = observations.shape[-1]
+
+    # Load the centralized critic separately from the actor.
+    critic = load_critic(
+        run_name,
+        n_obs,
+        device
+    )
