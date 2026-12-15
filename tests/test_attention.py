@@ -14,3 +14,5 @@ def test_permutation_invariance():
  model = AttentionCritic(n_obs=11)
     model.eval()
 observations = torch.randn(5, 4, 11)
+# Calculate values using the original robot order.
+    original = model(observations)
