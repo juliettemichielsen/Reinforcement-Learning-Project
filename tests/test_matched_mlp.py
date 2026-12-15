@@ -16,3 +16,4 @@ def test_parameter_matching():
     actual = count_parameters(mlp)
  # Allow a maximum difference of two percent.
     relative_error = abs(actual - target) / target
+ assert relative_error <= 0.02
