@@ -20,3 +20,24 @@ echo "Evaluating: $RUN_NAME"
             --episodes 20
   done
 done
+# Evaluate each trained architecture and random seed.
+for seed in 0 1 2
+do
+    for model in standard attention uniform matched_mlp
+    do
+
+        RUN_NAME="${model}_open_r4_s${seed}"
+
+        # Verify that the trained policy exists.
+        if [ ! -f "runs/${RUN_NAME}/policy.pt" ]; then
+            echo "Missing checkpoint: ${RUN_NAME}"
+            exit 1
+        fi
+
+        # Evaluate the policy across all three environments.
+        for environment in open doorway corner
+        do
+
+            # Evaluate both the original and larger team sizes.
+            for robots in 4 8
+            do
