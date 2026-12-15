@@ -39,3 +39,8 @@ def pair_results(baseline, experimental):
         suffixes=("_baseline", "_experimental"),
         validate="one_to_one"
     )
+ # Positive values indicate improved mission success.
+    paired["success_gain"] = (
+        paired["delivered_experimental"]
+        - paired["delivered_baseline"]
+    )
