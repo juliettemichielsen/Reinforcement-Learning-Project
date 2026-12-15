@@ -38,3 +38,6 @@ n_agents = observation.shape[-2]
             -1, n_agents, -1
         )
   return values.reshape(*batch_shape, n_agents, 1)
+ # Return the fixed attention matrix for verification.
+    @torch.no_grad()
+    def get_attention_weights(self, observation):
