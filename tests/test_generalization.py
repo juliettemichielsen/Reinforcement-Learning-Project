@@ -9,3 +9,7 @@ from analysis.generalization_analysis import (
 def test_generalization_gap():
 
     assert generalization_gap(0.8, 0.6) == pytest.approx(0.2)
+# Verify the fraction of performance retained.
+def test_transfer_retention():
+
+    assert transfer_retention(0.8, 0.6) == pytest.approx(0.75)
