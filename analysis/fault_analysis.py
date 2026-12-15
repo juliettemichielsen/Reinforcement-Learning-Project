@@ -23,3 +23,9 @@ def performance_retention(healthy, faulted):
 
     healthy_rate = success_rate(healthy)
     faulted_rate = success_rate(faulted)
+
+    # Relative retention is undefined when healthy success is zero.
+    if healthy_rate == 0:
+        return np.nan
+
+    return faulted_rate / healthy_rate
