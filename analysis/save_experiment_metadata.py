@@ -39,3 +39,69 @@ def collect_metadata():
 
 
     main()
+# Record the configuration of each trained experimental model.
+def collect_run_configs(root):
+
+    configs = {}
+
+    for path in Path(root).glob("*/config.json"):
+
+        name = path.parent.name
+
+        # Include only the critic comparison experiments.
+        prefixes = (
+            "standard_open_r4_",
+            "attention_open_r4_",
+            "uniform_open_r4_",
+            "matched_mlp_open_r4_"
+        )
+
+        if not name.startswith(prefixes):
+            continue
+
+        with path.open() as file:
+
+            configs[name] = json.load(file)
+
+    return configs
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--runs", default="runs")
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_analysis/metadata.json"
+    )
+
+    args = parser.parse_args()
+
+    metadata = collect_metadata()
+
+    metadata["training_runs"] = collect_run_configs(
+        args.runs
+    )
+
+    output = Path(args.out)
+
+    output.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    # Save the experiment configuration in a readable format.
+    with output.open("w") as file:
+
+        json.dump(
+            metadata,
+            file,
+            indent=4
+        )
+
+    print("Saved:", output)
+
+
+if __name__ == "__main__":
