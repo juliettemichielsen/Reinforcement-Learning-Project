@@ -19,3 +19,7 @@ def test_parameter_matching():
  assert relative_error <= 0.02
  print("Attention parameters:", target)
     print("MLP parameters:", actual)
+# Verify that the MLP produces one value per robot.
+def test_output_shape():
+
+    for n_agents in [4, 8]:
