@@ -37,5 +37,10 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         x = self.embed(observation)
   # Combine the batch dimensions for multi-head attention.
         x = x.reshape(-1, n_agents, self.embed_dim)
+ # Use the robot embeddings as queries, keys and values.
+        context, _ = self.attention(
+            x, x, x,
+            need_weights=False
+        )
 
 
