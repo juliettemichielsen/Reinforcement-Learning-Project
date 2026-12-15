@@ -25,3 +25,7 @@ do
             --frames_per_round 1200 \
             --device "$DEVICE" \
             --seed "$seed"
+done
+done
+
+echo "All training experiments completed."
