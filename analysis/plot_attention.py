@@ -16,3 +16,9 @@ def plot_attention_phases(
         np.asarray(during),
         np.asarray(after)
     ]
+# Use identical scales to make the phases comparable.
+    fig, axes = plt.subplots(
+        1, 3,
+        figsize=(12, 4),
+        constrained_layout=True
+    )
