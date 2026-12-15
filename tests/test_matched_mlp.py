@@ -23,3 +23,7 @@ def test_parameter_matching():
 def test_output_shape():
 
     for n_agents in [4, 8]:
+         model = MatchedMLPCritic(
+            n_obs=11,
+            n_agents=n_agents
+        )
