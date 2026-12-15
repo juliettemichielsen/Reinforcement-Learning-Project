@@ -13,3 +13,7 @@ def test_generalization_gap():
 def test_transfer_retention():
 
     assert transfer_retention(0.8, 0.6) == pytest.approx(0.75)
+# Verify that improved transfer performance is preserved.
+def test_improved_transfer():
+
+    assert generalization_gap(0.5, 0.7) == pytest.approx(-0.2)
