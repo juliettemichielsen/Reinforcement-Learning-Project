@@ -145,3 +145,6 @@ def main():
 summary = summarize_models(results)
     paired = compare_models(results)
 
+ # Save both the raw combined results and comparative metrics.
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
