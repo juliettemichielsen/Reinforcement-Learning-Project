@@ -20,3 +20,13 @@ return baseline, experimental
 
 # Verify that the performance improvement is calculated correctly.
 def test_success_gain():
+     baseline, experimental = make_results()
+
+    paired = pair_results(baseline, experimental)
+
+    assert paired["success_gain"].mean() == pytest.approx(0.25)
+
+
+# Verify that reduced fault cost is reported as an improvement.
+def test_fault_cost_reduction():
+
