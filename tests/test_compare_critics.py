@@ -15,3 +15,8 @@ def make_results():
         "delivered": [0.8, 0.6],
         "fault_cost": [0.1, 0.2]
     })
+return baseline, experimental
+
+
+# Verify that the performance improvement is calculated correctly.
+def test_success_gain():
