@@ -29,3 +29,16 @@ def paired_bootstrap(
             size=len(differences),
             replace=True
         )
+ estimates[i] = sample.mean()
+
+    # Estimate the lower and upper confidence interval limits.
+    lower, upper = np.percentile(
+        estimates,
+        [2.5, 97.5]
+    )
+
+    return {
+        "mean_difference": float(differences.mean()),
+        "ci_lower": float(lower),
+        "ci_upper": float(upper)
+    }
