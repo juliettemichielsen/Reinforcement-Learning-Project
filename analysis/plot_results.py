@@ -167,6 +167,147 @@ def plot_generalization(results, output):
 def plot_scalability(results, output):
 
     fig, ax = plt.subplots(figsize=(8, 5))
+    # Keep the environment fixed when comparing team sizes.
+    results = results[
+        results["environment"] == "open"
+    ]
 
+    for model, group in results.groupby("model"):
+
+        summary = group.groupby("robots")[
+            "success_rate"
+        ].agg(["mean", "std"])
+
+        ax.errorbar(
+            summary.index,
+            summary["mean"],
+            yerr=summary["std"].fillna(0),
+            marker="o",
+            capsize=4,
+            label=MODEL_NAMES.get(model, model)
+        )
+
+    ax.set_xlabel("Number of robots")
+    ax.set_ylabel("Mission success rate")
+
+    ax.set_xticks([4, 8])
+    ax.set_ylim(0, 1.05)
+
+    ax.legend()
+    ax.grid(alpha=0.2)
+
+    save_figure(fig, output)
+
+
+# Plot the attention assigned to robots with triggered faults.
+def plot_attention_over_time(results, output):
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    ax.plot(
+        results["step"],
+        results["fault_attention"],
+        label="Learned attention"
+    )
+
+    ax.plot(
+        results["step"],
+        results["uniform_reference"],
+        linestyle="--",
+        label="Uniform attention reference"
+    )
+
+    ax.set_xlabel("Simulation step")
+    ax.set_ylabel("Attention mass")
+
+    ax.set_ylim(0, 1.05)
+    ax.legend()
+    ax.grid(alpha=0.2)
+
+    save_figure(fig, output)
+
+
+# Plot how concentrated the attention distribution is over time.
+def plot_entropy(results, output):
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+
+    ax.plot(
+        results["step"],
+        results["entropy"]
+    )
+
+    ax.set_xlabel("Simulation step")
+    ax.set_ylabel("Normalized attention entropy")
+
+    ax.set_ylim(0, 1.05)
+    ax.grid(alpha=0.2)
+
+    save_figure(fig, output)
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--root",
+        default="results/attention_analysis"
+    )
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_figures"
+    )
+
+    args = parser.parse_args()
+
+    root = Path(args.root)
+    out = Path(args.out)
+
+    # Load the combined results produced in Task 17.
+    results = pd.read_csv(
+        root / "combined_results.csv"
+    )
+
+    plot_model_comparison(
+        results,
+        "delivered",
+        "Mission success rate",
+        out / "01_success_rate.png"
+    )
+
+    plot_model_comparison(
+        results,
+        "fault_cost",
+        "Fault-induced performance drop",
+        out / "02_fault_cost.png"
+    )
+
+    plot_fault_types(
+        results,
+        out / "03_fault_types.png"
+    )
+
+    # Generate generalization figures when results are available.
+    generalization_path = root / "generalization.csv"
+
+    if generalization_path.exists():
+
+        generalization = pd.read_csv(
+            generalization_path
+        )
+
+        plot_generalization(
+            generalization,
+            out / "04_generalization.png"
+        )
+
+        plot_scalability(
+            generalization,
+            out / "05_scalability.png"
+        )
+
+ 
 
 
