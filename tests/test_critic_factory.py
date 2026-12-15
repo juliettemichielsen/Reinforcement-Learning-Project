@@ -5,3 +5,12 @@ from transport.critic_factory import make_experimental_critic
 @pytest.mark.parametrize(
     "critic_type",
     ["attention", "uniform", "matched_mlp"]
+)
+def test_critic_interface(critic_type):
+
+    model = make_experimental_critic(
+        critic_type=critic_type,
+        n_obs=11,
+        n_agents=4
+    )
+    
