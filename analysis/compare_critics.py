@@ -44,3 +44,8 @@ def pair_results(baseline, experimental):
         paired["delivered_experimental"]
         - paired["delivered_baseline"]
     )
+# Positive values indicate reduced degradation under faults.
+    paired["fault_cost_reduction"] = (
+        paired["fault_cost_baseline"]
+        - paired["fault_cost_experimental"]
+    )
