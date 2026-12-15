@@ -197,8 +197,17 @@ print(
     if b.init_actor:
         base.load_actor(policy, b.init_actor, device, pad=True)
     env.close()
-    cfg = dict(vars(b), dataset_manifest=args.manifest, dataset_env=args.env,
-               trained_on="dataset train rows (experiments/database/train.py)")
+    # Save the original training settings together with our architecture.
+# This allows us to reproduce each experiment and load its checkpoints.
+   cfg = dict(
+        vars(b),
+        dataset_manifest=args.manifest,
+        dataset_env=args.env,
+        trained_on="dataset train rows (experiments/database/train_attention.py)",
+        critic_type=args.critic_type,
+        critic_parameters=critic_parameters,
+        critic_hidden=256
+    )
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(cfg, f, indent=2)
 
