@@ -5,3 +5,8 @@ def success_rate(successes):
 if successes.size == 0:
         raise ValueError("No mission results provided.")
 return successes.mean()
+# Calculate the performance decrease caused by robot failures.
+def fault_cost(healthy, faulted):
+
+    healthy = np.asarray(healthy, dtype=float)
+    faulted = np.asarray(faulted, dtype=float)
