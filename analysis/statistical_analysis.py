@@ -13,3 +13,5 @@ def paired_bootstrap(
 # Require one experimental result per baseline result.
     if baseline.shape != experimental.shape:
         raise ValueError("Results must contain matched pairs.")
+  if baseline.ndim != 1 or baseline.size == 0:
+        raise ValueError("Expected nonempty one-dimensional arrays.")
