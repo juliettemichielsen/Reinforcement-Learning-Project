@@ -140,4 +140,5 @@ def main():
             results.append(
                 load_results(path, model, seed)
             )
-
+ # Combine all architectures into one evaluation table.
+    results = pd.concat(results, ignore_index=True)
