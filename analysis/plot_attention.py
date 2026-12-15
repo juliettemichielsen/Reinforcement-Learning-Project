@@ -58,3 +58,6 @@ def plot_attention_phases(
         parents=True,
         exist_ok=True
     )
+# Save the figure for subsequent experimental analysis.
+    fig.savefig(output_path, dpi=300)
+    plt.close(fig)
