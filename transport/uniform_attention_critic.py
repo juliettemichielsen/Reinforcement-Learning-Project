@@ -43,3 +43,8 @@ n_agents = observation.shape[-2]
     def get_attention_weights(self, observation):
        n_agents = observation.shape[-2]
         batch_shape = observation.shape[:-2]
+ # Every robot receives exactly the same attention weight.
+        return observation.new_full(
+            (*batch_shape, self.heads, n_agents, n_agents),
+            1.0 / n_agents
+        )
