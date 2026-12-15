@@ -1,57 +1,71 @@
 import torch
-
 from transport.attention_critic import AttentionCritic
-# Verify that the critic supports different team sizes and batch dimensions.
+
+
+# Verify output dimensions for different batch and team sizes.
 def test_output_shape():
-  model = AttentionCritic(n_obs=11)
-  for shape in [(7, 4, 11), (2, 3, 8, 11)]:
-      observations = torch.randn(*shape)
-      values = model(observations)
-  # Expect one scalar value per robot.
-        assert values.shape == (*shape[:-1], 1)
-# Verify that changing robot order does not change the team value.
+    model = AttentionCritic(n_obs=11)
+
+    observations = torch.randn(7, 4, 11)
+    assert model(observations).shape == (7, 4, 1)
+
+    observations = torch.randn(2, 3, 8, 11)
+    assert model(observations).shape == (2, 3, 8, 1)
+
+
+# Verify that robot ordering does not affect the team value.
 def test_permutation_invariance():
- model = AttentionCritic(n_obs=11)
-    model.eval()
-observations = torch.randn(5, 4, 11)
-# Calculate values using the original robot order.
+    torch.manual_seed(0)
+
+    model = AttentionCritic(n_obs=11)
+    observations = torch.randn(5, 4, 11)
+
+    permutation = torch.tensor([2, 0, 3, 1])
+
     original = model(observations)
- # Calculate values after randomly reordering the robots.
-    permutation = torch.randperm(4)
-    reordered = model(observations[:, permutation, :])
-# Compare the corresponding values.
+    permuted = model(observations[:, permutation, :])
+
     torch.testing.assert_close(
-        reordered,
-        original[:, permutation, :],
+        original,
+        permuted,
         atol=1e-6,
         rtol=1e-5
     )
 
-# Verify that gradients propagate through the entire critic.
+
+# Verify that all trainable parameters receive finite gradients.
 def test_gradient_flow():
     model = AttentionCritic(n_obs=11)
     observations = torch.randn(5, 4, 11)
 
-    # Construct a simple differentiable loss.
-    loss = model(observations).square().mean()
-# Calculate gradients for all trainable parameters.
+    values = model(observations)
+    loss = values.square().mean()
+
     loss.backward()
 
-    for parameter in model.parameters():
- # Check that the gradient contains no NaN or infinite values.
-    assert torch.isfinite(parameter.grad).all()
-# Verify that the attention weights have the expected dimensions.
+    for name, parameter in model.named_parameters():
+        assert parameter.grad is not None, name
+        assert torch.isfinite(parameter.grad).all(), name
+
+
+# Verify the dimensions and normalization of attention weights.
 def test_attention_weights():
- model = AttentionCritic(n_obs=11, heads=4)
+    model = AttentionCritic(n_obs=11, heads=4)
     observations = torch.randn(5, 8, 11)
-  weights = model.get_attention_weights(observations)
-   # Expect batch, attention head, query robot and key robot.
+
+    weights = model.get_attention_weights(observations)
+
+    # Dimensions: batch, heads, queries, keys.
     assert weights.shape == (5, 4, 8, 8)
 
-    # Attention weights must sum to one across the key robots.
+    # Attention probabilities must be nonnegative.
+    assert torch.isfinite(weights).all()
+    assert (weights >= 0).all()
+
+    # Each query's attention probabilities must sum to one.
     torch.testing.assert_close(
         weights.sum(dim=-1),
-        torch.ones_like(weights.sum(dim=-1))
+        torch.ones_like(weights.sum(dim=-1)),
+        atol=1e-6,
+        rtol=1e-5
     )
-  # Attention probabilities cannot be negative.
-    assert (weights >= 0).all()
