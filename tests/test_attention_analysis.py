@@ -30,3 +30,15 @@ def test_uniform_entropy():
         entropy,
         torch.ones_like(entropy)
     )
+# Fully concentrated attention has zero entropy.
+def test_concentrated_entropy():
+
+    weights = torch.zeros(4, 4, 4)
+    weights[..., 0] = 1
+
+    entropy = attention_entropy(weights)
+
+    torch.testing.assert_close(
+        entropy,
+        torch.zeros_like(entropy)
+    )
