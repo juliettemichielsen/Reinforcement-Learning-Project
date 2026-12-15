@@ -2,3 +2,11 @@ import pandas as pd
 import pytest
 
 from analysis.compare_critics import pair_results
+# Create two synthetic evaluations with matching scenario IDs.
+def make_results():
+
+    baseline = pd.DataFrame({
+        "id": ["scenario_1", "scenario_2"],
+        "delivered": [0.5, 0.4],
+        "fault_cost": [0.4, 0.3]
+    })
