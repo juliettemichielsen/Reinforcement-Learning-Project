@@ -45,3 +45,10 @@ def test_scenario_order():
 
     assert paired["success_gain"].mean() == pytest.approx(0.25)
 
+# Reject models evaluated on different scenarios.
+def test_mismatched_scenarios():
+
+    baseline, experimental = make_results()
+
+    with pytest.raises(ValueError):
+        pair_results(baseline, experimental.iloc[:1])
