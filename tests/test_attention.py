@@ -16,3 +16,6 @@ def test_permutation_invariance():
 observations = torch.randn(5, 4, 11)
 # Calculate values using the original robot order.
     original = model(observations)
+ # Calculate values after randomly reordering the robots.
+    permutation = torch.randperm(4)
+    reordered = model(observations[:, permutation, :])
