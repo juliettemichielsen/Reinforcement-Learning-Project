@@ -21,3 +21,5 @@ n_agents = observation.shape[-2]
 # Encode the individual robot observations.
         x = self.embed(observation)
         x = x.reshape(-1, n_agents, self.embed_dim)
+  # Transform the encoded observations into value features.
+        projected = self.value_projection(x)
