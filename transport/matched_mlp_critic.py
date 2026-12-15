@@ -34,3 +34,6 @@ class MatchedMLPCritic(nn.Module):
             nn.Tanh(),
             nn.Linear(width, 1)
         )
+self.target_parameters = target
+        self.actual_parameters = count_parameters(self)
+
