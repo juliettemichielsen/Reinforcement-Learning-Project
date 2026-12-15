@@ -38,4 +38,9 @@ class MatchedMLPCritic(nn.Module):
         self.actual_parameters = count_parameters(self)
   # Estimate the team value without attention.
     def forward(self, observation):
+      # This MLP expects a fixed number of robots.
+        if observation.shape[-2:] != (
+            self.n_agents,
+            self.n_obs
+        ):
 
