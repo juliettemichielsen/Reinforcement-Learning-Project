@@ -144,8 +144,56 @@ def main():
     out = os.path.join("runs", args.run_name)
     os.makedirs(out, exist_ok=True)
     env = build(rows[0], b, SEED_OFFSET + args.seed * 100_000, device)
+    # Keep the original decentralized actor for every experiment.
     policy = base.make_policy(env, b, device)
+
+# Use the original MAPPO critic for the baseline experiment.
+if args.critic_type == "standard":
+
     critic = base.make_critic(env, b, device)
+
+# Use one of our experimental critics for the other experiments.
+else:
+
+    # Read the number of observation features per robot.
+    n_obs = env.observation_spec[
+        "agents", "observation"
+    ].shape[-1]
+
+    # Read the number of robots from the training configuration.
+    n_agents = b.n_agents
+
+    # Construct the selected critic using our critic factory.
+    network = make_experimental_critic(
+        critic_type=args.critic_type,
+        n_obs=n_obs,
+        n_agents=n_agents,
+        hidden=256
+    ).to(device)
+
+    # Connect the critic to the existing TorchRL training pipeline.
+    # The input is the joint observation of all robots.
+    # The output is the estimated state value for each robot.
+    critic = TensorDictModule(
+        network,
+        in_keys=[("agents", "observation")],
+        out_keys=[("agents", "state_value")]
+    )
+
+# Count the trainable critic parameters.
+# We will use this information to compare architectural complexity.
+critic_parameters = sum(
+    parameter.numel()
+    for parameter in critic.parameters()
+    if parameter.requires_grad
+)
+
+# Display the selected architecture and its parameter count.
+print(
+    f"Critic: {args.critic_type} | "
+    f"Parameters: {critic_parameters:,}",
+    flush=True
+)
     if b.init_actor:
         base.load_actor(policy, b.init_actor, device, pad=True)
     env.close()
