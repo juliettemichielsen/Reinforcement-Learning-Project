@@ -26,3 +26,11 @@ class MatchedMLPCritic(nn.Module):
             second_layer = width * width + width
             output_layer = width + 1
    return first_layer + second_layer + output_layer
+# Build a centralized MLP with approximately equal capacity.
+        self.network = nn.Sequential(
+            nn.Linear(input_dim, width),
+            nn.Tanh(),
+            nn.Linear(width, width),
+            nn.Tanh(),
+            nn.Linear(width, 1)
+        )
