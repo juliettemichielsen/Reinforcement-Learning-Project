@@ -46,3 +46,5 @@ class MatchedMLPCritic(nn.Module):
   raise ValueError("Unexpected observation dimensions.")
  # Combine all robot observations into one input vector.
         x = observation.flatten(start_dim=-2)
+# Calculate the shared team value.
+        value = self.network(x)
