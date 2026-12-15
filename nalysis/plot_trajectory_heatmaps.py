@@ -42,4 +42,35 @@ def main():
 
     n_steps = len(attention)
 
-    
+    # Require valid before, during and after-fault intervals.
+    if not 0 < args.start < args.end < n_steps:
+        raise ValueError("Invalid fault phase boundaries.")
+
+    before = average_window(
+        attention,
+        max(0, args.start - args.window),
+        args.start
+    )
+
+    during = average_window(
+        attention,
+        args.start,
+        min(args.end, args.start + args.window)
+    )
+
+    after = average_window(
+        attention,
+        args.end,
+        min(n_steps, args.end + args.window)
+    )
+
+    plot_attention_phases(
+        before,
+        during,
+        after,
+        args.out
+    )
+
+
+if __name__ == "__main__":
+    main()
