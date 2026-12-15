@@ -19,3 +19,11 @@ observations = torch.randn(5, 4, 11)
  # Calculate values after randomly reordering the robots.
     permutation = torch.randperm(4)
     reordered = model(observations[:, permutation, :])
+# Compare the corresponding values.
+    torch.testing.assert_close(
+        reordered,
+        original[:, permutation, :],
+        atol=1e-6,
+        rtol=1e-5
+    )
+
