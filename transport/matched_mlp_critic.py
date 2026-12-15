@@ -3,3 +3,8 @@ from torch import nn
 from transport.attention_critic import AttentionCritic
  # Count the number of parameters updated during training.
 def count_parameters(model):
+return sum(
+        parameter.numel()
+        for parameter in model.parameters()
+        if parameter.requires_grad
+    )
