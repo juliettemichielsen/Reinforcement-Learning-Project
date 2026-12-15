@@ -27,3 +27,6 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
             nn.Tanh(),
             nn.Linear(hidden, 1)
         )
+  # Calculate the centralized value from joint robot observations.
+    def forward(self, observation):
+            
