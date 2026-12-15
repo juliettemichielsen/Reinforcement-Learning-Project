@@ -17,3 +17,5 @@ def paired_bootstrap(
         raise ValueError("Expected nonempty one-dimensional arrays.")
 # Calculate the difference for each matched observation.
     differences = experimental - baseline
+ # Initialize a reproducible random number generator.
+    rng = np.random.default_rng(seed)
