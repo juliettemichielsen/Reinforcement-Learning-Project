@@ -22,3 +22,6 @@ class MatchedMLPCritic(nn.Module):
         input_dim = n_obs * n_agents
   # Calculate the parameter count for a candidate MLP width.
         def parameter_count(width):
+  first_layer = input_dim * width + width
+            second_layer = width * width + width
+            output_layer = width + 1
