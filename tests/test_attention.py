@@ -47,3 +47,9 @@ def test_attention_weights():
   weights = model.get_attention_weights(observations)
    # Expect batch, attention head, query robot and key robot.
     assert weights.shape == (5, 4, 8, 8)
+
+    # Attention weights must sum to one across the key robots.
+    torch.testing.assert_close(
+        weights.sum(dim=-1),
+        torch.ones_like(weights.sum(dim=-1))
+    )
