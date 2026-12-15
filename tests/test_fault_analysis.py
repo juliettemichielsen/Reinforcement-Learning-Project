@@ -17,3 +17,10 @@ def test_fault_cost():
     faulted = [1, 0, 1, 0]
 
     assert fault_cost(healthy, faulted) == 0.5
+# Verify the fraction of healthy performance retained.
+def test_retention():
+
+    assert performance_retention(
+        [1, 1, 1, 1],
+        [1, 0, 1, 0]
+    ) == 0.5
