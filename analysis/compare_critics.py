@@ -49,3 +49,9 @@ def pair_results(baseline, experimental):
         paired["fault_cost_baseline"]
         - paired["fault_cost_experimental"]
     )
+     return paired
+
+
+# Summarize the performance of each model and training seed.
+def summarize_models(results):
+
