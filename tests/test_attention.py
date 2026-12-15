@@ -9,3 +9,5 @@ def test_output_shape():
       values = model(observations)
   # Expect one scalar value per robot.
         assert values.shape == (*shape[:-1], 1)
+# Verify that changing robot order does not change the team value.
+def test_permutation_invariance():
