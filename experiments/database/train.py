@@ -61,17 +61,6 @@ def get_args():
                    help="start from this actor ('none' = from scratch)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cpu")
-    # Select the centralized critic used during MAPPO training
-    p.add_argument(
-    "--critic_type",
-    choices=[
-        "standard",
-        "attention",
-        "uniform",
-        "matched_mlp"
-    ],
-    default="standard"
-    )
     args = p.parse_args()
     if args.fast and (args.env == "open" or args.device != "cpu" or args.robots not in (4, 8)):
         p.error("--fast supports CPU doorway and corner rows with 4 or 8 robots")
