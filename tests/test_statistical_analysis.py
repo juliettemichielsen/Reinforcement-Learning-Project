@@ -18,3 +18,7 @@ def test_constant_improvement():
         [0, 0, 0, 0],
         [1, 1, 1, 1]
     )
+np.testing.assert_allclose(
+        list(results.values()),
+        [1, 1, 1]
+    )
