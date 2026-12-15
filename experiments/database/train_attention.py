@@ -141,8 +141,17 @@ def main():
     print(f"{len(rows)} train missions for {args.env} with {args.robots} robots; "
           f"{b.num_envs} episodes x {b.max_steps} steps per round", flush=True)
 
-    out = os.path.join("runs", args.run_name)
-    os.makedirs(out, exist_ok=True)
+    # Create a separate output directory for this experiment.
+out = os.path.join("runs", args.run_name)
+
+# Prevent accidental overwriting of existing training results.
+if os.path.exists(out):
+    raise FileExistsError(
+        f"Run directory already exists: {out}. "
+        "Choose a different run name."
+    )
+
+os.makedirs(out, exist_ok=False)
     env = build(rows[0], b, SEED_OFFSET + args.seed * 100_000, device)
     # Keep the original decentralized actor for every experiment.
     policy = base.make_policy(env, b, device)
