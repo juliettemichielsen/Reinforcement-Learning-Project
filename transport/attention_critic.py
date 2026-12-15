@@ -29,4 +29,6 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         )
   # Calculate the centralized value from joint robot observations.
     def forward(self, observation):
-            
+            # Determine the number of robots in the current team.
+        n_agents = observation.shape[-2]
+
