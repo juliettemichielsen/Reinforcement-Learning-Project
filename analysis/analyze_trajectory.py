@@ -19,3 +19,15 @@ def compute_entropy(attention):
 
     # Average across heads and query robots.
     return entropy.mean(axis=(1, 2))
+# Measure attention assigned to robots whose faults have started.
+def compute_fault_attention(
+    attention,
+    trigger_steps,
+    fault_robots
+):
+
+    n_steps = attention.shape[0]
+    n_agents = attention.shape[-1]
+
+    mass = np.zeros(n_steps)
+    uniform_reference = np.zeros(n_steps)
