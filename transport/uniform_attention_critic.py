@@ -9,3 +9,5 @@ class UniformAttentionCritic(AttentionCritic):
         super().__init__(n_obs, hidden, embed, heads)
 # Store the number of heads for attention analysis.
         self.heads = heads
+ # Remove the learned query and key projections.
+        del self.attention
