@@ -41,3 +41,21 @@ do
             # Evaluate both the original and larger team sizes.
             for robots in 4 8
             do
+             OUT="results/generalization/${RUN_NAME}"
+                OUT="${OUT}/${environment}_r${robots}"
+
+                echo "Evaluating ${RUN_NAME}"
+                echo "Environment: ${environment}"
+                echo "Robots: ${robots}"
+
+                # Keep the output of each experiment separate.
+                python -m experiments.database.run \
+                    --who "$RUN_NAME" \
+                    --split heldout \
+                    --env "$environment" \
+                    --robots "$robots" \
+                    --sample "$SAMPLE" \
+                    --episodes "$EPISODES" \
+                    --device "$DEVICE" \
+                    --out "$OUT"
+
