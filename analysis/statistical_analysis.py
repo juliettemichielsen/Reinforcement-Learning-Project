@@ -15,3 +15,5 @@ def paired_bootstrap(
         raise ValueError("Results must contain matched pairs.")
   if baseline.ndim != 1 or baseline.size == 0:
         raise ValueError("Expected nonempty one-dimensional arrays.")
+# Calculate the difference for each matched observation.
+    differences = experimental - baseline
