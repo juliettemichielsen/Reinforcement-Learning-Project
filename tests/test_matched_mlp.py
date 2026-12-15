@@ -12,3 +12,5 @@ def test_parameter_matching():
         n_obs=11,
         n_agents=4
     )
+ target = count_parameters(attention)
+    actual = count_parameters(mlp)
