@@ -10,3 +10,6 @@ def paired_bootstrap(
 ):
  baseline = np.asarray(baseline, dtype=float)
  experimental = np.asarray(experimental, dtype=float)
+# Require one experimental result per baseline result.
+    if baseline.shape != experimental.shape:
+        raise ValueError("Results must contain matched pairs.")
