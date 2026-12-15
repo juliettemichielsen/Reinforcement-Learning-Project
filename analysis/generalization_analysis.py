@@ -83,5 +83,24 @@ def analyze_transfer(results):
     ]
 
     return merged
+def main():
 
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--root",
+        default="results/generalization"
+    )
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_analysis/generalization.csv"
+    )
+
+    args = parser.parse_args()
+
+    results = collect_generalization(args.root)
+    results = analyze_transfer(results)
+
+    
 
