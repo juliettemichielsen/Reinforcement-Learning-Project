@@ -52,4 +52,9 @@ def plot_attention_phases(
         ax=axes,
         label="Attention weight"
     )
-
+ # Create the output directory if necessary.
+    output_path = Path(output_path)
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
