@@ -13,3 +13,7 @@ def generalization_gap(reference, transferred):
 
 # Calculate the fraction of original performance retained.
 def transfer_retention(reference, transferred):
+ if reference == 0:
+        return float("nan")
+
+    return transferred / reference
