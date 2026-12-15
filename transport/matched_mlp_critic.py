@@ -13,3 +13,5 @@ class MatchedMLPCritic(nn.Module):
 
     def __init__(self, n_obs, n_agents, hidden=256):
         super().__init__()
+     self.n_agents = n_agents
+        self.n_obs = n_obs
