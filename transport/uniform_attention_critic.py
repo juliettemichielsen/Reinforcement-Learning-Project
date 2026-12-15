@@ -7,3 +7,5 @@ from transport.attention_critic import AttentionCritic
 class UniformAttentionCritic(AttentionCritic):
   def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         super().__init__(n_obs, hidden, embed, heads)
+# Store the number of heads for attention analysis.
+        self.heads = heads
