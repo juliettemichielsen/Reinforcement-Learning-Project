@@ -14,3 +14,11 @@ def load_results(path, model, seed):
         "delivered", "fault_cost",
         "mean_steps_to_delivery"
     }
+ missing = required - set(df.columns)
+
+    if missing:
+        raise ValueError(f"Missing columns: {missing}")
+
+    # Identify the architecture and training seed.
+    df["model"] = model
+    df["training_seed"] = seed
