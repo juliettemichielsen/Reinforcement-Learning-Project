@@ -32,3 +32,10 @@ def pair_results(baseline, experimental):
 # Reject comparisons using different scenario sets.
     if set(baseline["id"]) != set(experimental["id"]):
         raise ValueError("Models evaluated on different scenarios.")
+ # Match each experimental scenario to its baseline counterpart.
+    paired = baseline.merge(
+        experimental,
+        on="id",
+        suffixes=("_baseline", "_experimental"),
+        validate="one_to_one"
+    )
