@@ -10,3 +10,6 @@ return sum(
     )
 # Define a centralized critic without an attention mechanism.
 class MatchedMLPCritic(nn.Module):
+
+    def __init__(self, n_obs, n_agents, hidden=256):
+        super().__init__()
