@@ -18,3 +18,8 @@ def fault_cost(healthy, faulted):
 
     # Positive values indicate degradation under faults.
     return np.mean(healthy - faulted)
+# Calculate the relative fraction of healthy performance retained.
+def performance_retention(healthy, faulted):
+
+    healthy_rate = success_rate(healthy)
+    faulted_rate = success_rate(faulted)
