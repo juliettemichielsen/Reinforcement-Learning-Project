@@ -25,3 +25,4 @@ class MatchedMLPCritic(nn.Module):
   first_layer = input_dim * width + width
             second_layer = width * width + width
             output_layer = width + 1
+   return first_layer + second_layer + output_layer
