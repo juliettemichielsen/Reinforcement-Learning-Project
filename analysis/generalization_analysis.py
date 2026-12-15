@@ -17,3 +17,11 @@ def transfer_retention(reference, transferred):
         return float("nan")
 
     return transferred / reference
+# Load the results of all generalization experiments.
+def collect_generalization(root):
+
+    records = []
+
+    for path in Path(root).glob("*/*/summary.csv"):
+
+        df = pd.read_csv(path)
