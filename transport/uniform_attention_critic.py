@@ -28,3 +28,5 @@ n_agents = observation.shape[-2]
  # Give every robot the same aggregated context.
         context = context.expand(-1, n_agents, -1)
         context = self.output_projection(context)
+  # Keep the same residual and normalization operations.
+        x = self.norm(x + context)
