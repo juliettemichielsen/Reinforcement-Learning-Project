@@ -148,3 +148,12 @@ summary = summarize_models(results)
  # Save both the raw combined results and comparative metrics.
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+ results.to_csv(out / "combined_results.csv", index=False)
+    summary.to_csv(out / "model_summary.csv", index=False)
+    paired.to_csv(out / "paired_comparisons.csv", index=False)
+
+    print(summary.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
