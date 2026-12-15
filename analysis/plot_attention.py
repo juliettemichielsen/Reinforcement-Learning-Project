@@ -46,4 +46,10 @@ def plot_attention_phases(
 
         ax.set_xticks(range(n_agents))
         ax.set_yticks(range(n_agents))
+# Add a shared color scale for all attention matrices.
+    fig.colorbar(
+        image,
+        ax=axes,
+        label="Attention weight"
+    )
 
