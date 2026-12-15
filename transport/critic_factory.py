@@ -1,3 +1,12 @@
 from transport.attention_critic import AttentionCritic
 from transport.uniform_attention_critic import UniformAttentionCritic
 from transport.matched_mlp_critic import MatchedMLPCritic
+
+# Construct the requested experimental critic.
+def make_experimental_critic(
+    critic_type,
+    n_obs,
+    n_agents,
+    hidden=256
+):
+
