@@ -142,3 +142,6 @@ def main():
             )
  # Combine all architectures into one evaluation table.
     results = pd.concat(results, ignore_index=True)
+summary = summarize_models(results)
+    paired = compare_models(results)
+
