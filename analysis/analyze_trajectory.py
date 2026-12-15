@@ -45,3 +45,13 @@ for step in range(n_steps):
 
         if not robots:
             continue
+
+        # Sum attention assigned to the affected key robots.
+        selected = attention[step][..., sorted(robots)]
+
+        mass[step] = selected.sum(axis=-1).mean()
+
+        # Calculate the expected mass under uniform attention.
+        uniform_reference[step] = len(robots) / n_agents
+
+    return mass, uniform_reference
