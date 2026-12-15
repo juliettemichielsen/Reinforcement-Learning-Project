@@ -56,3 +56,7 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
             
         # Restore the original batch dimensions.
         return values.reshape(*batch_shape, n_agents, 1)
+ # Return attention weights for analysis without updating the model.
+    @torch.no_grad()
+    def get_attention_weights(self, observation):
+
