@@ -18,3 +18,5 @@ class MatchedMLPCritic(nn.Module):
  # Determine the parameter count of the attention architecture.
         reference = AttentionCritic(n_obs, hidden=hidden)
         target = count_parameters(reference)
+ # Flattening joint observations produces one feature vector.
+        input_dim = n_obs * n_agents
