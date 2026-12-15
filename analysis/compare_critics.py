@@ -27,3 +27,5 @@ def load_results(path, model, seed):
         raise ValueError("Duplicate scenario IDs.")
 
     return df
+# Match the baseline and experimental results by scenario ID.
+def pair_results(baseline, experimental):
