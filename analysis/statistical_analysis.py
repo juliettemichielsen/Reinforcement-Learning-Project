@@ -19,3 +19,4 @@ def paired_bootstrap(
     differences = experimental - baseline
  # Initialize a reproducible random number generator.
     rng = np.random.default_rng(seed)
+ estimates = np.empty(n_bootstrap)
