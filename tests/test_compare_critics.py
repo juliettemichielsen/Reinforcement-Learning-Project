@@ -29,4 +29,10 @@ def test_success_gain():
 
 # Verify that reduced fault cost is reported as an improvement.
 def test_fault_cost_reduction():
+     baseline, experimental = make_results()
+
+    paired = pair_results(baseline, experimental)
+
+    assert paired["fault_cost_reduction"].mean() == pytest.approx(0.2)
+
 
