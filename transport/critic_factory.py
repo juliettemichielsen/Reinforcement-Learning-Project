@@ -10,3 +10,9 @@ def make_experimental_critic(
     hidden=256
 ):
 
+# Select the learned multi-head attention architecture.
+    if critic_type == "attention":
+        return AttentionCritic(
+            n_obs=n_obs,
+            hidden=hidden
+        )
