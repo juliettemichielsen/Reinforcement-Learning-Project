@@ -38,3 +38,7 @@ def test_gradient_flow():
     loss.backward()
 
     for parameter in model.parameters():
+ # Check that the gradient contains no NaN or infinite values.
+    assert torch.isfinite(parameter.grad).all()
+# Verify that the attention weights have the expected dimensions.
+def test_attention_weights():
