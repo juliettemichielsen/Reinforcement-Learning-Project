@@ -38,3 +38,4 @@ def test_gradient_flow():
         n_agents=4
     )
 observations = torch.randn(5, 4, 11)
+model(observations).square().mean().backward()
