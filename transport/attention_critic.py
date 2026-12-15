@@ -61,5 +61,7 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
     def get_attention_weights(self, observation):
         n_agents = observation.shape[-2]
         batch_shape = observation.shape[:-2]
-
+# Encode observations using the trained embedding network.
+        x = self.embed(observation)
+        x = x.reshape(-1, n_agents, self.embed_dim)
 
