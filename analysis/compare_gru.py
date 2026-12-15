@@ -25,3 +25,28 @@ def compare_attention_gru(attention_path, gru_path):
     }
 
     return summary, paired
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--attention", required=True)
+    parser.add_argument("--gru", required=True)
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_analysis/gru_comparison"
+    )
+
+    args = parser.parse_args()
+
+    summary, paired = compare_attention_gru(
+        args.attention,
+        args.gru
+    )
+
+    output = Path(args.out)
+
+    output.mkdir(
+        parents=True,
+        exist_ok=True
+    )
