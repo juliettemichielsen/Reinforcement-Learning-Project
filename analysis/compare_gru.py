@@ -1,11 +1,16 @@
+import argparse
+from pathlib import Path
+
 import pandas as pd
 
 from analysis.compare_critics import pair_results
 
 
-# Compare attention and GRU on identical scenario IDs.
+# Compare Attention-MAPPO and GRU-MAPPO on identical scenarios.
 def compare_attention_gru(attention_path, gru_path):
- attention = pd.read_csv(attention_path)
+
+    # Load scenario-level evaluation results.
+    attention = pd.read_csv(attention_path)
     gru = pd.read_csv(gru_path)
 
     # Treat GRU as the reference architecture.
@@ -13,7 +18,8 @@ def compare_attention_gru(attention_path, gru_path):
         baseline=gru,
         experimental=attention
     )
- # Positive values indicate an advantage for attention.
+
+    # Positive differences indicate an advantage for attention.
     summary = {
         "attention_success": attention["delivered"].mean(),
         "gru_success": gru["delivered"].mean(),
@@ -25,6 +31,9 @@ def compare_attention_gru(attention_path, gru_path):
     }
 
     return summary, paired
+
+
+# Execute the comparison and export the results.
 def main():
 
     parser = argparse.ArgumentParser()
@@ -39,18 +48,21 @@ def main():
 
     args = parser.parse_args()
 
+    # Calculate aggregate and scenario-level differences.
     summary, paired = compare_attention_gru(
         args.attention,
         args.gru
     )
 
+    # Create the output directory.
     output = Path(args.out)
 
     output.mkdir(
         parents=True,
         exist_ok=True
     )
- # Save the overall comparison.
+
+    # Save the overall comparison.
     pd.DataFrame([summary]).to_csv(
         output / "summary.csv",
         index=False
@@ -62,6 +74,7 @@ def main():
         index=False
     )
 
+    # Display aggregate results in the terminal.
     print(pd.DataFrame([summary]).to_string(index=False))
 
 
