@@ -34,3 +34,7 @@ def test_gradient_flow():
 
     # Construct a simple differentiable loss.
     loss = model(observations).square().mean()
+# Calculate gradients for all trainable parameters.
+    loss.backward()
+
+    for parameter in model.parameters():
