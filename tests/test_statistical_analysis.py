@@ -11,3 +11,10 @@ def test_identical_results():
  assert results["mean_difference"] == 0
     assert results["ci_lower"] == 0
     assert results["ci_upper"] == 0
+# A constant improvement must produce a constant confidence interval.
+def test_constant_improvement():
+
+    results = paired_bootstrap(
+        [0, 0, 0, 0],
+        [1, 1, 1, 1]
+    )
