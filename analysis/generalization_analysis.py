@@ -42,3 +42,7 @@ def collect_generalization(root):
             "scenarios": len(df)
         })
 
+if not records:
+        raise ValueError("No generalization results found.")
+
+    return pd.DataFrame(records)
