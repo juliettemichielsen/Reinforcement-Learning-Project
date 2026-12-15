@@ -21,3 +21,7 @@ def attention_entropy(weights, eps=1e-12):
  
     # Prevent numerical errors when attention weights are zero.
     safe_weights = weights.clamp_min(eps)
+  # Calculate entropy across the key robots.
+    entropy = -(
+        weights * safe_weights.log()
+    ).sum(dim=-1)
