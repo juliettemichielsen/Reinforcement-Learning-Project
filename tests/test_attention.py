@@ -42,3 +42,5 @@ def test_gradient_flow():
     assert torch.isfinite(parameter.grad).all()
 # Verify that the attention weights have the expected dimensions.
 def test_attention_weights():
+ model = AttentionCritic(n_obs=11, heads=4)
+    observations = torch.randn(5, 8, 11)
