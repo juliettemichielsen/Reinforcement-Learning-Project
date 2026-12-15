@@ -307,7 +307,30 @@ def main():
             generalization,
             out / "05_scalability.png"
         )
+   # Generate attention figures for each recorded trajectory.
+    for path in root.glob("*_metrics.csv"):
 
- 
+        trajectory = pd.read_csv(path)
 
+        required = {
+            "step",
+            "entropy",
+            "fault_attention",
+            "uniform_reference"
+        }
+
+        if not required.issubset(trajectory.columns):
+            continue
+
+        plot_attention_over_time(
+            trajectory,
+            out / f"07_{path.stem}_attention.png"
+        )
+
+        plot_entropy(
+            trajectory,
+            out / f"08_{path.stem}_entropy.png"
+        )
+if __name__ == "__main__":
+    main()
 
