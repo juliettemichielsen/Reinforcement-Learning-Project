@@ -26,4 +26,4 @@ python -m experiments.database.run \
 # Verify that the evaluation generated a result file.
 test -s "results/gru_benchmark/${RUN_NAME}/summary.csv"
 
-echo "GRU evaluation completed.
+echo "GRU evaluation completed."
