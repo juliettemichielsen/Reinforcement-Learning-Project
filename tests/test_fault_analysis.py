@@ -10,3 +10,10 @@ from analysis.fault_analysis import (
 def test_success_rate():
 
     assert success_rate([1, 1, 0, 0]) == 0.5
+# Verify the performance decrease across matched missions.
+def test_fault_cost():
+
+    healthy = [1, 1, 1, 1]
+    faulted = [1, 0, 1, 0]
+
+    assert fault_cost(healthy, faulted) == 0.5
