@@ -27,3 +27,13 @@ def test_output_shape():
             n_obs=11,
             n_agents=n_agents
         )
+     observations = torch.randn(5, n_agents, 11)
+
+        assert model(observations).shape == (5, n_agents, 1)
+# Verify that all MLP parameters receive finite gradients.
+def test_gradient_flow():
+
+    model = MatchedMLPCritic(
+        n_obs=11,
+        n_agents=4
+    )
