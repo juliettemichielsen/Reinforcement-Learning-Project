@@ -293,8 +293,18 @@ print(
         log_f.flush(); mis_f.flush()
         print(f"iter {it:4d} | frames {frames:>9,} | success {sr:5.2f} | faulty {frac_faulty:.2f} | "
               f"critic {l['loss_critic'].item():7.3f} | {secs / 60:5.1f} min | {row['faults']}", flush=True)
-        if it % 10 == 0:
-            torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
+        # Save intermediate actor and critic checkpoints every ten rounds.
+       if it % 10 == 0:
+
+             torch.save(
+             policy.state_dict(),
+             os.path.join(out, "policy.pt")
+          )
+
+             torch.save(
+              critic.state_dict(),
+              os.path.join(out, "critic.pt")
+          )
 
     torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
     log_f.close()
