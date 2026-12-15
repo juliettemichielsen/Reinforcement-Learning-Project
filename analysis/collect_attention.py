@@ -60,3 +60,19 @@ def collect_trajectory(row, run_name, device="cpu"):
 
     if getattr(cfg, "obs_corner", False):
         extra["obs_corner"] = True
+ # Run one episode to obtain a complete individual trajectory.
+    env = make_env(
+        row,
+        num_envs=1,
+        device=device,
+        torchrl=True,
+        **extra
+    )
+
+    env = TransformedEnv(
+        env,
+        RewardSum(
+            in_keys=[env.reward_key],
+            out_keys=[("agents", "episode_reward")]
+        )
+    )
