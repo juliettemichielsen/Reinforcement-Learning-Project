@@ -53,3 +53,6 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         values = team_value.unsqueeze(1).expand(
             -1, n_agents, -1
         )
+            
+        # Restore the original batch dimensions.
+        return values.reshape(*batch_shape, n_agents, 1)
