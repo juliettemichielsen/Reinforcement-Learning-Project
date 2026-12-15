@@ -7,3 +7,5 @@ def test_output_shape():
   for shape in [(7, 4, 11), (2, 3, 8, 11)]:
       observations = torch.randn(*shape)
       values = model(observations)
+  # Expect one scalar value per robot.
+        assert values.shape == (*shape[:-1], 1)
