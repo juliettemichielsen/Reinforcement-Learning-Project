@@ -19,3 +19,14 @@ def test_faulty_attention_mass():
         result,
         torch.tensor(0.25)
     )
+# Uniform attention has maximum normalized entropy.
+def test_uniform_entropy():
+
+    weights = torch.full((4, 4, 4), 0.25)
+
+    entropy = attention_entropy(weights)
+
+    torch.testing.assert_close(
+        entropy,
+        torch.ones_like(entropy)
+    )
