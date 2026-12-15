@@ -53,3 +53,5 @@ def test_attention_weights():
         weights.sum(dim=-1),
         torch.ones_like(weights.sum(dim=-1))
     )
+  # Attention probabilities cannot be negative.
+    assert (weights >= 0).all()
