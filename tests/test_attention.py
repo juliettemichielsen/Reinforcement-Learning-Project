@@ -31,3 +31,6 @@ observations = torch.randn(5, 4, 11)
 def test_gradient_flow():
     model = AttentionCritic(n_obs=11)
     observations = torch.randn(5, 4, 11)
+
+    # Construct a simple differentiable loss.
+    loss = model(observations).square().mean()
