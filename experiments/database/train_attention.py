@@ -296,20 +296,23 @@ print(
         # Save intermediate actor and critic checkpoints every ten rounds.
        if it % 10 == 0:
 
-             torch.save(
-             policy.state_dict(),
-             os.path.join(out, "policy.pt")
-          )
+            # Save the final trained actor for mission evaluation.
+torch.save(
+    policy.state_dict(),
+    os.path.join(out, "policy.pt")
+)
 
-             torch.save(
-              critic.state_dict(),
-              os.path.join(out, "critic.pt")
-          )
+# Save the final trained critic for architectural analysis.
+torch.save(
+    critic.state_dict(),
+    os.path.join(out, "critic.pt")
+)
 
-    torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
-    log_f.close()
-    mis_f.close()
-    print("saved to", out)
+# Close the training and mission log files.
+log_f.close()
+mis_f.close()
+
+print("saved to", out)
 
 
 if __name__ == "__main__":
