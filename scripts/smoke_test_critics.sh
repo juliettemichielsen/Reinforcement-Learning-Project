@@ -18,3 +18,4 @@ echo "Testing critic: $critic"
         --device cpu \
         --seed 0
 done
+echo "All critic smoke tests completed."
