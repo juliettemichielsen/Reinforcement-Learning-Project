@@ -22,3 +22,10 @@ def make_experimental_critic(
             n_obs=n_obs,
             hidden=hidden
         )
+ # Select the parameter-matched MLP control.
+    if critic_type == "matched_mlp":
+        return MatchedMLPCritic(
+            n_obs=n_obs,
+            n_agents=n_agents,
+            hidden=hidden
+        )
