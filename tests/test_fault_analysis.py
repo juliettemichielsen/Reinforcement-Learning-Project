@@ -6,3 +6,7 @@ from analysis.fault_analysis import (
     fault_cost,
     performance_retention
 )
+# Verify the fraction of successful missions.
+def test_success_rate():
+
+    assert success_rate([1, 1, 0, 0]) == 0.5
