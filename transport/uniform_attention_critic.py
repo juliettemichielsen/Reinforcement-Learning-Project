@@ -14,3 +14,5 @@ class UniformAttentionCritic(AttentionCritic):
  # Preserve trainable value and output transformations.
         self.value_projection = nn.Linear(embed, embed)
         self.output_projection = nn.Linear(embed, embed)
+  # Calculate the team value using equal attention across robots.
+    def forward(self, observation):
