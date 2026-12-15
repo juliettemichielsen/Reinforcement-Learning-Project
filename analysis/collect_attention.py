@@ -43,3 +43,20 @@ def load_critic(run_name, n_obs, device):
     critic.eval()
 
     return critic
+# Run one scenario and record the critic's attention at every step.
+@torch.no_grad()
+def collect_trajectory(row, run_name, device="cpu"):
+
+    cfg = load_config(run_name)
+
+    # Reproduce the observation configuration used during training.
+    extra = {}
+
+    if getattr(cfg, "obs_faults", False):
+        extra["obs_faults"] = True
+
+    if getattr(cfg, "obs_door", False):
+        extra["obs_door"] = True
+
+    if getattr(cfg, "obs_corner", False):
+        extra["obs_corner"] = True
