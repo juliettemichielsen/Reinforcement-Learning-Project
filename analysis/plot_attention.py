@@ -28,3 +28,13 @@ def plot_attention_phases(
         "During fault",
         "After fault"
     ]
+ for ax, matrix, title in zip(
+        axes, matrices, titles
+    ):
+
+        image = ax.imshow(
+            matrix,
+            vmin=0,
+            vmax=1,
+            cmap="viridis"
+        )
