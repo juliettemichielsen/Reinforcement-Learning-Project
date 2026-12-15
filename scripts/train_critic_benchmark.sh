@@ -14,3 +14,14 @@ do
   # Give each experiment a unique and reproducible name.
         RUN_NAME="${critic}_open_r4_s${seed}"
         echo "Starting experiment: $RUN_NAME"
+# Keep the environment and training budget identical.
+        python -m experiments.database.train \
+            --env open \
+            --robots 4 \
+            --critic_type "$critic" \
+            --run_name "$RUN_NAME" \
+            --init_actor none \
+            --n_iters "$ITERATIONS" \
+            --frames_per_round 1200 \
+            --device "$DEVICE" \
+            --seed "$seed"
