@@ -15,3 +15,6 @@ class MatchedMLPCritic(nn.Module):
         super().__init__()
      self.n_agents = n_agents
         self.n_obs = n_obs
+ # Determine the parameter count of the attention architecture.
+        reference = AttentionCritic(n_obs, hidden=hidden)
+        target = count_parameters(reference)
