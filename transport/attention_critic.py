@@ -35,5 +35,7 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         batch_shape = observation.shape[:-2]
          # Encode each robot's observation.
         x = self.embed(observation)
+  # Combine the batch dimensions for multi-head attention.
+        x = x.reshape(-1, n_agents, self.embed_dim)
 
 
