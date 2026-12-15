@@ -71,3 +71,10 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
             need_weights=True,
             average_attn_weights=False
         )
+# Return one attention matrix per head and observation batch.
+        return weights.reshape(
+            *batch_shape,
+            self.attention.num_heads,
+            n_agents,
+            n_agents
+        )
