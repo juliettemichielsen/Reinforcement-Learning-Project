@@ -89,8 +89,7 @@ class ContactResidual(Controller):
 
 
 def guidance(m, b):
-    # MAPush upper controller terms. Centre positive dense terms to avoid paying
-    # for staying alive once the crate could have been delivered. Scale to our horizon.
+    # Center the reward so delaying delivery cannot earn a living bonus.
     subgoal = m.ref + 0.25 * m.command[:, 0].tanh()
     gap = (b.pkg.state.pos - b.pkg.goal.state.pos).norm(dim=-1)
     track = (subgoal - m.ref).norm(dim=-1)

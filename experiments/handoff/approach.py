@@ -15,7 +15,7 @@ def direction(x, variant="match"):
         target = torch.where(aligned, 0.45, -0.35)
         return torch.stack([target * sx, torch.zeros_like(lateral)], -1) - q
     if variant == "track":
-        # Aim through the wall after alignment. Reduce forward pressure during lateral error.
+        # Reduce forward pressure until the crate aligns with the opening.
         return torch.stack([sx * (0.16 + (0.40 - 6 * lateral.abs()).clamp_min(0)), -1.7 * lateral], -1)
     if variant == "late":
         aligned = (lateral.abs() < 0.07) | (ahead > -0.20)
@@ -99,7 +99,6 @@ def tracking_action(x, base, released, offset=None, contact=False):
         d = d + 0.10 * offset.tanh() * local(x, "doorway")[1]
     approach = line_up(x, d)
     if contact:
-        # Per-robot proximity switch. Each robot only knows its own noisy crate vector.
         z = x[..., :11].clone()
         z[..., 4:6] = -d
         close = x[..., 6:8].norm(dim=-1) < 0.26

@@ -7,7 +7,6 @@ from experiments.handoff.common import SIZE, STRIDE, actor, routed, weights
 
 
 def local(x, name):
-    # All values here are derived independently by each robot from its 13 sensor values.
     knot = x[..., 11:13]
     p = x[..., 6:8] - knot
     goal = p - x[..., 4:6]
@@ -19,7 +18,6 @@ def local(x, name):
     rel = x[..., 6:8] * flip
     q = p * flip
     g = goal * flip
-    # Signed lateral error, approach speed, robot location and crate-relative goal.
     features = torch.cat(
         (
             q,
@@ -124,7 +122,6 @@ class Controller(nn.Module):
         if self.high:
             return actor(guided(x, self.name, self.command[..., :2], self.release > 0), self.base)
         if self.central:
-            # One object goal for the team. Keep the shared frozen low-level policy.
             target = self.ref[:, None] + 0.25 * self.command.tanh()
             z = x[..., :11].clone()
             z[..., 4:6] = b.pkg.state.pos[:, None] - target

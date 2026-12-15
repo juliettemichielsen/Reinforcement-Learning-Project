@@ -78,14 +78,12 @@ The final two scoring commands cover every selected test and held-out mission. T
 "$py" -m experiments.handoff.approach
 "$py" -m experiments.handoff.thresholds
 "$py" -m experiments.handoff.ablate --workers 7
-"$py" -m experiments.handoff.finish_probe
-"$py" -m experiments.handoff.pace_probe
 "$py" -m experiments.handoff.ablate --contact --workers 4
 "$py" -m experiments.handoff.check_deploy
 "$py" -m experiments.handoff.test_batch
 "$py" -m unittest experiments.handoff.test_handoff tests.test_database tests.test_corner
 ```
 
-Development files under `results/handoff/` include `approach_dev.csv`, `thresholds_dev.csv`, `finish_dev.csv` and `pace_dev.csv` from the Mac. The final benchmarks, screens and `ablation_dev.csv` and `contact_dev.csv` are from GCP. The locally derived planner masks were independently reproduced on GCP. The contact probe's `split` mode is the fixed near-contact rule. The paired component removals keep the trained weights, vary the switch or correction, and run from fresh resets on dev only. The imitation rows use the corresponding checkpoint before PPO.
+Development files under `results/handoff/` include `approach_dev.csv` and `thresholds_dev.csv` from the Mac. The final benchmarks, screens and `ablation_dev.csv` and `contact_dev.csv` are from GCP. The locally derived planner masks were independently reproduced on GCP. The contact probe's `split` mode is the fixed near-contact rule. The paired component removals keep the trained weights, vary the switch or correction, and run from fresh resets on dev only. The imitation rows use the corresponding checkpoint before PPO.
 
 This code adds an independent evaluation runner specialized for the two unrotated VMAS scenarios, with the original reset, schedule and force kernels. `test_batch` compares every simulated step to the original VMAS environment, including noise, positions, trigger times, affected robot and first goal contact. Revalidate if the simulator, physical parameters or scenarios change.
