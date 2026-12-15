@@ -74,3 +74,14 @@ def analyze_transfer(results):
         merged["reference_success"]
         - merged["success_rate"]
     )
+     merged["retention"] = [
+        transfer_retention(reference, transferred)
+        for reference, transferred in zip(
+            merged["reference_success"],
+            merged["success_rate"]
+        )
+    ]
+
+    return merged
+
+
