@@ -1,5 +1,7 @@
 # What improves crate delivery at 16 million steps?
 
+[Later results and independent replication](results.md)
+
 Juliette’s transport benchmark · 8 robots at the doorway · 4 at the corner · five training seeds
 
 **The strongest evidence is for the contact controller.** Giving that controller to residual PPO raised doorway delivery from 63.86% to **92.51%**. With the same starting controller, our GRU reached 91.49% and the fixed controller alone reached 91.48%. On the corner, DAgger and teacher-only cloning both delivered about 97%.

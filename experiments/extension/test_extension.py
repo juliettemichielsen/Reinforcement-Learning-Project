@@ -139,6 +139,16 @@ class Plan(unittest.TestCase):
         self.assertEqual(len(set(new)), 4586)
         self.assertTrue(all(fit.OUT in p.parents for p in new))
 
+    def test_report_uses_the_run_that_produced_the_checkpoint(self):
+        for env, size in (("doorway", 8), ("corner", 4)):
+            for index, source in ((1, train.ROOT), (64, train.ROOT), (65, fit.OUT)):
+                jobs = list(queue.shards(env, size, "plain", 0, index, "dev"))
+                self.assertEqual(len(jobs), 1)
+                self.assertIn(source, jobs[0][0].parents)
+            for index, source in ((64, train.ROOT), (80, fit.OUT)):
+                jobs = queue.shards(env, size, "plain", 0, index, "original")
+                self.assertTrue(all(source in job[0].parents for job in jobs))
+
     def test_size_matched_fresh(self):
         four, eight = [list(queue.fresh(size)) for size in (4, 8)]
         self.assertEqual(len({r["seed"] for r in eight}), 24)

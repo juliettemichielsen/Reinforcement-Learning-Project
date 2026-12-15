@@ -14,7 +14,7 @@ import torch
 from experiments.database.train import MANIFEST
 from experiments.extension.continue_fit import ENDPOINTS, OUT, TEAMS, extend, folder
 from experiments.handoff.common import teacher, weights
-from experiments.longrun import recovery, score
+from experiments.longrun import base, recovery, score
 from experiments.longrun.report import digest
 from experiments.matched import run, train
 from transport.database import make_row, parse_faults, read_manifest
@@ -100,7 +100,11 @@ def load(env, arm, seed, j):
 def shards(env, size, arm, seed, j, which):
     source = rows(env, size, which)
     prefix = OUT / which / f"{env}{size}" / arm / f"s{seed}" / f"c{j:02}"
-    if which == "original" and env == "corner" and j == 64 and arm != "teacher" and size == 4:
+    if which == "dev" and j <= 64:
+        path = train.ROOT / "dev" / env / arm / f"s{seed}" / f"c{j:02}.jsonl"
+        yield (path, env, size, arm, seed, j, which, 0)
+        return
+    if which == "original" and j == 64 and arm != "teacher" and size == base.K[env]:
         prefix = train.ROOT / "scores" / env / arm / f"s{seed}" / "c64"
     for offset in range(0, len(source), 16):
         yield (prefix / f"p{offset:03}.jsonl", env, size, arm, seed, j, which, offset)

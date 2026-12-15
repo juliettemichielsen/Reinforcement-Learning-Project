@@ -30,7 +30,7 @@ def scored(env, size, arm, seed, j, which, starts):
     if arm == "teacher":
         model = Path("runs/baseline/policy.pt")
     else:
-        model = (train.folder if j == 64 else folder)(env, arm, seed) / f"c{j:02}.pt"
+        model = (train.folder if j <= 64 else folder)(env, arm, seed) / f"c{j:02}.pt"
     sha = digest(model)
     data = [d for shard in q.shards(env, size, arm, seed, j, which) for d in records(shard[0])]
     assert len(teams) == len(data) == len({d["id"] for d in data})
@@ -184,22 +184,8 @@ def transfer(starts, fresh_only=False):
 
 def stability(starts):
     points, work, tests, verdict = [], [], [], []
-    table = [
-        dict(
-            r,
-            size=base.K[r["setting"]],
-            seed=int(r["seed"]),
-            budget=16,
-            delivery=float(r["delivery"]),
-        )
-        for r in read(train.ROOT / "tables/seeds.csv")
-        if r["budget"] == "16" and r["arm"] in ARMS[r["setting"]]
-    ]
+    table = []
     curves = defaultdict(list)
-    for r in read(train.ROOT / "tables/curves.csv"):
-        if r["arm"] in ARMS[r["setting"]]:
-            curves[r["setting"], r["arm"], int(r["seed"])].append(float(r["delivery"]))
-            points.append(r)
     for team in q.TEAMS:
         env, arm, seed = team
         dest = folder(*team)
@@ -212,22 +198,20 @@ def stability(starts):
             if "mission" in x:
                 row = stream[x["i"] - 1]
                 assert (x["mission"], x["start"]) == (row["id"], row["seed"])
-        assert len(curves[team]) == 64
         for i, j in marks(env).items():
-            if j >= 65:
-                ds = scored(env, base.K[env], arm, seed, j, "dev", starts)
-                y = 100 * sum(d["delivered"] for d in ds.values()) / 256
-                points.append(
-                    {
-                        "setting": env,
-                        "arm": arm,
-                        "seed": seed,
-                        "index": j,
-                        "steps": i * base.B[env],
-                        "delivery": y,
-                    }
-                )
-                curves[team].append(y)
+            ds = scored(env, base.K[env], arm, seed, j, "dev", starts)
+            y = 100 * sum(d["delivered"] for d in ds.values()) / 256
+            points.append(
+                {
+                    "setting": env,
+                    "arm": arm,
+                    "seed": seed,
+                    "index": j,
+                    "steps": i * base.B[env],
+                    "delivery": y,
+                }
+            )
+            curves[team].append(y)
             if j in (64, 80, 96):
                 h = [x for x in log if x["i"] <= i]
                 work.append(
@@ -244,7 +228,6 @@ def stability(starts):
                         "lr": meta["rate"] * train.LR[arm],
                     }
                 )
-            if j in q.ENDPOINTS:
                 table.extend(endpoint(env, base.K[env], arm, seed, j, "original", starts))
     by = {
         (x["setting"], x["arm"], x["seed"], x["budget"]): x["delivery"]
