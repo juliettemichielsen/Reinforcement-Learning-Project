@@ -44,3 +44,5 @@ class MatchedMLPCritic(nn.Module):
             self.n_obs
         ):
   raise ValueError("Unexpected observation dimensions.")
+ # Combine all robot observations into one input vector.
+        x = observation.flatten(start_dim=-2)
