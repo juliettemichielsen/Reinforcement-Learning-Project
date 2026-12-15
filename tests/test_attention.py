@@ -4,3 +4,4 @@ from transport.attention_critic import AttentionCritic
 # Verify that the critic supports different team sizes and batch dimensions.
 def test_output_shape():
   model = AttentionCritic(n_obs=11)
+  for shape in [(7, 4, 11), (2, 3, 8, 11)]:
