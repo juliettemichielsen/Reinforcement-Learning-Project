@@ -11,3 +11,5 @@ def test_output_shape():
         assert values.shape == (*shape[:-1], 1)
 # Verify that changing robot order does not change the team value.
 def test_permutation_invariance():
+ model = AttentionCritic(n_obs=11)
+    model.eval()
