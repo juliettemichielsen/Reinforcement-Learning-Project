@@ -20,3 +20,12 @@ def paired_bootstrap(
  # Initialize a reproducible random number generator.
     rng = np.random.default_rng(seed)
  estimates = np.empty(n_bootstrap)
+
+    # Resample complete pairs rather than individual model results.
+    for i in range(n_bootstrap):
+
+        sample = rng.choice(
+            differences,
+            size=len(differences),
+            replace=True
+        )
