@@ -31,4 +31,7 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
     def forward(self, observation):
             # Determine the number of robots in the current team.
         n_agents = observation.shape[-2]
+          # Store the original batch dimensions.
+        batch_shape = observation.shape[:-2]
+
 
