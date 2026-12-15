@@ -45,3 +45,5 @@ def test_attention_weights():
  model = AttentionCritic(n_obs=11, heads=4)
     observations = torch.randn(5, 8, 11)
   weights = model.get_attention_weights(observations)
+   # Expect batch, attention head, query robot and key robot.
+    assert weights.shape == (5, 4, 8, 8)
