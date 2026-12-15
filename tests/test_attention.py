@@ -44,3 +44,4 @@ def test_gradient_flow():
 def test_attention_weights():
  model = AttentionCritic(n_obs=11, heads=4)
     observations = torch.randn(5, 8, 11)
+  weights = model.get_attention_weights(observations)
