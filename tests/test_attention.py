@@ -5,3 +5,5 @@ from transport.attention_critic import AttentionCritic
 def test_output_shape():
   model = AttentionCritic(n_obs=11)
   for shape in [(7, 4, 11), (2, 3, 8, 11)]:
+      observations = torch.randn(*shape)
+      values = model(observations)
