@@ -25,3 +25,6 @@ n_agents = observation.shape[-2]
         projected = self.value_projection(x)
  # Averaging is equivalent to assigning each robot weight 1/N.
         context = projected.mean(dim=1, keepdim=True)
+ # Give every robot the same aggregated context.
+        context = context.expand(-1, n_agents, -1)
+        context = self.output_projection(context)
