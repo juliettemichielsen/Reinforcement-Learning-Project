@@ -13,3 +13,4 @@ do
     do
   # Give each experiment a unique and reproducible name.
         RUN_NAME="${critic}_open_r4_s${seed}"
+        echo "Starting experiment: $RUN_NAME"
