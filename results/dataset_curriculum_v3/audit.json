@@ -1,0 +1,32 @@
+{
+  "training_models": 70,
+  "training_rounds": 56000,
+  "training_frames": 554400000,
+  "round_checkpoints": 1190,
+  "paired_groups": 14,
+  "final_evaluation_jobs": 140,
+  "final_evaluation_episodes": 193200,
+  "development_episodes": 285600,
+  "total_evaluation_episodes": 478800,
+  "complete_checkpoint_rounds": [
+    0,
+    50,
+    100,
+    150,
+    200,
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650,
+    700,
+    750,
+    800
+  ],
+  "complete_checkpoint_cohorts": 17,
+  "natural_faulty_exposure_pct": 91.53571428571429
+}
