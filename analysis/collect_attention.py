@@ -1,3 +1,9 @@
+import argparse
+from pathlib import Path
+
+import numpy as np
+import torch
+
 from tensordict.nn import (
     InteractionType,
     set_interaction_type
@@ -14,6 +20,8 @@ from transport.database import (
 from transport.train import make_policy
 from transport.attention_critic import AttentionCritic
 from experiments.database.run import load_config
+
+
 # Load the trained attention critic from its checkpoint.
 def load_critic(run_name, n_obs, device):
 
@@ -26,7 +34,8 @@ def load_critic(run_name, n_obs, device):
         map_location=device,
         weights_only=True
     )
-# Extract the underlying network parameters if the critic
+
+    # Extract the network parameters if the critic
     # was saved inside a TensorDictModule.
     prefix = "module."
 
@@ -43,11 +52,16 @@ def load_critic(run_name, n_obs, device):
     critic.eval()
 
     return critic
-# Run one scenario and record the critic's attention at every step.
+
+
+# Run one scenario and record attention at every timestep.
 @torch.no_grad()
 def collect_trajectory(row, run_name, device="cpu"):
 
     cfg = load_config(run_name)
+
+    if getattr(cfg, "critic_type", None) != "attention":
+        raise ValueError("Expected a trained attention critic.")
 
     # Reproduce the observation configuration used during training.
     extra = {}
@@ -60,7 +74,8 @@ def collect_trajectory(row, run_name, device="cpu"):
 
     if getattr(cfg, "obs_corner", False):
         extra["obs_corner"] = True
- # Run one episode to obtain a complete individual trajectory.
+
+    # Run one episode to obtain an individual trajectory.
     env = make_env(
         row,
         num_envs=1,
@@ -76,49 +91,51 @@ def collect_trajectory(row, run_name, device="cpu"):
             out_keys=[("agents", "episode_reward")]
         )
     )
- cfg.n_agents = int(row["robots"])
-
-    # Reconstruct the trained decentralized actor.
-    policy = make_policy(
-        env,
-        cfg,
-        torch.device(device)
-    )
-
-    policy_path = Path("runs") / run_name / "policy.pt"
-
-    policy.load_state_dict(
-        torch.load(
-            policy_path,
-            map_location=device,
-            weights_only=True
-        )
-    )
-
-    policy.eval()
-
-    # Reset the simulator and read the initial observations.
-    td = env.reset()
-
-    observations = td["agents", "observation"]
-
-    n_obs = observations.shape[-1]
-
-    # Load the centralized critic separately from the actor.
-    critic = load_critic(
-        run_name,
-        n_obs,
-        device
-    )
- scenario = env.base_env._env.scenario
 
     attention_history = []
     trigger_history = []
     robot_history = []
+    faulty_history = []
 
     delivered = False
 
     try:
+
+        cfg.n_agents = int(row["robots"])
+
+        # Reconstruct the trained decentralized actor.
+        policy = make_policy(
+            env,
+            cfg,
+            torch.device(device)
+        )
+
+        policy_path = Path("runs") / run_name / "policy.pt"
+
+        policy.load_state_dict(
+            torch.load(
+                policy_path,
+                map_location=device,
+                weights_only=True
+            )
+        )
+
+        policy.eval()
+
+        # Reset the simulator and read initial observations.
+        td = env.reset()
+
+        observations = td["agents", "observation"]
+        n_obs = observations.shape[-1]
+
+        # Load the centralized critic separately.
+        critic = load_critic(
+            run_name,
+            n_obs,
+            device
+        )
+
+        scenario = env.base_env._env.scenario
 
         for step in range(MAX_STEPS[row["env"]]):
 
@@ -134,17 +151,23 @@ def collect_trajectory(row, run_name, device="cpu"):
                 weights.squeeze(0).cpu().numpy()
             )
 
-            # Record fault information before advancing the simulator.
-            # This aligns fault status with the current observations.
+            # Record when each fault was triggered.
             trigger_history.append(
                 scenario.trigger_step[0].cpu().numpy().copy()
             )
 
+            # Record which robot was affected.
             robot_history.append(
                 scenario.fault_robot[0].cpu().numpy().copy()
             )
 
-            # Let the trained actor select the next actions.
+            # Record which robots are currently faulty.
+            # This distinguishes active and recovered faults.
+            faulty_history.append(
+                scenario.faulty[0].cpu().numpy().copy()
+            )
+
+            # Select actions using the trained actor.
             with set_interaction_type(
                 InteractionType.DETERMINISTIC
             ):
@@ -167,12 +190,13 @@ def collect_trajectory(row, run_name, device="cpu"):
         "attention": np.asarray(attention_history),
         "trigger_steps": np.asarray(trigger_history),
         "fault_robots": np.asarray(robot_history),
+        "active_faults": np.asarray(faulty_history),
         "delivered": delivered,
         "scenario_id": row["id"]
     }
 
 
-# Select a database scenario and save its recorded trajectory.
+# Select a database scenario and save its trajectory.
 def main():
 
     parser = argparse.ArgumentParser()
@@ -192,6 +216,7 @@ def main():
     )
 
     args = parser.parse_args()
+
     # Retrieve the exact requested scenario.
     rows = read_manifest(
         args.manifest,
@@ -207,7 +232,7 @@ def main():
         args.device
     )
 
-    # Save the attention matrices and fault information together.
+    # Save attention matrices and fault information together.
     output = Path(args.out)
 
     output.parent.mkdir(
