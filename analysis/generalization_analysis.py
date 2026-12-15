@@ -25,3 +25,10 @@ def collect_generalization(root):
     for path in Path(root).glob("*/*/summary.csv"):
 
         df = pd.read_csv(path)
+# Extract the architecture and seed from the run name.
+        run_name = path.parent.parent.name
+
+        model, seed = run_name.rsplit("_open_r4_s", 1)
+
+        # Extract the evaluation environment and team size.
+        environment, robots = path.parent.name.rsplit("_r", 1)
