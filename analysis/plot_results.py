@@ -39,4 +39,35 @@ def plot_model_comparison(
     output
 ):
 
-   
+ # Average scenarios within each independent training run.
+    per_seed = results.groupby(
+        ["model", "training_seed"]
+    )[metric].mean()
+
+    # Calculate the mean and standard deviation across seeds.
+    summary = per_seed.groupby("model").agg(
+        ["mean", "std"]
+    )
+
+    names = [
+        MODEL_NAMES.get(model, model)
+        for model in summary.index
+    ]
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.bar(
+        names,
+        summary["mean"],
+        yerr=summary["std"].fillna(0),
+        capsize=5
+    )
+
+    ax.set_ylabel(ylabel)
+    ax.tick_params(axis="x", rotation=20)
+
+    ax.grid(axis="y", alpha=0.2)
+
+    save_figure(fig, output)
+
+
