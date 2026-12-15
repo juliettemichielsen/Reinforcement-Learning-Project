@@ -11,3 +11,11 @@ def compute_entropy(attention):
     entropy = -(attention * np.log(safe)).sum(axis=-1)
 
     n_agents = attention.shape[-1]
+# Normalize entropy so that different team sizes are comparable.
+    if n_agents <= 1:
+        return np.zeros(attention.shape[0])
+
+    entropy /= np.log(n_agents)
+
+    # Average across heads and query robots.
+    return entropy.mean(axis=(1, 2))
