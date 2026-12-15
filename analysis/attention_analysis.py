@@ -14,3 +14,5 @@ def faulty_attention_mass(weights, fault_mask):
         raise ValueError("Fault mask has incorrect dimensions.")
  # Sum the attention assigned to faulty key robots.
     mass = (weights * fault_mask).sum(dim=-1)
+ # Average across attention heads and query robots.
+    return mass.mean(dim=(-2, -1))
