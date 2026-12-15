@@ -54,4 +54,14 @@ def pair_results(baseline, experimental):
 
 # Summarize the performance of each model and training seed.
 def summarize_models(results):
+    return results.groupby(
+        ["model", "training_seed", "env", "robots"],
+        as_index=False
+    ).agg(
+        success_rate=("delivered", "mean"),
+        mean_fault_cost=("fault_cost", "mean"),
+        mean_delivery_steps=("mean_steps_to_delivery", "mean"),
+        scenarios=("id", "nunique")
+    )
+
 
