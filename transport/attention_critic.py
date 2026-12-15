@@ -11,3 +11,9 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
             nn.Linear(n_obs, embed),
             nn.Tanh()
         )
+  # Learn relationships between the observations of different robots.
+        self.attention = nn.MultiheadAttention(
+            embed_dim=embed,
+            num_heads=heads,
+            batch_first=True
+        )
