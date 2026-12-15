@@ -18,3 +18,5 @@ echo "Evaluating: $RUN_NAME"
             --robots 4 \
             --sample 30 \
             --episodes 20
+  done
+done
