@@ -39,3 +39,6 @@ def test_gradient_flow():
     )
 observations = torch.randn(5, 4, 11)
 model(observations).square().mean().backward()
+for parameter in model.parameters():
+        assert parameter.grad is not None
+        assert torch.isfinite(parameter.grad).all()
