@@ -88,4 +88,33 @@ def analyze_trajectory(path):
         "uniform_reference": reference,
         "attention_difference": mass - reference
     })
+def main():
 
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--input", required=True)
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_analysis/trajectory_metrics.csv"
+    )
+
+    args = parser.parse_args()
+
+    results = analyze_trajectory(args.input)
+
+    output = Path(args.out)
+
+    output.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    results.to_csv(output, index=False)
+
+    print(results.head())
+    print("Saved:", output)
+
+
+if __name__ == "__main__":
+    main()
