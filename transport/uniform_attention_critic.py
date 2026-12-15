@@ -11,3 +11,6 @@ class UniformAttentionCritic(AttentionCritic):
         self.heads = heads
  # Remove the learned query and key projections.
         del self.attention
+ # Preserve trainable value and output transformations.
+        self.value_projection = nn.Linear(embed, embed)
+        self.output_projection = nn.Linear(embed, embed)
