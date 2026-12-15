@@ -1,0 +1,3 @@
+from transport.attention_critic import AttentionCritic
+from transport.uniform_attention_critic import UniformAttentionCritic
+from transport.matched_mlp_critic import MatchedMLPCritic
