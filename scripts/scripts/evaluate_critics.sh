@@ -7,3 +7,4 @@ for seed in 0 1 2
 do
     for critic in standard attention uniform matched_mlp
     do
+ RUN_NAME="${critic}_open_r4_s${seed}"
