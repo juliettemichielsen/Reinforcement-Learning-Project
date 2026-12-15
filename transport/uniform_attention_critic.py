@@ -16,3 +16,5 @@ class UniformAttentionCritic(AttentionCritic):
         self.output_projection = nn.Linear(embed, embed)
   # Calculate the team value using equal attention across robots.
     def forward(self, observation):
+n_agents = observation.shape[-2]
+        batch_shape = observation.shape[:-2]
