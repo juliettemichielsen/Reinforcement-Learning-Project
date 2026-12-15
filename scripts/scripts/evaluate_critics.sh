@@ -58,4 +58,13 @@ do
                     --episodes "$EPISODES" \
                     --device "$DEVICE" \
                     --out "$OUT"
+                     # Check that the evaluation actually produced results.
+                test -s "${OUT}/summary.csv"
+
+            done
+        done
+    done
+done
+
+echo "Generalization evaluations completed."
 
