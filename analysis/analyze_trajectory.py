@@ -31,3 +31,17 @@ def compute_fault_attention(
 
     mass = np.zeros(n_steps)
     uniform_reference = np.zeros(n_steps)
+for step in range(n_steps):
+
+        # Identify robots associated with triggered faults.
+        robots = {
+            int(robot)
+            for trigger, robot in zip(
+                trigger_steps[step],
+                fault_robots[step]
+            )
+            if trigger >= 0 and 0 <= robot < n_agents
+        }
+
+        if not robots:
+            continue
