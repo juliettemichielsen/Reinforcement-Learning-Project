@@ -34,6 +34,8 @@ class MatchedMLPCritic(nn.Module):
             nn.Tanh(),
             nn.Linear(width, 1)
         )
-self.target_parameters = target
+        self.target_parameters = target
         self.actual_parameters = count_parameters(self)
+  # Estimate the team value without attention.
+    def forward(self, observation):
 
