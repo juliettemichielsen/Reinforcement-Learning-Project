@@ -17,4 +17,13 @@ def test_critic_interface(critic_type):
 
     # Verify that all architectures have compatible outputs.
     assert model(observations).shape == (5, 4, 1)
-    
+    # Verify that invalid architecture names are rejected.
+def test_invalid_critic():
+
+    with pytest.raises(ValueError):
+
+        make_experimental_critic(
+            critic_type="invalid",
+            n_obs=11,
+            n_agents=4
+        )
