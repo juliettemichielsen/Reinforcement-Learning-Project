@@ -110,3 +110,86 @@ def collect_trajectory(row, run_name, device="cpu"):
         n_obs,
         device
     )
+ scenario = env.base_env._env.scenario
+
+    attention_history = []
+    trigger_history = []
+    robot_history = []
+
+    delivered = False
+
+    try:
+
+        for step in range(MAX_STEPS[row["env"]]):
+
+            # Read the current joint observations.
+            observations = td["agents", "observation"]
+
+            # Extract one attention matrix per attention head.
+            weights = critic.get_attention_weights(
+                observations
+            )
+
+            attention_history.append(
+                weights.squeeze(0).cpu().numpy()
+            )
+
+            # Record fault information before advancing the simulator.
+            # This aligns fault status with the current observations.
+            trigger_history.append(
+                scenario.trigger_step[0].cpu().numpy().copy()
+            )
+
+            robot_history.append(
+                scenario.fault_robot[0].cpu().numpy().copy()
+            )
+
+            # Let the trained actor select the next actions.
+            with set_interaction_type(
+                InteractionType.DETERMINISTIC
+            ):
+
+                td = env.step(policy(td))["next"]
+
+            # Stop once the crate reaches its destination.
+            delivered = bool(
+                scenario.packages[0].on_goal[0].item()
+            )
+
+            if delivered:
+                break
+
+    finally:
+
+        env.close()
+
+    return {
+        "attention": np.asarray(attention_history),
+        "trigger_steps": np.asarray(trigger_history),
+        "fault_robots": np.asarray(robot_history),
+        "delivered": delivered,
+        "scenario_id": row["id"]
+    }
+
+
+# Select a database scenario and save its recorded trajectory.
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--run", required=True)
+    parser.add_argument("--id", required=True)
+    parser.add_argument("--device", default="cpu")
+
+    parser.add_argument(
+        "--manifest",
+        default="results/database/manifest.csv"
+    )
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_analysis/trajectory.npz"
+    )
+
+    args = parser.parse_args()
+
