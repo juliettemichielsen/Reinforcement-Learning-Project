@@ -22,3 +22,8 @@ def load_results(path, model, seed):
     # Identify the architecture and training seed.
     df["model"] = model
     df["training_seed"] = seed
+ # Each scenario must appear only once per evaluation.
+    if df["id"].duplicated().any():
+        raise ValueError("Duplicate scenario IDs.")
+
+    return df
