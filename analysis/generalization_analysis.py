@@ -46,3 +46,31 @@ if not records:
         raise ValueError("No generalization results found.")
 
     return pd.DataFrame(records)
+# Compare each transfer experiment against open four-robot performance.
+def analyze_transfer(results):
+
+    reference = results[
+        (results["environment"] == "open")
+        & (results["robots"] == 4)
+    ][
+        ["model", "training_seed", "success_rate"]
+    ].rename(
+        columns={"success_rate": "reference_success"}
+    )
+
+    # Match each experiment with its original evaluation condition.
+    merged = results.merge(
+        reference,
+        on=["model", "training_seed"],
+        how="left",
+        validate="many_to_one"
+    )
+
+    if merged["reference_success"].isna().any():
+        raise ValueError("Missing reference evaluation.")
+
+    # Measure the change in performance after transfer.
+    merged["generalization_gap"] = (
+        merged["reference_success"]
+        - merged["success_rate"]
+    )
