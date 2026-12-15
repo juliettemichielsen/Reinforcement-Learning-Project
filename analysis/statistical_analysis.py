@@ -8,3 +8,5 @@ def paired_bootstrap(
     n_bootstrap=10000,
     seed=0
 ):
+ baseline = np.asarray(baseline, dtype=float)
+ experimental = np.asarray(experimental, dtype=float)
