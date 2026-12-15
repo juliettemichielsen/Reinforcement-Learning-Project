@@ -37,4 +37,4 @@ n_agents = observation.shape[-2]
         values = team_value.unsqueeze(1).expand(
             -1, n_agents, -1
         )
-
+  return values.reshape(*batch_shape, n_agents, 1)
