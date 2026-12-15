@@ -17,3 +17,5 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
             num_heads=heads,
             batch_first=True
         )
+# Normalize the combined observation and attention features.
+        self.norm = nn.LayerNorm(embed)
