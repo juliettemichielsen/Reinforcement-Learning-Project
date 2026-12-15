@@ -23,3 +23,5 @@ n_agents = observation.shape[-2]
         x = x.reshape(-1, n_agents, self.embed_dim)
   # Transform the encoded observations into value features.
         projected = self.value_projection(x)
+ # Averaging is equivalent to assigning each robot weight 1/N.
+        context = projected.mean(dim=1, keepdim=True)
