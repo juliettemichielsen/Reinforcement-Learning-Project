@@ -18,3 +18,48 @@ def test_uniform_entropy():
         entropy,
         np.ones(10)
     )
+# Verify that fully concentrated attention has zero entropy.
+def test_concentrated_entropy():
+
+    attention = np.zeros((10, 4, 4, 4))
+
+    attention[..., 0] = 1
+
+    np.testing.assert_allclose(
+        compute_entropy(attention),
+        np.zeros(10)
+    )
+
+
+# Verify that a fault is counted only after it starts.
+def test_fault_activation():
+
+    attention = np.full(
+        (3, 4, 4, 4),
+        0.25
+    )
+
+    trigger_steps = np.array([
+        [-1],
+        [1],
+        [1]
+    ])
+
+    fault_robots = np.array([
+        [-1],
+        [0],
+        [0]
+    ])
+
+    mass, reference = compute_fault_attention(
+        attention,
+        trigger_steps,
+        fault_robots
+    )
+
+    expected = [0, 0.25, 0.25]
+
+    np.testing.assert_allclose(mass, expected)
+    np.testing.assert_allclose(reference, expected)
+
+
