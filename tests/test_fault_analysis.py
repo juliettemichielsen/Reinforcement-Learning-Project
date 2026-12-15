@@ -24,3 +24,9 @@ def test_retention():
         [1, 1, 1, 1],
         [1, 0, 1, 0]
     ) == 0.5
+
+# Verify that mismatched scenario arrays are rejected.
+def test_invalid_pairs():
+
+    with pytest.raises(ValueError):
+        fault_cost([1, 1], [0])
