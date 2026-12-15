@@ -25,7 +25,7 @@ def schedule(name, seed, rounds):
         ]
         group.extend(rng.choices(rows, k=2))
         for j, row in enumerate(group):
-            # Reuse the same draws for healthy / frozen / random. Never reuse the test seed.
+            # Pair healthy, frozen and random trials on the same training reset.
             rs = 10_000_000 + seed * 10000 + index + max(0, j - 2)
             result.append(dict(row, seed=str(rs)))
     return result[:rounds]
@@ -43,7 +43,7 @@ def save(m, seed, count, path=None):
 
 
 @torch.no_grad()
-def collect(m, row, n, iteration, *, stats=None):
+def collect(m, row, n, iteration, *, stats=None, record_stride=None):
     b = Batch(row, n)
     m.reset(b)
     xs = []
@@ -64,11 +64,12 @@ def collect(m, row, n, iteration, *, stats=None):
             switched = b.cross > 0
         alive = ~b.stopped
         if m.arm in ("dagger", "distill") and iteration >= 5:
-            # DAgger with a finite expert-only prefix and zero mixing thereafter.
             action = m.act(b)
         else:
             action = u
         record = (t % 2 == 0) if m.arm in ("dagger", "distill") else (t % 10 == 0)
+        if record_stride is not None:
+            record = t % record_stride == 0
         if record:
             xs.append(b.obs)
             ys.append(u)
@@ -95,7 +96,6 @@ def imitation(m, data):
     if m.arm in ("dagger", "distill"):
         return F.mse_loss(pred.tanh(), y * flip)
     gate = F.binary_cross_entropy_with_logits(pred[:, 2], g)
-    # Gradients flow through the frozen actor to the target, never into its weights.
     if m.arm in ("adaptive", "contact") and m.name == "doorway":
         from experiments.handoff.approach import tracking_action
 
@@ -112,7 +112,6 @@ def pretrain(m, seed, rows, n, smoke=False, *, stats=None):
     for i, row in enumerate(rows):
         data, sr = collect(m, row, n, i, stats=stats)
         if m.arm in ("dagger", "distill"):
-            # Equal samples per round limit storage and retain early expert states.
             data = data[torch.randperm(len(data))[:12000]]
         store.append(data)
         if i < 4 and (i + 1) < len(rows):

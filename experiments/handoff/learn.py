@@ -31,7 +31,7 @@ def likelihood(m, out, u):
 
 
 @torch.no_grad()
-def rollout(m, row, n, *, shaping=None):
+def rollout(m, row, n, *, shaping=None, observe=None):
     b = Batch(row, n)
     m.reset(b)
     xs = []
@@ -62,7 +62,11 @@ def rollout(m, row, n, *, shaping=None):
         for j in range(m.stride):
             live = ~b.stopped
             frames += int(live.sum())
+            if observe is not None:
+                record = observe(b)
             b.step(m.drive(b))
+            if observe is not None and record is not None:
+                record(live[:, None] & ~b.unforced)
             usable |= live[:, None] & ~b.unforced
             left = b.scn._crate_dist_left()
             reward += gamma**j * ((dist - left - 0.0005) * live + b.new.float())
@@ -79,7 +83,6 @@ def rollout(m, row, n, *, shaping=None):
     for i in reversed(range(len(r))):
         nxt = 0 if i == len(r) - 1 else discount * masks[i + 1] * (values[i + 1] + 0.95 * gae[i + 1])
         gae[i] = r[i] - values[i] + nxt
-    # A transition after a terminal success is padding. Keep it out of both losses.
     x, u, old, mask, s, a, ret = [
         q[masks]
         for q in (
