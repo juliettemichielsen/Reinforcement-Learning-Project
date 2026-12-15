@@ -93,4 +93,51 @@ def compare_models(results):
         raise ValueError("No experimental comparisons available.")
 
     return pd.concat(comparisons, ignore_index=True)
+# Load all benchmark results and export the comparative metrics.
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--root",
+        default="results/database"
+    )
+
+    parser.add_argument(
+        "--out",
+        default="results/attention_analysis"
+    )
+
+    parser.add_argument(
+        "--models",
+        nargs="+",
+        default=["standard", "attention", "uniform", "matched_mlp"]
+    )
+
+    parser.add_argument(
+        "--seeds",
+        nargs="+",
+        type=int,
+        default=[0, 1, 2]
+    )
+
+    args = parser.parse_args()
+
+    results = []
+
+    for seed in args.seeds:
+
+        for model in args.models:
+
+            run_name = f"{model}_open_r4_s{seed}"
+
+            path = Path(args.root) / run_name / "summary.csv"
+
+            # Stop if a required benchmark has not been completed.
+            if not path.exists():
+                raise FileNotFoundError(path)
+
+            results.append(
+                load_results(path, model, seed)
+            )
 
