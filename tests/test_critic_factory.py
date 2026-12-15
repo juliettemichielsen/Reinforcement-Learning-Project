@@ -13,4 +13,8 @@ def test_critic_interface(critic_type):
         n_obs=11,
         n_agents=4
     )
+     observations = torch.randn(5, 4, 11)
+
+    # Verify that all architectures have compatible outputs.
+    assert model(observations).shape == (5, 4, 1)
     
