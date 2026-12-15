@@ -18,3 +18,6 @@ class UniformAttentionCritic(AttentionCritic):
     def forward(self, observation):
 n_agents = observation.shape[-2]
         batch_shape = observation.shape[:-2]
+# Encode the individual robot observations.
+        x = self.embed(observation)
+        x = x.reshape(-1, n_agents, self.embed_dim)
