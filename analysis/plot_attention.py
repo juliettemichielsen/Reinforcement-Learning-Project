@@ -38,3 +38,12 @@ def plot_attention_phases(
             vmax=1,
             cmap="viridis"
         )
+        ax.set_title(title)
+        ax.set_xlabel("Key robot")
+        ax.set_ylabel("Query robot")
+
+        n_agents = matrix.shape[0]
+
+        ax.set_xticks(range(n_agents))
+        ax.set_yticks(range(n_agents))
+
