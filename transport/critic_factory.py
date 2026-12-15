@@ -29,3 +29,5 @@ def make_experimental_critic(
             n_agents=n_agents,
             hidden=hidden
         )
+    # Reject unsupported architecture names.
+    raise ValueError(f"Unknown critic type: {critic_type}")
