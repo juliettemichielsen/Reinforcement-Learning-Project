@@ -7,3 +7,4 @@ from transport.matched_mlp_critic import (
 )
 # Verify that the two critics have approximately equal capacity.
 def test_parameter_matching():
+  attention = AttentionCritic(n_obs=11)
