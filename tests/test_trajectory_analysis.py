@@ -61,5 +61,20 @@ def test_fault_activation():
 
     np.testing.assert_allclose(mass, expected)
     np.testing.assert_allclose(reference, expected)
+# Verify that the same faulty robot is not counted twice.
+def test_duplicate_fault_robot():
 
+    attention = np.full(
+        (1, 4, 4, 4),
+        0.25
+    )
+
+    mass, reference = compute_fault_attention(
+        attention,
+        np.array([[0, 0]]),
+        np.array([[1, 1]])
+    )
+
+    np.testing.assert_allclose(mass, [0.25])
+    np.testing.assert_allclose(reference, [0.25])
 
