@@ -34,5 +34,14 @@ def test_fault_cost_reduction():
     paired = pair_results(baseline, experimental)
 
     assert paired["fault_cost_reduction"].mean() == pytest.approx(0.2)
+# Verify that scenario order does not affect the comparison.
+def test_scenario_order():
 
+    baseline, experimental = make_results()
+
+    experimental = experimental.iloc[::-1]
+
+    paired = pair_results(baseline, experimental)
+
+    assert paired["success_gain"].mean() == pytest.approx(0.25)
 
