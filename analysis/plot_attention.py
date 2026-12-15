@@ -22,3 +22,9 @@ def plot_attention_phases(
         figsize=(12, 4),
         constrained_layout=True
     )
+
+    titles = [
+        "Before fault",
+        "During fault",
+        "After fault"
+    ]
