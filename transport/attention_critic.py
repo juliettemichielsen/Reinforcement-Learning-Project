@@ -19,3 +19,11 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         )
 # Normalize the combined observation and attention features.
         self.norm = nn.LayerNorm(embed)
+ # Estimate the team value from the combined robot features.
+        self.value = nn.Sequential(
+            nn.Linear(embed, hidden),
+            nn.Tanh(),
+            nn.Linear(hidden, hidden),
+            nn.Tanh(),
+            nn.Linear(hidden, 1)
+        )
