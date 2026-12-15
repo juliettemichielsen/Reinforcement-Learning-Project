@@ -43,4 +43,4 @@ class MatchedMLPCritic(nn.Module):
             self.n_agents,
             self.n_obs
         ):
-
+  raise ValueError("Unexpected observation dimensions.")
