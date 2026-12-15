@@ -25,3 +25,9 @@ def attention_entropy(weights, eps=1e-12):
     entropy = -(
         weights * safe_weights.log()
     ).sum(dim=-1)
+ # Normalize by the maximum possible entropy.
+    maximum = weights.new_tensor(
+        float(weights.shape[-1])
+    ).log()
+
+    return entropy / maximum.clamp_min(eps)
