@@ -50,3 +50,20 @@ def main():
         parents=True,
         exist_ok=True
     )
+ # Save the overall comparison.
+    pd.DataFrame([summary]).to_csv(
+        output / "summary.csv",
+        index=False
+    )
+
+    # Save the individual matched scenario comparisons.
+    paired.to_csv(
+        output / "paired_results.csv",
+        index=False
+    )
+
+    print(pd.DataFrame([summary]).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
