@@ -13,3 +13,8 @@ def fault_cost(healthy, faulted):
  # Compare results from matched scenario pairs.
     if healthy.shape != faulted.shape:
         raise ValueError("Scenario pairs must have matching shapes.")
+ if healthy.size == 0:
+        raise ValueError("No scenario pairs provided.")
+
+    # Positive values indicate degradation under faults.
+    return np.mean(healthy - faulted)
