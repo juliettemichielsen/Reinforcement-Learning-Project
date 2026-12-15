@@ -10,3 +10,8 @@ def make_results():
         "delivered": [0.5, 0.4],
         "fault_cost": [0.4, 0.3]
     })
+ experimental = pd.DataFrame({
+        "id": ["scenario_1", "scenario_2"],
+        "delivered": [0.8, 0.6],
+        "fault_cost": [0.1, 0.2]
+    })
