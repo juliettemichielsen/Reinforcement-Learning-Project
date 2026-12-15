@@ -10,3 +10,6 @@ def fault_cost(healthy, faulted):
 
     healthy = np.asarray(healthy, dtype=float)
     faulted = np.asarray(faulted, dtype=float)
+ # Compare results from matched scenario pairs.
+    if healthy.shape != faulted.shape:
+        raise ValueError("Scenario pairs must have matching shapes.")
