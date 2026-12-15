@@ -30,3 +30,9 @@ def test_invalid_pairs():
 
     with pytest.raises(ValueError):
         fault_cost([1, 1], [0])
+# Verify that zero healthy performance is handled correctly.
+def test_zero_baseline():
+
+    assert np.isnan(
+        performance_retention([0, 0], [0, 1])
+    )
