@@ -64,4 +64,33 @@ def summarize_models(results):
         scenarios=("id", "nunique")
     )
 
+# Compare every experimental model against standard MAPPO.
+def compare_models(results):
+
+    comparisons = []
+
+    # Compare models trained with the same random seed.
+    for seed, group in results.groupby("training_seed"):
+
+        baseline = group[group["model"] == "standard"]
+
+        if baseline.empty:
+            raise ValueError(f"Missing baseline for seed {seed}")
+
+        for model, experimental in group.groupby("model"):
+
+            if model == "standard":
+                continue
+
+            paired = pair_results(baseline, experimental)
+
+            paired["model"] = model
+            paired["training_seed"] = seed
+
+            comparisons.append(paired)
+
+    if not comparisons:
+        raise ValueError("No experimental comparisons available.")
+
+    return pd.concat(comparisons, ignore_index=True)
 
