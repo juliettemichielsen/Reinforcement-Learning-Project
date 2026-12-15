@@ -30,3 +30,11 @@ n_agents = observation.shape[-2]
         context = self.output_projection(context)
   # Keep the same residual and normalization operations.
         x = self.norm(x + context)
+
+        # Estimate the shared team value.
+        team_value = self.value(x.mean(dim=1))
+
+        values = team_value.unsqueeze(1).expand(
+            -1, n_agents, -1
+        )
+
