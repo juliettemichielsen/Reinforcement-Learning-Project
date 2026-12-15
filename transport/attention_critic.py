@@ -65,3 +65,9 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         x = self.embed(observation)
         x = x.reshape(-1, n_agents, self.embed_dim)
 
+# Keep the attention weights of each head separately.
+        _, weights = self.attention(
+            x, x, x,
+            need_weights=True,
+            average_attn_weights=False
+        )
