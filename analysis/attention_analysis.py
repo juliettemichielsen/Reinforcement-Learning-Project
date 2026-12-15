@@ -16,3 +16,5 @@ def faulty_attention_mass(weights, fault_mask):
     mass = (weights * fault_mask).sum(dim=-1)
  # Average across attention heads and query robots.
     return mass.mean(dim=(-2, -1))
+# Measure the concentration of the attention distribution.
+def attention_entropy(weights, eps=1e-12):
