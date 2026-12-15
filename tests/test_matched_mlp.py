@@ -17,3 +17,5 @@ def test_parameter_matching():
  # Allow a maximum difference of two percent.
     relative_error = abs(actual - target) / target
  assert relative_error <= 0.02
+ print("Attention parameters:", target)
+    print("MLP parameters:", actual)
