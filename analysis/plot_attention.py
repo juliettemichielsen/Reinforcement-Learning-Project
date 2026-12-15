@@ -10,3 +10,9 @@ def plot_attention_phases(
     after,
     output_path
 ):
+
+    matrices = [
+        np.asarray(before),
+        np.asarray(during),
+        np.asarray(after)
+    ]
