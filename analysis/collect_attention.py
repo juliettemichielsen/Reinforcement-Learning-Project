@@ -192,4 +192,36 @@ def main():
     )
 
     args = parser.parse_args()
+    # Retrieve the exact requested scenario.
+    rows = read_manifest(
+        args.manifest,
+        id=[args.id]
+    )
 
+    if len(rows) != 1:
+        raise ValueError("Expected exactly one scenario.")
+
+    trajectory = collect_trajectory(
+        rows[0],
+        args.run,
+        args.device
+    )
+
+    # Save the attention matrices and fault information together.
+    output = Path(args.out)
+
+    output.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    np.savez_compressed(output, **trajectory)
+
+    print("Scenario:", trajectory["scenario_id"])
+    print("Delivered:", trajectory["delivered"])
+    print("Attention shape:", trajectory["attention"].shape)
+    print("Saved:", output)
+
+
+if __name__ == "__main__":
+    main()
