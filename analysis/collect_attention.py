@@ -26,3 +26,20 @@ def load_critic(run_name, n_obs, device):
         map_location=device,
         weights_only=True
     )
+# Extract the underlying network parameters if the critic
+    # was saved inside a TensorDictModule.
+    prefix = "module."
+
+    if all(key.startswith(prefix) for key in checkpoint):
+
+        checkpoint = {
+            key[len(prefix):]: value
+            for key, value in checkpoint.items()
+        }
+
+    # Require the saved parameters to match the architecture.
+    critic.load_state_dict(checkpoint, strict=True)
+
+    critic.eval()
+
+    return critic
