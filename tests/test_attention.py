@@ -29,3 +29,5 @@ observations = torch.randn(5, 4, 11)
 
 # Verify that gradients propagate through the entire critic.
 def test_gradient_flow():
+    model = AttentionCritic(n_obs=11)
+    observations = torch.randn(5, 4, 11)
