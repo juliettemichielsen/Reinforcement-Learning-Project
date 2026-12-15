@@ -20,3 +20,5 @@ class MatchedMLPCritic(nn.Module):
         target = count_parameters(reference)
  # Flattening joint observations produces one feature vector.
         input_dim = n_obs * n_agents
+  # Calculate the parameter count for a candidate MLP width.
+        def parameter_count(width):
