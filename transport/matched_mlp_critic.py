@@ -8,3 +8,5 @@ return sum(
         for parameter in model.parameters()
         if parameter.requires_grad
     )
+# Define a centralized critic without an attention mechanism.
+class MatchedMLPCritic(nn.Module):
