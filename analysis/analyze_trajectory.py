@@ -55,3 +55,37 @@ for step in range(n_steps):
         uniform_reference[step] = len(robots) / n_agents
 
     return mass, uniform_reference
+# Convert a recorded trajectory into a table of attention metrics.
+def analyze_trajectory(path):
+
+    data = np.load(path)
+
+    attention = data["attention"]
+
+    # Verify the expected time, head, query and key dimensions.
+    if attention.ndim != 4:
+        raise ValueError("Expected four attention dimensions.")
+
+    if attention.shape[-2] != attention.shape[-1]:
+        raise ValueError("Attention matrices must be square.")
+ # Every attention row should represent a probability distribution.
+    np.testing.assert_allclose(
+        attention.sum(axis=-1),
+        1,
+        atol=1e-5
+    )
+
+    mass, reference = compute_fault_attention(
+        attention,
+        data["trigger_steps"],
+        data["fault_robots"]
+    )
+
+    return pd.DataFrame({
+        "step": np.arange(len(attention)),
+        "entropy": compute_entropy(attention),
+        "fault_attention": mass,
+        "uniform_reference": reference,
+        "attention_difference": mass - reference
+    })
+
