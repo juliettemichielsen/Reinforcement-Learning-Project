@@ -16,3 +16,9 @@ def make_experimental_critic(
             n_obs=n_obs,
             hidden=hidden
         )
+ # Select the uniform-attention control.
+    if critic_type == "uniform":
+        return UniformAttentionCritic(
+            n_obs=n_obs,
+            hidden=hidden
+        )
