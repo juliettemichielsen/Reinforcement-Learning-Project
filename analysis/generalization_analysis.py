@@ -102,5 +102,13 @@ def main():
     results = collect_generalization(args.root)
     results = analyze_transfer(results)
 
-    
+    # Export one row per architecture, seed and evaluation condition.
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
 
+    results.to_csv(out, index=False)
+
+    print(results.to_string(index=False))
+
+ if __name__ == "__main__":
+    main()
