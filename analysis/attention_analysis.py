@@ -12,3 +12,5 @@ def faulty_attention_mass(weights, fault_mask):
   # Verify that the mask contains one indicator per key robot.
     if fault_mask.shape != (weights.shape[-1],):
         raise ValueError("Fault mask has incorrect dimensions.")
+ # Sum the attention assigned to faulty key robots.
+    mass = (weights * fault_mask).sum(dim=-1)
