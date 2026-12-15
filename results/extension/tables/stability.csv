@@ -1,0 +1,7 @@
+setting,arm,test16,test20,test24,stable
+doorway,plain,56.518561,58.291288,60.087121,False
+doorway,res_contact,92.505303,92.68447,92.781061,True
+doorway,residual,63.855303,65.68447,67.434848,False
+doorway,mapush,60.240151,62.456061,64.284848,False
+corner,ours,96.15625,96.486932,96.446023,True
+corner,dagger,96.886932,96.990057,96.76733,True
