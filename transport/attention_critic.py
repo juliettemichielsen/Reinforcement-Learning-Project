@@ -47,3 +47,5 @@ def __init__(self, n_obs, hidden=256, embed=64, heads=4):
         x = self.norm(x + context)
              # Combine information from all robots into one team representation.
         team_features = x.mean(dim=1)
+            # Estimate the expected future team return.
+        team_value = self.value(team_features)
