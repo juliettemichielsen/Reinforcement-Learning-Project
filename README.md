@@ -43,7 +43,3 @@ python3 -m experiments.extension.verify
 | Train plain MAPPO or compare baseline implementations | [Fast CPU collector](docs/benchmark.md#faster-cpu-training) · [MAPush, routed residual PPO and DAgger](experiments/matched/README.md#which-methods-are-comparable) |
 | Inspect the ablations and follow-ups | [12M and 16M comparison](docs/matched-results.md) · [24M, stopping checks, wall contacts and transfer](docs/results.md) |
 | Find earlier experiments | [Study index](experiments/README.md#earlier-experiments-and-diagnostics) · [8M report](docs/benchmark-results.md) |
-
-## Project team
-
-Juliëtte Michielsen developed the VMAS environments, faults and scenario database. Lei Chi developed the decentralized controllers, policy comparisons and matched recovery studies. William Deng studied fault curricula and matched exposure, Changyoon Seuk studied angular action errors, and Stephanie Samaha developed attention-based critics. The reproduction guide covers the benchmark and controller comparisons published here.
