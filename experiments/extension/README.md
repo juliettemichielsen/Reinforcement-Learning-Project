@@ -32,7 +32,7 @@ python -m pip install -r requirements.txt
 python -m pip check
 ```
 
-On Apple silicon, use `python -m pip install -r requirements-macos.txt` in the install step to reproduce the [full Python 3.12.11 environment](../../requirements-macos.txt) used for the local replication. It includes the [six direct dependencies](../../requirements.txt). For CPU-only Linux, install the CPU build of torch 2.15.0 before the requirements. The original comparison used Python 3.12.3 and torch 2.15.0+cpu on Linux.
+The [requirements file](../../requirements.txt) pins the Python packages used for the local replication on Apple silicon with Python 3.12.11. For CPU-only Linux, install the CPU build of torch 2.15.0 before the requirements. The original comparison used Python 3.12.3 and torch 2.15.0+cpu on Linux.
 
 Use the same platform for both sides of a paired replay. Floating-point differences can change a trajectory. Leave Python assertions enabled.
 
