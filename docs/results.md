@@ -12,7 +12,7 @@ The four methods used five training seeds, the same mission stream and three can
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Plain MAPPO | 60.09% | 60.76% | 60.02% | 52.93% | 44.24% |
 | MAPush adaptation | 64.28% | 69.19% | 63.79% | 43.99% | 51.09% |
-| Routed residual PPO | 67.43% | 74.28% | 66.75% | 48.58% | 53.94% |
+| Routed residual PPO | 67.43% | 74.28% | 66.75% | 48.32% | 53.94% |
 | Contact residual PPO | **92.78%** | **96.71%** | **92.39%** | **77.08%** | **88.53%** |
 
 Each fit faced 528 test missions and 48 held-out missions, with 100 starts per mission. Each mission has equal weight. The test set contains 48 healthy and 480 fault-assigned missions. A team can finish before an event triggers. Use the immediate-opposition column for a fault that every start experienced. We had inspected the held-out schedules before this study.
@@ -23,16 +23,18 @@ The contact residual advantage over plain MAPPO ranged from 30.03 to 34.25 perce
 
 ## How far did training progress?
 
-| Doorway method | 16M | 20M | 24M | Last completed follow-up | Later stopping rule |
+| Doorway method | 16M | 20M | 24M | Last scored checkpoint | Two-panel stopping rule |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Plain MAPPO | 56.52% | 58.29% | 60.09% | 63.62% at 36M | Inconclusive |
 | MAPush adaptation | 60.24% | 62.46% | 64.28% | 66.60% at 36M | Passed |
 | Routed residual PPO | 63.86% | 65.68% | 67.43% | 67.47% at 32M | Passed |
-| Contact residual PPO | 92.51% | 92.68% | 92.78% | Pending | Pending |
+| Contact residual PPO | 92.51% | 92.68% | 92.78% | 92.78% at 24M | Not assessed |
 
-Contact residual passed the original [20M and 24M stability checks](../results/extension/tables/drift.csv). The follow-up used a different rule. At each 4M increment we checked recent development snapshots and a separate 232-mission development panel. Both paired 95% intervals had to fit inside ±2 points twice in a row. We used test changes only as a cross-check.
+Contact residual passed the [original stability check](../results/extension/tables/drift.csv) on eight development missions at 20M and 24M. Test delivery rose 0.10 percentage points between these checkpoints (paired 95% interval −0.15 to +0.35). The follow-up covered the three baselines only.
 
-The evidence supports a lead at equal training budgets. A plateau under this rule describes a measured interval. The comparison at a common stopping rule remains open. The original follow-up retained the three unresolved baselines. The separate contact residual replication and later plain MAPPO runs are excluded here.
+The [follow-up rule](../experiments/extension/PROTOCOL.md) required agreement across two development panels. Every 4M steps, we compared the latest four snapshots against the previous four on eight missions and successive checkpoints on 232 other missions. Both paired 95% intervals had to lie within ±2 percentage points at two consecutive checks. Test scores served as a cross-check.
+
+Plain MAPPO still failed this rule at 36M. A later 40M run trained all five seeds but has incomplete scoring, so the table stops at the last fully evaluated checkpoint. The results establish a lead at matched budgets. Superiority at convergence remains open.
 
 [Stopping decisions](../results/extension/tables/convergence.csv) · [Seed changes](../results/extension/tables/convergence_seeds.csv) · [Development curves](../results/extension/tables/curves.csv)
 
