@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crate delivery benchmark</title>
+<style>
+:root{--ink:#172c39;--mute:#485b63;--green:#117c70;--red:#bd503b;--sand:#e3bf70;--line:#d6dedc}
+*{box-sizing:border-box}
+body{background:#f6f7f5;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:auto;max-width:1200px;padding:3vw}
+h1{font-family:Georgia,serif;letter-spacing:-.035em;font-weight:500;font-size:clamp(32px,4vw,56px);margin:10px 0;line-height:1.1}
+small,footer{color:var(--mute);font-size:13px}
+strong{font-weight:650}h2{font-size:20px;line-height:1.2;margin:0 0 .7em}
+header span, label{font-size:11px;font-weight:700;color:var(--green);letter-spacing:.13em;text-transform:uppercase}
+.filters,.stats,.legend{display:flex;flex-wrap:wrap;gap:14px}
+.filters{margin:1.8em 0}label{display:block;flex:1;min-width:140px}
+select{display:block;font:500 14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--ink);background:white;border:1px solid #b7c5c3;width:100%;border-radius:5px;padding:10px 8px;margin-top:6px;text-overflow:ellipsis}
+section,.stats article{border:1px solid var(--line);border-radius:8px;background:white;padding:20px}
+.stats article{flex:1;min-width:185px}.stats b{display:block;font-size:30px;letter-spacing:-.04em;font-weight:600;font-variant-numeric:tabular-nums}
+section{margin:18px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:9px 7px;border-bottom:1px solid #e4e9e7}th{font-size:12px;color:var(--mute)}td:first-child,th:first-child{text-align:left}
+tr.focus{background:#e7f4f0}tr.ref{background:#eff2f6}
+.bar{border-radius:3px;display:flex;height:16px;width:100%;min-width:190px;background:#eee;overflow:hidden}.bar i{display:block}
+.legend{font-size:13px;gap:18px;margin-bottom:1em}.legend i{display:inline-block;height:10px;width:10px;margin-right:6px;border-radius:2px}
+.a{background:var(--green)}.b{background:var(--red)}.c{background:var(--sand)}p{max-width:80ch;margin:8px 0}
+.note{color:var(--mute);font-size:13px;margin-top:14px}.foot{margin:1.2em 0}
+@media(max-width:550px){body{padding:16px}section,.stats article{padding:13px}.stats article{min-width:130px}td,th{padding:8px 6px}.stats b{font-size:25px}}
+</style>
+<header><span>Juliette’s benchmark &nbsp; / &nbsp; Multi-robot transport</span>
+<h1>Where do deliveries fail?</h1>
+<p id="intro"></p></header>
+<div class="filters">
+<label>Task<select id="env"><option value="doorway">Doorway · 8 robots</option><option value="corner">Corner · 4 robots</option></select></label>
+<label>Split<select id="split"><option value="test">Test</option><option value="heldout">Held out</option></select></label>
+<label style="flex:1.6">Missions<select id="group"></select></label>
+<label>Method<select id="arm"></select></label>
+<label>Compare with<select id="ref"></select></label>
+</div>
+<div class="stats" id="metrics" aria-live="polite"></div>
+<section><h2>Outcome by method</h2>
+<div class="legend"><span><i class="a"></i>Delivered</span><span><i class="b"></i>Failed before entry</span><span><i class="c"></i>Failed after entry</span></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Seeds</th><th>Entry</th><th>Delivered</th><th style="width:28%">All episodes</th><th>Fault cost</th><th>Triggered</th></tr></thead><tbody id="ranks"></tbody></table></div>
+<p class="note">Entry means the crate center crossed the wall line or reached the corner’s exit column. The bar assigns every episode to one outcome. Fault cost compares healthy and faulted starts only where all scheduled faults began. Trigger coverage can vary with the policy.</p></section>
+<section><h2>What changes across training seeds?</h2><div class="scroll"><table><thead id="comparison"></thead><tbody id="details"></tbody></table></div>
+<p id="uncertainty" class="note"></p></section>
+<footer><p>All rates are means over missions and then over training seeds. A fixed policy is scored once. BC uses a tenth of the training steps. The script, doorway teacher and MAPush adaptation have access to simulator geometry. The revised doorway controller uses a local scripted approach with learned corrections. The corner teacher is a fixed local rule.</p><p>This exploratory study uses one pretrained pusher. Held-out faults reuse the test layouts. Each method is trained separately for the two tasks.</p></footer>
+<script>
+const data=/*DATA*/[];
+const $=id=>document.getElementById(id);
+const labels={near:"Fixed contact",contact:"Learned contact",distill:"DAgger · contact teacher",plain:"Plain MAPPO",bc:"Imitation only",ours:"First handoff",adaptive:"Revised handoff",track:"Fixed tracking",route:"Fixed routing",script:"Script",teacher:"Fixed teacher",mapush:"MAPush adaptation",dagger:"DAgger",residual:"Residual RL"};
+const fmt=(v,s="%")=>v==null?"—":v.toFixed(1)+s;
+const signed=v=>v==null?"—":(v>0?"+":"")+v.toFixed(1);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const metric=(arr,i)=>mean(arr.map(v=>v[i]).filter(x=>x!=null));
+const options=(id,list,init)=>{const select=$(id), old=select.value;select.replaceChildren(...list.map(([key,name])=>new Option(name,key)));select.value=list.some(a=>a[0]===old)?old:init};
+function refresh(){
+  const env=$("env").value,split=$("split").value,rows=data.filter(r=>r[0]===env&&r[1]===split);
+  const groups=[...new Set(rows.map(r=>r[2]))],arms=[...new Set(rows.map(r=>r[3]))];
+  const names={all:"All missions",healthy:"Healthy",early:"Frozen or random at start",faulted:"All faulted missions",two:"Two faults","event single":"Single event-triggered fault","opposing start":"Opposing from start"};
+  options("group",groups.sort((a,b)=>Number(a.startsWith("schedule"))-Number(b.startsWith("schedule"))||a.localeCompare(b)).map(g=>[g,names[g]||g.replace("schedule ","").replaceAll("|"," · ").replaceAll(";"," + ").replace("door_width=","Width ")]),"all");
+  const choices=arms.map(a=>[a,a==="teacher"?(env==="corner"?"Fixed routing":"Privileged hybrid"):labels[a]]);
+  options("arm",choices,env==="doorway"?"contact":"adaptive");options("ref",choices,"plain");
+  const group=$("group").value,arm=$("arm").value,ref=$("ref").value,table=Object.fromEntries(arms.map(k=>[k,rows.filter(r=>r[2]===group&&r[3]===k)]));
+  const a=table[arm],b=table[ref],d=metric(a,6)-metric(b,6),n=Math.max(a.length,b.length);
+  const title=k=>choices.find(x=>x[0]===k)[1];
+  $("intro").textContent=a[0][5]+" missions per policy, each with 100 episodes and a "+(env==="doorway"?300:500)+"-step deadline. "+(split==="test"?"Test uses layout seeds 4 and 5.":env==="doorway"?"Held-out missions combine the narrow door with a nearby failure.":"Held-out missions freeze one robot for 75 steps during the turn.");
+  $("metrics").innerHTML=[[title(arm),fmt(metric(a,6)),"delivery"],[title(ref),fmt(metric(b,6)),"delivery"],["Delivery difference",signed(d)+" pp","selected minus reference"],["After entry",fmt(metric(a,13)),"selected method’s finish rate"]].map(([name,v,caption])=>"<article><small>"+name+"</small><b>"+v+"</b><small>"+caption+"</small></article>").join("");
+  $("ranks").innerHTML=arms.sort((k,l)=>metric(table[l],6)-metric(table[k],6)).map(k=>{
+    const r=table[k],bar=[6,8,9].map((i,j)=>'<i class="'+['a','b','c'][j]+'" style="width:'+metric(r,i)+'%" title="'+fmt(metric(r,i))+'"></i>').join("");
+    return '<tr class="'+(k===arm?'focus':k===ref?'ref':'')+'"><td>'+title(k)+'</td><td>'+(r[0][4]===-1?'fixed':r.length)+'</td><td>'+fmt(metric(r,7))+'</td><td><strong>'+fmt(metric(r,6))+'</strong></td><td><div class="bar">'+bar+'</div></td><td>'+fmt(metric(r,10),' pp')+'</td><td>'+fmt(metric(r,11))+'</td></tr>';
+  }).join("");
+  $("comparison").innerHTML="<tr><th>Seed</th><th>"+title(arm)+"</th><th>"+title(ref)+"</th><th>Delivery Δ</th><th>Entry Δ</th><th>Failed after entry Δ</th></tr>";
+  const diffs=[];
+  $("details").innerHTML=Array.from({length:n},(_,i)=>{
+    const x=a[a.length===1?0:i],y=b[b.length===1?0:i];diffs.push(x[6]-y[6]);
+    return "<tr><td>"+(n===1?"Fixed":i)+"</td><td>"+fmt(x[6])+"</td><td>"+fmt(y[6])+"</td>"+[6,7,9].map(j=>"<td>"+signed(x[j]-y[j])+" pp</td>").join("")+"</tr>";
+  }).join("");
+  const radius=n===5?2.776445105*Math.sqrt(diffs.reduce((z,x)=>z+(x-d)**2,0)/20):null;
+  $("uncertainty").textContent=radius==null?"Two fixed policies have no training-seed interval.":"The paired 95% t interval for the delivery difference is "+signed(d-radius)+" to "+signed(d+radius)+" percentage points. It captures training-seed variation only. A fixed comparator is repeated for pairing.";
+}
+document.querySelectorAll("select").forEach(e=>e.onchange=refresh);refresh();
+</script>
+</html>

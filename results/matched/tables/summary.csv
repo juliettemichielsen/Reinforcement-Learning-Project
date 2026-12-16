@@ -1,0 +1,1498 @@
+setting,split,group,arm,budget,seeds,delivery,low,high,entry,no_entry_fail,after_entry_fail
+corner,heldout,all,clone,16,5,98.9625,98.464344,99.460656,100.0,0.0,1.0375
+corner,heldout,all,dagger,12,5,99.20625,98.909662,99.502838,100.0,0.0,0.79375
+corner,heldout,all,dagger,16,5,99.10625,98.842225,99.370275,100.0,0.0,0.89375
+corner,heldout,all,mapush,12,5,94.509375,94.380245,94.638505,99.853125,0.146875,5.34375
+corner,heldout,all,mapush,16,5,94.65625,94.315764,94.996736,99.85625,0.14375,5.2
+corner,heldout,all,ours,12,5,98.728125,98.51009,98.94616,99.996875,0.003125,1.26875
+corner,heldout,all,ours,16,5,98.65,98.605336,98.694664,99.971875,0.028125,1.321875
+corner,heldout,all,plain,12,5,80.659375,73.150393,88.168357,85.184375,14.815625,4.525
+corner,heldout,all,plain,16,5,77.690625,71.396168,83.985082,83.959375,16.040625,6.26875
+corner,heldout,all,residual,12,5,97.59375,96.887676,98.299824,100.0,0.0,2.40625
+corner,heldout,all,residual,16,5,97.775,97.010615,98.539385,100.0,0.0,2.225
+corner,heldout,all,script,0,1,89.4375,,,100.0,0.0,10.5625
+corner,heldout,all,teacher,0,1,98.609375,,,100.0,0.0,1.390625
+corner,heldout,clean,clone,16,5,98.8,97.974328,99.625672,100.0,0.0,1.2
+corner,heldout,clean,dagger,12,5,99.175,98.834956,99.515044,100.0,0.0,0.825
+corner,heldout,clean,dagger,16,5,99.05,98.814615,99.285385,100.0,0.0,0.95
+corner,heldout,clean,mapush,12,5,94.2125,93.999265,94.425735,99.94375,0.05625,5.73125
+corner,heldout,clean,mapush,16,5,94.325,94.026199,94.623801,99.9375,0.0625,5.6125
+corner,heldout,clean,ours,12,5,98.5,98.160621,98.839379,100.0,0.0,1.5
+corner,heldout,clean,ours,16,5,98.39375,98.266234,98.521266,100.0,0.0,1.60625
+corner,heldout,clean,plain,12,5,81.95,74.519209,89.380791,86.725,13.275,4.775
+corner,heldout,clean,plain,16,5,78.79375,72.659867,84.927633,85.6875,14.3125,6.89375
+corner,heldout,clean,residual,12,5,97.3125,96.54426,98.08074,100.0,0.0,2.6875
+corner,heldout,clean,residual,16,5,97.46875,96.596784,98.340716,100.0,0.0,2.53125
+corner,heldout,clean,script,0,1,88.4375,,,100.0,0.0,11.5625
+corner,heldout,clean,teacher,0,1,98.34375,,,100.0,0.0,1.65625
+corner,heldout,event single,clone,16,5,98.9625,98.464344,99.460656,100.0,0.0,1.0375
+corner,heldout,event single,dagger,12,5,99.20625,98.909662,99.502838,100.0,0.0,0.79375
+corner,heldout,event single,dagger,16,5,99.10625,98.842225,99.370275,100.0,0.0,0.89375
+corner,heldout,event single,mapush,12,5,94.509375,94.380245,94.638505,99.853125,0.146875,5.34375
+corner,heldout,event single,mapush,16,5,94.65625,94.315764,94.996736,99.85625,0.14375,5.2
+corner,heldout,event single,ours,12,5,98.728125,98.51009,98.94616,99.996875,0.003125,1.26875
+corner,heldout,event single,ours,16,5,98.65,98.605336,98.694664,99.971875,0.028125,1.321875
+corner,heldout,event single,plain,12,5,80.659375,73.150393,88.168357,85.184375,14.815625,4.525
+corner,heldout,event single,plain,16,5,77.690625,71.396168,83.985082,83.959375,16.040625,6.26875
+corner,heldout,event single,residual,12,5,97.59375,96.887676,98.299824,100.0,0.0,2.40625
+corner,heldout,event single,residual,16,5,97.775,97.010615,98.539385,100.0,0.0,2.225
+corner,heldout,event single,script,0,1,89.4375,,,100.0,0.0,10.5625
+corner,heldout,event single,teacher,0,1,98.609375,,,100.0,0.0,1.390625
+corner,heldout,faulted,clone,16,5,98.9625,98.464344,99.460656,100.0,0.0,1.0375
+corner,heldout,faulted,dagger,12,5,99.20625,98.909662,99.502838,100.0,0.0,0.79375
+corner,heldout,faulted,dagger,16,5,99.10625,98.842225,99.370275,100.0,0.0,0.89375
+corner,heldout,faulted,mapush,12,5,94.509375,94.380245,94.638505,99.853125,0.146875,5.34375
+corner,heldout,faulted,mapush,16,5,94.65625,94.315764,94.996736,99.85625,0.14375,5.2
+corner,heldout,faulted,ours,12,5,98.728125,98.51009,98.94616,99.996875,0.003125,1.26875
+corner,heldout,faulted,ours,16,5,98.65,98.605336,98.694664,99.971875,0.028125,1.321875
+corner,heldout,faulted,plain,12,5,80.659375,73.150393,88.168357,85.184375,14.815625,4.525
+corner,heldout,faulted,plain,16,5,77.690625,71.396168,83.985082,83.959375,16.040625,6.26875
+corner,heldout,faulted,residual,12,5,97.59375,96.887676,98.299824,100.0,0.0,2.40625
+corner,heldout,faulted,residual,16,5,97.775,97.010615,98.539385,100.0,0.0,2.225
+corner,heldout,faulted,script,0,1,89.4375,,,100.0,0.0,10.5625
+corner,heldout,faulted,teacher,0,1,98.609375,,,100.0,0.0,1.390625
+corner,heldout,layout 4,clone,16,5,99.06875,98.476209,99.661291,100.0,0.0,0.93125
+corner,heldout,layout 4,dagger,12,5,99.39375,99.218926,99.568574,100.0,0.0,0.60625
+corner,heldout,layout 4,dagger,16,5,99.20625,98.975713,99.436787,100.0,0.0,0.79375
+corner,heldout,layout 4,mapush,12,5,94.95,94.905759,94.994241,99.8375,0.1625,4.8875
+corner,heldout,layout 4,mapush,16,5,95.06875,94.695161,95.442339,99.85,0.15,4.78125
+corner,heldout,layout 4,ours,12,5,98.91875,98.703408,99.134092,100.0,0.0,1.08125
+corner,heldout,layout 4,ours,16,5,98.85625,98.755067,98.957433,99.96875,0.03125,1.1125
+corner,heldout,layout 4,plain,12,5,81.525,74.052245,88.997755,85.975,14.025,4.45
+corner,heldout,layout 4,plain,16,5,78.6625,72.718355,84.606645,84.85625,15.14375,6.19375
+corner,heldout,layout 4,residual,12,5,97.825,97.209893,98.440107,100.0,0.0,2.175
+corner,heldout,layout 4,residual,16,5,98.0,97.315169,98.684831,100.0,0.0,2.0
+corner,heldout,layout 4,script,0,1,88.4375,,,100.0,0.0,11.5625
+corner,heldout,layout 4,teacher,0,1,98.84375,,,100.0,0.0,1.15625
+corner,heldout,layout 5,clone,16,5,98.85625,98.423647,99.288853,100.0,0.0,1.14375
+corner,heldout,layout 5,dagger,12,5,99.01875,98.588765,99.448735,100.0,0.0,0.98125
+corner,heldout,layout 5,dagger,16,5,99.00625,98.68347,99.32903,100.0,0.0,0.99375
+corner,heldout,layout 5,mapush,12,5,94.06875,93.824267,94.313233,99.86875,0.13125,5.8
+corner,heldout,layout 5,mapush,16,5,94.24375,93.90615,94.58135,99.8625,0.1375,5.61875
+corner,heldout,layout 5,ours,12,5,98.5375,98.289957,98.785043,99.99375,0.00625,1.45625
+corner,heldout,layout 5,ours,16,5,98.44375,98.347134,98.540366,99.975,0.025,1.53125
+corner,heldout,layout 5,plain,12,5,79.79375,72.241272,87.346228,84.39375,15.60625,4.6
+corner,heldout,layout 5,plain,16,5,76.71875,70.065763,83.371737,83.0625,16.9375,6.34375
+corner,heldout,layout 5,residual,12,5,97.3625,96.541858,98.183142,100.0,0.0,2.6375
+corner,heldout,layout 5,residual,16,5,97.55,96.699183,98.400817,100.0,0.0,2.45
+corner,heldout,layout 5,script,0,1,90.4375,,,100.0,0.0,9.5625
+corner,heldout,layout 5,teacher,0,1,98.375,,,100.0,0.0,1.625
+corner,heldout,long,clone,16,5,97.7,97.128674,98.271326,100.0,0.0,2.3
+corner,heldout,long,dagger,12,5,97.3875,96.824136,97.950864,100.0,0.0,2.6125
+corner,heldout,long,dagger,16,5,97.15,96.250664,98.049336,100.0,0.0,2.85
+corner,heldout,long,mapush,12,5,91.8375,90.870403,92.804597,99.6375,0.3625,7.8
+corner,heldout,long,mapush,16,5,91.375,89.478062,93.271938,99.5625,0.4375,8.1875
+corner,heldout,long,ours,12,5,96.8125,96.35668,97.26832,100.0,0.0,3.1875
+corner,heldout,long,ours,16,5,96.6875,96.101603,97.273397,99.9875,0.0125,3.3
+corner,heldout,long,plain,12,5,35.0625,9.572155,60.552845,49.3125,50.6875,14.25
+corner,heldout,long,plain,16,5,33.025,18.355524,47.694476,51.8125,48.1875,18.7875
+corner,heldout,long,residual,12,5,95.45,94.299732,96.600268,100.0,0.0,4.55
+corner,heldout,long,residual,16,5,95.7125,94.344379,97.080621,100.0,0.0,4.2875
+corner,heldout,long,script,0,1,79.625,,,100.0,0.0,20.375
+corner,heldout,long,teacher,0,1,96.875,,,100.0,0.0,3.125
+corner,heldout,noisy,clone,16,5,99.125,98.890577,99.359423,100.0,0.0,0.875
+corner,heldout,noisy,dagger,12,5,99.2375,98.982172,99.492828,100.0,0.0,0.7625
+corner,heldout,noisy,dagger,16,5,99.1625,98.812851,99.512149,100.0,0.0,0.8375
+corner,heldout,noisy,mapush,12,5,94.80625,94.673527,94.938973,99.7625,0.2375,4.95625
+corner,heldout,noisy,mapush,16,5,94.9875,94.54373,95.43127,99.775,0.225,4.7875
+corner,heldout,noisy,ours,12,5,98.95625,98.781426,99.131074,99.99375,0.00625,1.0375
+corner,heldout,noisy,ours,16,5,98.90625,98.833658,98.978842,99.94375,0.05625,1.0375
+corner,heldout,noisy,plain,12,5,79.36875,71.672229,87.065271,83.64375,16.35625,4.275
+corner,heldout,noisy,plain,16,5,76.5875,69.776262,83.398738,82.23125,17.76875,5.64375
+corner,heldout,noisy,residual,12,5,97.875,97.226298,98.523702,100.0,0.0,2.125
+corner,heldout,noisy,residual,16,5,98.08125,97.422415,98.740085,100.0,0.0,1.91875
+corner,heldout,noisy,script,0,1,90.4375,,,100.0,0.0,9.5625
+corner,heldout,noisy,teacher,0,1,98.875,,,100.0,0.0,1.125
+corner,heldout,schedule frozen|closest|turn_mid|75,clone,16,5,98.9625,98.464344,99.460656,100.0,0.0,1.0375
+corner,heldout,schedule frozen|closest|turn_mid|75,dagger,12,5,99.20625,98.909662,99.502838,100.0,0.0,0.79375
+corner,heldout,schedule frozen|closest|turn_mid|75,dagger,16,5,99.10625,98.842225,99.370275,100.0,0.0,0.89375
+corner,heldout,schedule frozen|closest|turn_mid|75,mapush,12,5,94.509375,94.380245,94.638505,99.853125,0.146875,5.34375
+corner,heldout,schedule frozen|closest|turn_mid|75,mapush,16,5,94.65625,94.315764,94.996736,99.85625,0.14375,5.2
+corner,heldout,schedule frozen|closest|turn_mid|75,ours,12,5,98.728125,98.51009,98.94616,99.996875,0.003125,1.26875
+corner,heldout,schedule frozen|closest|turn_mid|75,ours,16,5,98.65,98.605336,98.694664,99.971875,0.028125,1.321875
+corner,heldout,schedule frozen|closest|turn_mid|75,plain,12,5,80.659375,73.150393,88.168357,85.184375,14.815625,4.525
+corner,heldout,schedule frozen|closest|turn_mid|75,plain,16,5,77.690625,71.396168,83.985082,83.959375,16.040625,6.26875
+corner,heldout,schedule frozen|closest|turn_mid|75,residual,12,5,97.59375,96.887676,98.299824,100.0,0.0,2.40625
+corner,heldout,schedule frozen|closest|turn_mid|75,residual,16,5,97.775,97.010615,98.539385,100.0,0.0,2.225
+corner,heldout,schedule frozen|closest|turn_mid|75,script,0,1,89.4375,,,100.0,0.0,10.5625
+corner,heldout,schedule frozen|closest|turn_mid|75,teacher,0,1,98.609375,,,100.0,0.0,1.390625
+corner,heldout,short,clone,16,5,99.383333,98.767479,99.999187,100.0,0.0,0.616667
+corner,heldout,short,dagger,12,5,99.8125,99.594532,100.030468,100.0,0.0,0.1875
+corner,heldout,short,dagger,16,5,99.758333,99.565101,99.951566,100.0,0.0,0.241667
+corner,heldout,short,mapush,12,5,95.4,95.122959,95.677041,99.925,0.075,4.525
+corner,heldout,short,mapush,16,5,95.75,95.485564,96.014436,99.954167,0.045833,4.204167
+corner,heldout,short,ours,12,5,99.366667,99.159238,99.574095,99.995833,0.004167,0.629167
+corner,heldout,short,ours,16,5,99.304167,99.068782,99.539551,99.966667,0.033333,0.6625
+corner,heldout,short,plain,12,5,95.858333,92.394223,99.322444,97.141667,2.858333,1.283333
+corner,heldout,short,plain,16,5,92.579167,86.03123,99.127103,94.675,5.325,2.095833
+corner,heldout,short,residual,12,5,98.308333,97.67618,98.940487,100.0,0.0,1.691667
+corner,heldout,short,residual,16,5,98.4625,97.868831,99.056169,100.0,0.0,1.5375
+corner,heldout,short,script,0,1,92.708333,,,100.0,0.0,7.291667
+corner,heldout,short,teacher,0,1,99.1875,,,100.0,0.0,0.8125
+corner,test,all,clone,16,5,96.854545,96.226546,97.482545,100.0,0.0,3.145455
+corner,test,all,dagger,12,5,96.970455,96.804358,97.136551,100.0,0.0,3.029545
+corner,test,all,dagger,16,5,96.886932,96.504796,97.269068,100.0,0.0,3.113068
+corner,test,all,mapush,12,5,91.95,91.665948,92.234052,99.691761,0.308239,7.741761
+corner,test,all,mapush,16,5,92.153409,91.925656,92.381162,99.68125,0.31875,7.527841
+corner,test,all,ours,12,5,96.417045,95.901804,96.932287,99.933239,0.066761,3.516193
+corner,test,all,ours,16,5,96.15625,95.665555,96.646945,99.730682,0.269318,3.574432
+corner,test,all,plain,12,5,79.149432,72.436873,85.861991,85.711648,14.288352,6.562216
+corner,test,all,plain,16,5,76.372443,69.862162,82.882725,84.332386,15.667614,7.959943
+corner,test,all,residual,12,5,95.671307,95.171618,96.170995,100.0,0.0,4.328693
+corner,test,all,residual,16,5,95.809943,95.225875,96.394012,100.0,0.0,4.190057
+corner,test,all,script,0,1,79.715909,,,99.961648,0.038352,20.245739
+corner,test,all,teacher,0,1,96.502841,,,100.0,0.0,3.497159
+corner,test,clean,clone,16,5,96.834091,95.965257,97.702925,100.0,0.0,3.165909
+corner,test,clean,dagger,12,5,97.069886,96.856153,97.283619,100.0,0.0,2.930114
+corner,test,clean,dagger,16,5,96.952273,96.594663,97.309883,100.0,0.0,3.047727
+corner,test,clean,mapush,12,5,91.517614,91.159882,91.875345,99.864205,0.135795,8.346591
+corner,test,clean,mapush,16,5,91.713068,91.470557,91.955579,99.849432,0.150568,8.136364
+corner,test,clean,ours,12,5,96.473295,96.111352,96.835239,100.0,0.0,3.526705
+corner,test,clean,ours,16,5,96.1875,95.847206,96.527794,99.836932,0.163068,3.649432
+corner,test,clean,plain,12,5,80.151705,73.834405,86.469004,87.206818,12.793182,7.055114
+corner,test,clean,plain,16,5,77.738636,71.392509,84.084763,86.124432,13.875568,8.385795
+corner,test,clean,residual,12,5,95.45,94.916359,95.983641,100.0,0.0,4.55
+corner,test,clean,residual,16,5,95.575568,94.904477,96.246659,100.0,0.0,4.424432
+corner,test,clean,script,0,1,78.051136,,,99.974432,0.025568,21.923295
+corner,test,clean,teacher,0,1,96.397727,,,100.0,0.0,3.602273
+corner,test,early,clone,16,5,98.832813,98.352976,99.312649,100.0,0.0,1.167188
+corner,test,early,dagger,12,5,99.1375,98.932914,99.342086,100.0,0.0,0.8625
+corner,test,early,dagger,16,5,99.040625,98.539737,99.541513,100.0,0.0,0.959375
+corner,test,early,mapush,12,5,91.782813,91.558712,92.006913,99.614063,0.385937,7.83125
+corner,test,early,mapush,16,5,92.034375,91.750762,92.317988,99.610938,0.389062,7.576562
+corner,test,early,ours,12,5,97.9875,97.098816,98.876184,99.85625,0.14375,1.86875
+corner,test,early,ours,16,5,97.651562,96.688605,98.61452,99.540625,0.459375,1.889063
+corner,test,early,plain,12,5,77.475,69.486765,85.463235,83.607812,16.392187,6.132812
+corner,test,early,plain,16,5,74.025,64.998005,83.051995,81.95,18.05,7.925
+corner,test,early,residual,12,5,97.546875,97.052625,98.041125,100.0,0.0,2.453125
+corner,test,early,residual,16,5,97.5875,96.952417,98.222583,100.0,0.0,2.4125
+corner,test,early,script,0,1,70.117188,,,99.789062,0.210938,29.671875
+corner,test,early,teacher,0,1,98.6875,,,100.0,0.0,1.3125
+corner,test,event single,clone,16,5,98.9475,98.371624,99.523376,100.0,0.0,1.0525
+corner,test,event single,dagger,12,5,99.138125,98.876515,99.399735,100.0,0.0,0.861875
+corner,test,event single,dagger,16,5,99.0475,98.741279,99.353721,100.0,0.0,0.9525
+corner,test,event single,mapush,12,5,94.349375,94.137142,94.561608,99.8025,0.1975,5.453125
+corner,test,event single,mapush,16,5,94.50125,94.250015,94.752485,99.7975,0.2025,5.29625
+corner,test,event single,ours,12,5,98.676875,98.366088,98.987662,99.96875,0.03125,1.291875
+corner,test,event single,ours,16,5,98.495625,98.212815,98.778435,99.850625,0.149375,1.355
+corner,test,event single,plain,12,5,80.0175,72.480277,87.554723,84.820625,15.179375,4.803125
+corner,test,event single,plain,16,5,76.788125,69.873085,83.703165,83.46375,16.53625,6.675625
+corner,test,event single,residual,12,5,97.696875,97.105784,98.287966,100.0,0.0,2.303125
+corner,test,event single,residual,16,5,97.858125,97.192076,98.524174,100.0,0.0,2.141875
+corner,test,event single,script,0,1,86.828125,,,100.0,0.0,13.171875
+corner,test,event single,teacher,0,1,98.675,,,100.0,0.0,1.325
+corner,test,faulted,clone,16,5,96.640312,96.004982,97.275643,100.0,0.0,3.359688
+corner,test,faulted,dagger,12,5,96.742188,96.57919,96.905185,100.0,0.0,3.257812
+corner,test,faulted,dagger,16,5,96.66,96.263988,97.056012,100.0,0.0,3.34
+corner,test,faulted,mapush,12,5,91.64125,91.336097,91.946403,99.675625,0.324375,8.034375
+corner,test,faulted,mapush,16,5,91.845938,91.619957,92.071918,99.66375,0.33625,7.817812
+corner,test,faulted,ours,12,5,96.176875,95.631618,96.722132,99.926875,0.073125,3.75
+corner,test,faulted,ours,16,5,95.900312,95.358636,96.441989,99.706562,0.293437,3.80625
+corner,test,faulted,plain,12,5,78.98875,72.348923,85.628577,85.764375,14.235625,6.775625
+corner,test,faulted,plain,16,5,76.216562,69.624211,82.808914,84.369687,15.630313,8.153125
+corner,test,faulted,residual,12,5,95.467187,94.979105,95.95527,100.0,0.0,4.532813
+corner,test,faulted,residual,16,5,95.60125,95.025061,96.177439,100.0,0.0,4.39875
+corner,test,faulted,script,0,1,78.698437,,,99.957813,0.042188,21.259375
+corner,test,faulted,teacher,0,1,96.284375,,,100.0,0.0,3.715625
+corner,test,healthy,clone,16,5,98.996875,98.418185,99.575565,100.0,0.0,1.003125
+corner,test,healthy,dagger,12,5,99.253125,99.006419,99.499831,100.0,0.0,0.746875
+corner,test,healthy,dagger,16,5,99.15625,98.887072,99.425428,100.0,0.0,0.84375
+corner,test,healthy,mapush,12,5,95.0375,94.933383,95.141617,99.853125,0.146875,4.815625
+corner,test,healthy,mapush,16,5,95.228125,94.949466,95.506784,99.85625,0.14375,4.628125
+corner,test,healthy,ours,12,5,98.81875,98.582488,99.055012,99.996875,0.003125,1.178125
+corner,test,healthy,ours,16,5,98.715625,98.650697,98.780553,99.971875,0.028125,1.25625
+corner,test,healthy,plain,12,5,80.75625,73.26301,88.24949,85.184375,14.815625,4.428125
+corner,test,healthy,plain,16,5,77.93125,71.903115,83.959385,83.959375,16.040625,6.028125
+corner,test,healthy,residual,12,5,97.7125,97.055067,98.369933,100.0,0.0,2.2875
+corner,test,healthy,residual,16,5,97.896875,97.218589,98.575161,100.0,0.0,2.103125
+corner,test,healthy,script,0,1,89.890625,,,100.0,0.0,10.109375
+corner,test,healthy,teacher,0,1,98.6875,,,100.0,0.0,1.3125
+corner,test,layout 4,clone,16,5,97.009659,96.279533,97.739785,100.0,0.0,2.990341
+corner,test,layout 4,dagger,12,5,97.171591,97.079484,97.263697,100.0,0.0,2.828409
+corner,test,layout 4,dagger,16,5,97.06875,96.680014,97.457486,100.0,0.0,2.93125
+corner,test,layout 4,mapush,12,5,92.413068,92.130425,92.695712,99.675,0.325,7.261932
+corner,test,layout 4,mapush,16,5,92.623864,92.470783,92.776945,99.665341,0.334659,7.041477
+corner,test,layout 4,ours,12,5,96.622159,96.121484,97.122834,99.940341,0.059659,3.318182
+corner,test,layout 4,ours,16,5,96.383523,95.900255,96.86679,99.766477,0.233523,3.382955
+corner,test,layout 4,plain,12,5,80.029545,73.403476,86.655615,86.436364,13.563636,6.406818
+corner,test,layout 4,plain,16,5,77.294318,70.940535,83.648101,85.230682,14.769318,7.936364
+corner,test,layout 4,residual,12,5,95.870455,95.439776,96.301133,100.0,0.0,4.129545
+corner,test,layout 4,residual,16,5,95.995455,95.429864,96.561045,100.0,0.0,4.004545
+corner,test,layout 4,script,0,1,78.505682,,,99.940341,0.059659,21.434659
+corner,test,layout 4,teacher,0,1,96.71875,,,100.0,0.0,3.28125
+corner,test,layout 5,clone,16,5,96.699432,96.160912,97.237952,100.0,0.0,3.300568
+corner,test,layout 5,dagger,12,5,96.769318,96.459329,97.079307,100.0,0.0,3.230682
+corner,test,layout 5,dagger,16,5,96.705114,96.308535,97.101693,100.0,0.0,3.294886
+corner,test,layout 5,mapush,12,5,91.486932,91.174931,91.798933,99.708523,0.291477,8.221591
+corner,test,layout 5,mapush,16,5,91.682955,91.372372,91.993537,99.697159,0.302841,8.014205
+corner,test,layout 5,ours,12,5,96.211932,95.675465,96.748398,99.926136,0.073864,3.714205
+corner,test,layout 5,ours,16,5,95.928977,95.429578,96.428377,99.694886,0.305114,3.765909
+corner,test,layout 5,plain,12,5,78.269318,71.464495,85.074142,84.986932,15.013068,6.717614
+corner,test,layout 5,plain,16,5,75.450568,68.773519,82.127617,83.434091,16.565909,7.983523
+corner,test,layout 5,residual,12,5,95.472159,94.896095,96.048223,100.0,0.0,4.527841
+corner,test,layout 5,residual,16,5,95.624432,95.020364,96.2285,100.0,0.0,4.375568
+corner,test,layout 5,script,0,1,80.926136,,,99.982955,0.017045,19.056818
+corner,test,layout 5,teacher,0,1,96.286932,,,100.0,0.0,3.713068
+corner,test,long,clone,16,5,96.555682,96.117669,96.993695,100.0,0.0,3.444318
+corner,test,long,dagger,12,5,96.330682,95.819909,96.841454,100.0,0.0,3.669318
+corner,test,long,dagger,16,5,96.056818,95.119112,96.994524,100.0,0.0,3.943182
+corner,test,long,mapush,12,5,90.201136,89.33629,91.065983,99.342045,0.657955,9.140909
+corner,test,long,mapush,16,5,89.754545,88.079993,91.429098,99.265909,0.734091,9.511364
+corner,test,long,ours,12,5,95.0125,93.492929,96.532071,100.0,0.0,4.9875
+corner,test,long,ours,16,5,94.864773,93.525804,96.203742,99.980682,0.019318,5.115909
+corner,test,long,plain,12,5,39.225,17.909471,60.540529,52.911364,47.088636,13.686364
+corner,test,long,plain,16,5,36.932955,24.695283,49.170626,54.540909,45.459091,17.607955
+corner,test,long,residual,12,5,94.851136,93.889035,95.813238,100.0,0.0,5.148864
+corner,test,long,residual,16,5,94.984091,93.944031,96.024151,100.0,0.0,5.015909
+corner,test,long,script,0,1,75.488636,,,99.846591,0.153409,24.357955
+corner,test,long,teacher,0,1,95.806818,,,100.0,0.0,4.193182
+corner,test,long early,clone,16,5,97.4,97.150941,97.649059,100.0,0.0,2.6
+corner,test,long early,dagger,12,5,97.46875,97.114184,97.823316,100.0,0.0,2.53125
+corner,test,long early,dagger,16,5,96.89375,95.866926,97.920574,100.0,0.0,3.10625
+corner,test,long early,mapush,12,5,89.00625,87.875187,90.137313,99.1875,0.8125,10.18125
+corner,test,long early,mapush,16,5,88.75,86.563446,90.936554,99.05625,0.94375,10.30625
+corner,test,long early,ours,12,5,94.625,91.56788,97.68212,100.0,0.0,5.375
+corner,test,long early,ours,16,5,94.6,91.896723,97.303277,99.98125,0.01875,5.38125
+corner,test,long early,plain,12,5,33.7,11.611357,55.788643,47.65,52.35,13.95
+corner,test,long early,plain,16,5,30.65625,18.153152,43.159348,48.94375,51.05625,18.2875
+corner,test,long early,residual,12,5,95.2625,93.873573,96.651427,100.0,0.0,4.7375
+corner,test,long early,residual,16,5,95.35625,94.038238,96.674262,100.0,0.0,4.64375
+corner,test,long early,script,0,1,67.46875,,,99.15625,0.84375,31.6875
+corner,test,long early,teacher,0,1,96.84375,,,100.0,0.0,3.15625
+corner,test,long healthy,clone,16,5,97.7,97.128674,98.271326,100.0,0.0,2.3
+corner,test,long healthy,dagger,12,5,97.3875,96.824136,97.950864,100.0,0.0,2.6125
+corner,test,long healthy,dagger,16,5,97.15,96.250664,98.049336,100.0,0.0,2.85
+corner,test,long healthy,mapush,12,5,91.9,90.947018,92.852982,99.6375,0.3625,7.7375
+corner,test,long healthy,mapush,16,5,91.4,89.521727,93.278273,99.5625,0.4375,8.1625
+corner,test,long healthy,ours,12,5,96.8125,96.35668,97.26832,100.0,0.0,3.1875
+corner,test,long healthy,ours,16,5,96.6875,96.101603,97.273397,99.9875,0.0125,3.3
+corner,test,long healthy,plain,12,5,35.0625,9.572155,60.552845,49.3125,50.6875,14.25
+corner,test,long healthy,plain,16,5,33.1375,18.417124,47.857876,51.8125,48.1875,18.675
+corner,test,long healthy,residual,12,5,95.45,94.299732,96.600268,100.0,0.0,4.55
+corner,test,long healthy,residual,16,5,95.7125,94.344379,97.080621,100.0,0.0,4.2875
+corner,test,long healthy,script,0,1,79.9375,,,100.0,0.0,20.0625
+corner,test,long healthy,teacher,0,1,96.875,,,100.0,0.0,3.125
+corner,test,noisy,clone,16,5,96.875,96.443287,97.306713,100.0,0.0,3.125
+corner,test,noisy,dagger,12,5,96.871023,96.722312,97.019733,100.0,0.0,3.128977
+corner,test,noisy,dagger,16,5,96.821591,96.365038,97.278144,100.0,0.0,3.178409
+corner,test,noisy,mapush,12,5,92.382386,92.158142,92.606631,99.519318,0.480682,7.136932
+corner,test,noisy,mapush,16,5,92.59375,92.286396,92.901104,99.513068,0.486932,6.919318
+corner,test,noisy,ours,12,5,96.360795,95.636674,97.084917,99.866477,0.133523,3.505682
+corner,test,noisy,ours,16,5,96.125,95.422014,96.827986,99.624432,0.375568,3.499432
+corner,test,noisy,plain,12,5,78.147159,70.972214,85.322105,84.216477,15.783523,6.069318
+corner,test,noisy,plain,16,5,75.00625,68.066286,81.946214,82.540341,17.459659,7.534091
+corner,test,noisy,residual,12,5,95.892614,95.421296,96.363931,100.0,0.0,4.107386
+corner,test,noisy,residual,16,5,96.044318,95.544946,96.54369,100.0,0.0,3.955682
+corner,test,noisy,script,0,1,81.380682,,,99.948864,0.051136,18.568182
+corner,test,noisy,teacher,0,1,96.607955,,,100.0,0.0,3.392045
+corner,test,opposing start,clone,16,5,77.871875,76.4841,79.25965,100.0,0.0,22.128125
+corner,test,opposing start,dagger,12,5,77.63125,76.967265,78.295235,100.0,0.0,22.36875
+corner,test,opposing start,dagger,16,5,77.45625,76.697574,78.214926,100.0,0.0,22.54375
+corner,test,opposing start,mapush,12,5,77.125,76.370728,77.879272,99.315625,0.684375,22.190625
+corner,test,opposing start,mapush,16,5,77.778125,77.248687,78.307563,99.303125,0.696875,21.525
+corner,test,opposing start,ours,12,5,77.075,75.722805,78.427195,100.0,0.0,22.925
+corner,test,opposing start,ours,16,5,76.959375,75.038255,78.880495,100.0,0.0,23.040625
+corner,test,opposing start,plain,12,5,81.60625,78.894361,84.318139,99.59375,0.40625,17.9875
+corner,test,opposing start,plain,16,5,81.30625,79.661359,82.951141,99.515625,0.484375,18.209375
+corner,test,opposing start,residual,12,5,76.48125,75.135192,77.827308,100.0,0.0,23.51875
+corner,test,opposing start,residual,16,5,76.940625,75.539892,78.341358,100.0,0.0,23.059375
+corner,test,opposing start,script,0,1,71.53125,,,100.0,0.0,28.46875
+corner,test,opposing start,teacher,0,1,75.859375,,,100.0,0.0,24.140625
+corner,test,schedule adversarial|closest|step:0|perm,clone,16,5,77.871875,76.4841,79.25965,100.0,0.0,22.128125
+corner,test,schedule adversarial|closest|step:0|perm,dagger,12,5,77.63125,76.967265,78.295235,100.0,0.0,22.36875
+corner,test,schedule adversarial|closest|step:0|perm,dagger,16,5,77.45625,76.697574,78.214926,100.0,0.0,22.54375
+corner,test,schedule adversarial|closest|step:0|perm,mapush,12,5,77.125,76.370728,77.879272,99.315625,0.684375,22.190625
+corner,test,schedule adversarial|closest|step:0|perm,mapush,16,5,77.778125,77.248687,78.307563,99.303125,0.696875,21.525
+corner,test,schedule adversarial|closest|step:0|perm,ours,12,5,77.075,75.722805,78.427195,100.0,0.0,22.925
+corner,test,schedule adversarial|closest|step:0|perm,ours,16,5,76.959375,75.038255,78.880495,100.0,0.0,23.040625
+corner,test,schedule adversarial|closest|step:0|perm,plain,12,5,81.60625,78.894361,84.318139,99.59375,0.40625,17.9875
+corner,test,schedule adversarial|closest|step:0|perm,plain,16,5,81.30625,79.661359,82.951141,99.515625,0.484375,18.209375
+corner,test,schedule adversarial|closest|step:0|perm,residual,12,5,76.48125,75.135192,77.827308,100.0,0.0,23.51875
+corner,test,schedule adversarial|closest|step:0|perm,residual,16,5,76.940625,75.539892,78.341358,100.0,0.0,23.059375
+corner,test,schedule adversarial|closest|step:0|perm,script,0,1,71.53125,,,100.0,0.0,28.46875
+corner,test,schedule adversarial|closest|step:0|perm,teacher,0,1,75.859375,,,100.0,0.0,24.140625
+corner,test,schedule adversarial|closest|turn_mid|perm,clone,16,5,98.78125,98.058449,99.504051,100.0,0.0,1.21875
+corner,test,schedule adversarial|closest|turn_mid|perm,dagger,12,5,98.865625,98.538789,99.192461,100.0,0.0,1.134375
+corner,test,schedule adversarial|closest|turn_mid|perm,dagger,16,5,98.740625,98.461628,99.019622,100.0,0.0,1.259375
+corner,test,schedule adversarial|closest|turn_mid|perm,mapush,12,5,95.096875,94.876351,95.317399,99.853125,0.146875,4.75625
+corner,test,schedule adversarial|closest|turn_mid|perm,mapush,16,5,95.315625,95.053747,95.577503,99.85625,0.14375,4.540625
+corner,test,schedule adversarial|closest|turn_mid|perm,ours,12,5,98.784375,98.592609,98.976141,99.996875,0.003125,1.2125
+corner,test,schedule adversarial|closest|turn_mid|perm,ours,16,5,98.690625,98.644306,98.736944,99.971875,0.028125,1.28125
+corner,test,schedule adversarial|closest|turn_mid|perm,plain,12,5,80.690625,73.271202,88.110048,85.184375,14.815625,4.49375
+corner,test,schedule adversarial|closest|turn_mid|perm,plain,16,5,78.5875,72.990898,84.184102,83.959375,16.040625,5.371875
+corner,test,schedule adversarial|closest|turn_mid|perm,residual,12,5,97.615625,96.980024,98.251226,100.0,0.0,2.384375
+corner,test,schedule adversarial|closest|turn_mid|perm,residual,16,5,97.7875,97.087906,98.487094,100.0,0.0,2.2125
+corner,test,schedule adversarial|closest|turn_mid|perm,script,0,1,90.15625,,,100.0,0.0,9.84375
+corner,test,schedule adversarial|closest|turn_mid|perm,teacher,0,1,98.625,,,100.0,0.0,1.375
+corner,test,schedule frozen|closest|step:0|perm,clone,16,5,98.9,98.416024,99.383976,100.0,0.0,1.1
+corner,test,schedule frozen|closest|step:0|perm,dagger,12,5,99.146875,98.944974,99.348776,100.0,0.0,0.853125
+corner,test,schedule frozen|closest|step:0|perm,dagger,16,5,99.096875,98.634414,99.559336,100.0,0.0,0.903125
+corner,test,schedule frozen|closest|step:0|perm,mapush,12,5,91.83125,91.637046,92.025454,99.615625,0.384375,7.784375
+corner,test,schedule frozen|closest|step:0|perm,mapush,16,5,92.109375,91.914397,92.304353,99.63125,0.36875,7.521875
+corner,test,schedule frozen|closest|step:0|perm,ours,12,5,98.040625,97.118047,98.963203,99.840625,0.159375,1.8
+corner,test,schedule frozen|closest|step:0|perm,ours,16,5,97.684375,96.64761,98.72114,99.515625,0.484375,1.83125
+corner,test,schedule frozen|closest|step:0|perm,plain,12,5,77.384375,69.320597,85.448153,83.434375,16.565625,6.05
+corner,test,schedule frozen|closest|step:0|perm,plain,16,5,73.91875,65.009176,82.828324,81.74375,18.25625,7.825
+corner,test,schedule frozen|closest|step:0|perm,residual,12,5,97.615625,97.21271,98.01854,100.0,0.0,2.384375
+corner,test,schedule frozen|closest|step:0|perm,residual,16,5,97.684375,97.080539,98.288211,100.0,0.0,2.315625
+corner,test,schedule frozen|closest|step:0|perm,script,0,1,70.0,,,99.8125,0.1875,29.8125
+corner,test,schedule frozen|closest|step:0|perm,teacher,0,1,98.6875,,,100.0,0.0,1.3125
+corner,test,schedule frozen|closest|turn_entry|perm,clone,16,5,99.271875,98.780949,99.762801,100.0,0.0,0.728125
+corner,test,schedule frozen|closest|turn_entry|perm,dagger,12,5,99.4875,99.209923,99.765077,100.0,0.0,0.5125
+corner,test,schedule frozen|closest|turn_entry|perm,dagger,16,5,99.515625,99.261183,99.770067,100.0,0.0,0.484375
+corner,test,schedule frozen|closest|turn_entry|perm,mapush,12,5,92.859375,92.532136,93.186614,99.6,0.4,6.740625
+corner,test,schedule frozen|closest|turn_entry|perm,mapush,16,5,92.840625,92.578747,93.102503,99.5625,0.4375,6.721875
+corner,test,schedule frozen|closest|turn_entry|perm,ours,12,5,98.34375,97.527985,99.159515,99.85625,0.14375,1.5125
+corner,test,schedule frozen|closest|turn_entry|perm,ours,16,5,97.75625,96.311129,99.201371,99.365625,0.634375,1.609375
+corner,test,schedule frozen|closest|turn_entry|perm,plain,12,5,77.565625,69.869595,85.261655,83.365625,16.634375,5.8
+corner,test,schedule frozen|closest|turn_entry|perm,plain,16,5,73.91875,65.032124,82.805376,81.48125,18.51875,7.5625
+corner,test,schedule frozen|closest|turn_entry|perm,residual,12,5,98.05,97.725533,98.374467,100.0,0.0,1.95
+corner,test,schedule frozen|closest|turn_entry|perm,residual,16,5,98.109375,97.579298,98.639452,100.0,0.0,1.890625
+corner,test,schedule frozen|closest|turn_entry|perm,script,0,1,75.546875,,,100.0,0.0,24.453125
+corner,test,schedule frozen|closest|turn_entry|perm,teacher,0,1,98.90625,,,100.0,0.0,1.09375
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,clone,16,5,98.1125,96.933708,99.291292,100.0,0.0,1.8875
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,dagger,12,5,97.80625,97.429651,98.182849,100.0,0.0,2.19375
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,dagger,16,5,97.878125,97.333098,98.423152,100.0,0.0,2.121875
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,mapush,12,5,93.321875,92.957725,93.686025,99.6,0.4,6.278125
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,mapush,16,5,93.31875,93.002746,93.634754,99.5625,0.4375,6.24375
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,ours,12,5,97.75625,96.808913,98.703587,99.85625,0.14375,2.1
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,ours,16,5,97.203125,95.328994,99.077256,99.365625,0.634375,2.1625
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,plain,12,5,78.23125,70.710035,85.752465,83.365625,16.634375,5.134375
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,plain,16,5,75.85625,70.129875,81.582625,81.48125,18.51875,5.625
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,residual,12,5,97.5375,97.039344,98.035656,100.0,0.0,2.4625
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,residual,16,5,97.490625,96.794537,98.186713,100.0,0.0,2.509375
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,script,0,1,78.71875,,,100.0,0.0,21.28125
+corner,test,schedule frozen|closest|turn_entry|perm;adversarial|closest|turn_mid|perm,teacher,0,1,98.28125,,,100.0,0.0,1.71875
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,clone,16,5,98.015625,96.922692,99.108558,100.0,0.0,1.984375
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,dagger,12,5,98.01875,97.545628,98.491872,100.0,0.0,1.98125
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,dagger,16,5,97.946875,97.349116,98.544634,100.0,0.0,2.053125
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,mapush,12,5,90.653125,90.06428,91.24197,99.6,0.4,8.946875
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,mapush,16,5,90.7875,90.428293,91.146707,99.5625,0.4375,8.775
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,ours,12,5,97.578125,96.658571,98.497679,99.85625,0.14375,2.278125
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,ours,16,5,97.059375,95.245439,98.873311,99.365625,0.634375,2.30625
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,plain,12,5,75.0125,66.497346,83.527654,83.365625,16.634375,8.353125
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,plain,16,5,73.0125,63.63857,82.38643,81.48125,18.51875,8.46875
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,residual,12,5,97.075,96.517681,97.632319,100.0,0.0,2.925
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,residual,16,5,97.115625,96.502019,97.729231,100.0,0.0,2.884375
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,script,0,1,62.359375,,,100.0,0.0,37.640625
+corner,test,schedule frozen|closest|turn_entry|perm;frozen|closest|turn_mid|perm,teacher,0,1,97.953125,,,100.0,0.0,2.046875
+corner,test,schedule frozen|closest|turn_mid|perm,clone,16,5,98.721875,98.037952,99.405798,100.0,0.0,1.278125
+corner,test,schedule frozen|closest|turn_mid|perm,dagger,12,5,98.965625,98.626135,99.305115,100.0,0.0,1.034375
+corner,test,schedule frozen|closest|turn_mid|perm,dagger,16,5,98.79375,98.469573,99.117927,100.0,0.0,1.20625
+corner,test,schedule frozen|closest|turn_mid|perm,mapush,12,5,94.015625,93.78648,94.24477,99.853125,0.146875,5.8375
+corner,test,schedule frozen|closest|turn_mid|perm,mapush,16,5,94.296875,94.005214,94.588536,99.85625,0.14375,5.559375
+corner,test,schedule frozen|closest|turn_mid|perm,ours,12,5,98.671875,98.472129,98.871621,99.996875,0.003125,1.325
+corner,test,schedule frozen|closest|turn_mid|perm,ours,16,5,98.609375,98.578699,98.640051,99.971875,0.028125,1.3625
+corner,test,schedule frozen|closest|turn_mid|perm,plain,12,5,80.50625,72.99084,88.02166,85.184375,14.815625,4.678125
+corner,test,schedule frozen|closest|turn_mid|perm,plain,16,5,76.83125,69.240705,84.421795,83.959375,16.040625,7.128125
+corner,test,schedule frozen|closest|turn_mid|perm,residual,12,5,97.484375,96.723643,98.245107,100.0,0.0,2.515625
+corner,test,schedule frozen|closest|turn_mid|perm,residual,16,5,97.66875,96.902546,98.434954,100.0,0.0,2.33125
+corner,test,schedule frozen|closest|turn_mid|perm,script,0,1,89.1875,,,100.0,0.0,10.8125
+corner,test,schedule frozen|closest|turn_mid|perm,teacher,0,1,98.546875,,,100.0,0.0,1.453125
+corner,test,schedule frozen|farthest|turn_mid|perm,clone,16,5,99.165625,98.614896,99.716354,100.0,0.0,0.834375
+corner,test,schedule frozen|farthest|turn_mid|perm,dagger,12,5,99.228125,98.969429,99.486821,100.0,0.0,0.771875
+corner,test,schedule frozen|farthest|turn_mid|perm,dagger,16,5,99.171875,98.838088,99.505662,100.0,0.0,0.828125
+corner,test,schedule frozen|farthest|turn_mid|perm,mapush,12,5,95.171875,94.945207,95.398543,99.853125,0.146875,4.68125
+corner,test,schedule frozen|farthest|turn_mid|perm,mapush,16,5,95.2875,94.961817,95.613183,99.85625,0.14375,4.56875
+corner,test,schedule frozen|farthest|turn_mid|perm,ours,12,5,98.840625,98.616294,99.064956,99.996875,0.003125,1.15625
+corner,test,schedule frozen|farthest|turn_mid|perm,ours,16,5,98.75625,98.711586,98.800914,99.971875,0.028125,1.215625
+corner,test,schedule frozen|farthest|turn_mid|perm,plain,12,5,80.65625,73.03888,88.27362,85.184375,14.815625,4.528125
+corner,test,schedule frozen|farthest|turn_mid|perm,plain,16,5,77.025,69.671271,84.378729,83.959375,16.040625,6.934375
+corner,test,schedule frozen|farthest|turn_mid|perm,residual,12,5,97.746875,97.140551,98.353199,100.0,0.0,2.253125
+corner,test,schedule frozen|farthest|turn_mid|perm,residual,16,5,97.9375,97.254871,98.620129,100.0,0.0,2.0625
+corner,test,schedule frozen|farthest|turn_mid|perm,script,0,1,89.65625,,,100.0,0.0,10.34375
+corner,test,schedule frozen|farthest|turn_mid|perm,teacher,0,1,98.703125,,,100.0,0.0,1.296875
+corner,test,schedule partial|closest|turn_mid|perm,clone,16,5,98.796875,98.194506,99.399244,100.0,0.0,1.203125
+corner,test,schedule partial|closest|turn_mid|perm,dagger,12,5,99.14375,98.957966,99.329534,100.0,0.0,0.85625
+corner,test,schedule partial|closest|turn_mid|perm,dagger,16,5,99.015625,98.59749,99.43376,100.0,0.0,0.984375
+corner,test,schedule partial|closest|turn_mid|perm,mapush,12,5,94.603125,94.494583,94.711667,99.853125,0.146875,5.25
+corner,test,schedule partial|closest|turn_mid|perm,mapush,16,5,94.765625,94.452192,95.079058,99.85625,0.14375,5.090625
+corner,test,schedule partial|closest|turn_mid|perm,ours,12,5,98.74375,98.518916,98.968584,99.996875,0.003125,1.253125
+corner,test,schedule partial|closest|turn_mid|perm,ours,16,5,98.665625,98.62312,98.70813,99.971875,0.028125,1.30625
+corner,test,schedule partial|closest|turn_mid|perm,plain,12,5,80.66875,73.159881,88.177619,85.184375,14.815625,4.515625
+corner,test,schedule partial|closest|turn_mid|perm,plain,16,5,77.578125,71.133298,84.022952,83.959375,16.040625,6.38125
+corner,test,schedule partial|closest|turn_mid|perm,residual,12,5,97.5875,96.878023,98.296977,100.0,0.0,2.4125
+corner,test,schedule partial|closest|turn_mid|perm,residual,16,5,97.7875,97.045986,98.529014,100.0,0.0,2.2125
+corner,test,schedule partial|closest|turn_mid|perm,script,0,1,89.59375,,,100.0,0.0,10.40625
+corner,test,schedule partial|closest|turn_mid|perm,teacher,0,1,98.59375,,,100.0,0.0,1.40625
+corner,test,schedule random|closest|step:0|perm,clone,16,5,98.765625,98.288621,99.242629,100.0,0.0,1.234375
+corner,test,schedule random|closest|step:0|perm,dagger,12,5,99.128125,98.910609,99.345641,100.0,0.0,0.871875
+corner,test,schedule random|closest|step:0|perm,dagger,16,5,98.984375,98.44132,99.52743,100.0,0.0,1.015625
+corner,test,schedule random|closest|step:0|perm,mapush,12,5,91.734375,91.42854,92.04021,99.6125,0.3875,7.878125
+corner,test,schedule random|closest|step:0|perm,mapush,16,5,91.959375,91.585534,92.333216,99.590625,0.409375,7.63125
+corner,test,schedule random|closest|step:0|perm,ours,12,5,97.934375,97.077606,98.791144,99.871875,0.128125,1.9375
+corner,test,schedule random|closest|step:0|perm,ours,16,5,97.61875,96.726346,98.511154,99.565625,0.434375,1.946875
+corner,test,schedule random|closest|step:0|perm,plain,12,5,77.565625,69.648408,85.482842,83.78125,16.21875,6.215625
+corner,test,schedule random|closest|step:0|perm,plain,16,5,74.13125,64.985005,83.277495,82.15625,17.84375,8.025
+corner,test,schedule random|closest|step:0|perm,residual,12,5,97.478125,96.885743,98.070507,100.0,0.0,2.521875
+corner,test,schedule random|closest|step:0|perm,residual,16,5,97.490625,96.818611,98.162639,100.0,0.0,2.509375
+corner,test,schedule random|closest|step:0|perm,script,0,1,70.234375,,,99.765625,0.234375,29.53125
+corner,test,schedule random|closest|step:0|perm,teacher,0,1,98.6875,,,100.0,0.0,1.3125
+corner,test,short,clone,16,5,96.954167,96.18763,97.720703,100.0,0.0,3.045833
+corner,test,short,dagger,12,5,97.183712,97.0769,97.290524,100.0,0.0,2.816288
+corner,test,short,dagger,16,5,97.163636,96.915906,97.411366,100.0,0.0,2.836364
+corner,test,short,mapush,12,5,92.532955,92.038072,93.027837,99.808333,0.191667,7.275379
+corner,test,short,mapush,16,5,92.95303,92.523609,93.382452,99.819697,0.180303,6.866667
+corner,test,short,ours,12,5,96.885227,96.555006,97.215448,99.910985,0.089015,3.025758
+corner,test,short,ours,16,5,96.586742,95.653147,97.520338,99.647348,0.352652,3.060606
+corner,test,short,plain,12,5,92.457576,89.044304,95.870848,96.645076,3.354924,4.1875
+corner,test,short,plain,16,5,89.518939,81.800384,97.237494,94.262879,5.737121,4.743939
+corner,test,short,residual,12,5,95.944697,95.55135,96.338044,100.0,0.0,4.055303
+corner,test,short,residual,16,5,96.085227,95.624352,96.546103,100.0,0.0,3.914773
+corner,test,short,script,0,1,81.125,,,100.0,0.0,18.875
+corner,test,short,teacher,0,1,96.734848,,,100.0,0.0,3.265152
+corner,test,short early,clone,16,5,99.310417,98.612076,100.008757,100.0,0.0,0.689583
+corner,test,short early,dagger,12,5,99.69375,99.52056,99.86694,100.0,0.0,0.30625
+corner,test,short early,dagger,16,5,99.75625,99.429606,100.082894,100.0,0.0,0.24375
+corner,test,short early,mapush,12,5,92.708333,92.129835,93.286832,99.75625,0.24375,7.047917
+corner,test,short early,mapush,16,5,93.129167,92.620316,93.638017,99.795833,0.204167,6.666667
+corner,test,short early,ours,12,5,99.108333,98.734297,99.48237,99.808333,0.191667,0.7
+corner,test,short early,ours,16,5,98.66875,97.124195,100.213305,99.39375,0.60625,0.725
+corner,test,short early,plain,12,5,92.066667,87.389165,96.744169,95.59375,4.40625,3.527083
+corner,test,short early,plain,16,5,88.48125,77.206624,99.755876,92.952083,7.047917,4.470833
+corner,test,short early,residual,12,5,98.308333,97.966425,98.650241,100.0,0.0,1.691667
+corner,test,short early,residual,16,5,98.33125,97.898647,98.763853,100.0,0.0,1.66875
+corner,test,short early,script,0,1,71.0,,,100.0,0.0,29.0
+corner,test,short early,teacher,0,1,99.302083,,,100.0,0.0,0.697917
+corner,test,short healthy,clone,16,5,99.429167,98.747065,100.111268,100.0,0.0,0.570833
+corner,test,short healthy,dagger,12,5,99.875,99.715539,100.034461,100.0,0.0,0.125
+corner,test,short healthy,dagger,16,5,99.825,99.594644,100.055356,100.0,0.0,0.175
+corner,test,short healthy,mapush,12,5,96.083333,95.772917,96.393749,99.925,0.075,3.841667
+corner,test,short healthy,mapush,16,5,96.504167,96.145076,96.863257,99.954167,0.045833,3.45
+corner,test,short healthy,ours,12,5,99.4875,99.298646,99.676354,99.995833,0.004167,0.508333
+corner,test,short healthy,ours,16,5,99.391667,99.139935,99.643398,99.966667,0.033333,0.575
+corner,test,short healthy,plain,12,5,95.9875,92.494333,99.480667,97.141667,2.858333,1.154167
+corner,test,short healthy,plain,16,5,92.8625,86.775308,98.949692,94.675,5.325,1.8125
+corner,test,short healthy,residual,12,5,98.466667,97.895634,99.037699,100.0,0.0,1.533333
+corner,test,short healthy,residual,16,5,98.625,98.109908,99.140092,100.0,0.0,1.375
+corner,test,short healthy,script,0,1,93.208333,,,100.0,0.0,6.791667
+corner,test,short healthy,teacher,0,1,99.291667,,,100.0,0.0,0.708333
+corner,test,start frozen,clone,16,5,98.9,98.416024,99.383976,100.0,0.0,1.1
+corner,test,start frozen,dagger,12,5,99.146875,98.944974,99.348776,100.0,0.0,0.853125
+corner,test,start frozen,dagger,16,5,99.096875,98.634414,99.559336,100.0,0.0,0.903125
+corner,test,start frozen,mapush,12,5,91.83125,91.637046,92.025454,99.615625,0.384375,7.784375
+corner,test,start frozen,mapush,16,5,92.109375,91.914397,92.304353,99.63125,0.36875,7.521875
+corner,test,start frozen,ours,12,5,98.040625,97.118047,98.963203,99.840625,0.159375,1.8
+corner,test,start frozen,ours,16,5,97.684375,96.64761,98.72114,99.515625,0.484375,1.83125
+corner,test,start frozen,plain,12,5,77.384375,69.320597,85.448153,83.434375,16.565625,6.05
+corner,test,start frozen,plain,16,5,73.91875,65.009176,82.828324,81.74375,18.25625,7.825
+corner,test,start frozen,residual,12,5,97.615625,97.21271,98.01854,100.0,0.0,2.384375
+corner,test,start frozen,residual,16,5,97.684375,97.080539,98.288211,100.0,0.0,2.315625
+corner,test,start frozen,script,0,1,70.0,,,99.8125,0.1875,29.8125
+corner,test,start frozen,teacher,0,1,98.6875,,,100.0,0.0,1.3125
+corner,test,start random,clone,16,5,98.765625,98.288621,99.242629,100.0,0.0,1.234375
+corner,test,start random,dagger,12,5,99.128125,98.910609,99.345641,100.0,0.0,0.871875
+corner,test,start random,dagger,16,5,98.984375,98.44132,99.52743,100.0,0.0,1.015625
+corner,test,start random,mapush,12,5,91.734375,91.42854,92.04021,99.6125,0.3875,7.878125
+corner,test,start random,mapush,16,5,91.959375,91.585534,92.333216,99.590625,0.409375,7.63125
+corner,test,start random,ours,12,5,97.934375,97.077606,98.791144,99.871875,0.128125,1.9375
+corner,test,start random,ours,16,5,97.61875,96.726346,98.511154,99.565625,0.434375,1.946875
+corner,test,start random,plain,12,5,77.565625,69.648408,85.482842,83.78125,16.21875,6.215625
+corner,test,start random,plain,16,5,74.13125,64.985005,83.277495,82.15625,17.84375,8.025
+corner,test,start random,residual,12,5,97.478125,96.885743,98.070507,100.0,0.0,2.521875
+corner,test,start random,residual,16,5,97.490625,96.818611,98.162639,100.0,0.0,2.509375
+corner,test,start random,script,0,1,70.234375,,,99.765625,0.234375,29.53125
+corner,test,start random,teacher,0,1,98.6875,,,100.0,0.0,1.3125
+corner,test,two,clone,16,5,98.064063,96.929282,99.198843,100.0,0.0,1.935938
+corner,test,two,dagger,12,5,97.9125,97.500577,98.324423,100.0,0.0,2.0875
+corner,test,two,dagger,16,5,97.9125,97.349562,98.475438,100.0,0.0,2.0875
+corner,test,two,mapush,12,5,91.9875,91.523161,92.451839,99.6,0.4,7.6125
+corner,test,two,mapush,16,5,92.053125,91.747798,92.358452,99.5625,0.4375,7.509375
+corner,test,two,ours,12,5,97.667187,96.734687,98.599688,99.85625,0.14375,2.189062
+corner,test,two,ours,16,5,97.13125,95.287486,98.975014,99.365625,0.634375,2.234375
+corner,test,two,plain,12,5,76.621875,69.061079,84.182671,83.365625,16.634375,6.74375
+corner,test,two,plain,16,5,74.434375,67.236079,81.632671,81.48125,18.51875,7.046875
+corner,test,two,residual,12,5,97.30625,96.787777,97.824723,100.0,0.0,2.69375
+corner,test,two,residual,16,5,97.303125,96.666193,97.940057,100.0,0.0,2.696875
+corner,test,two,script,0,1,70.539062,,,100.0,0.0,29.460938
+corner,test,two,teacher,0,1,98.117188,,,100.0,0.0,1.882812
+doorway,heldout,all,clone,16,5,51.791667,45.172188,58.411146,73.0,26.7375,21.470833
+doorway,heldout,all,clone_contact,16,5,86.058333,82.983554,89.133113,98.9125,0.8375,13.104167
+doorway,heldout,all,dagger,12,5,49.65,47.007257,52.292743,69.1625,30.6125,19.7375
+doorway,heldout,all,dagger,16,5,50.091667,46.826012,53.357321,70.2,29.6375,20.270833
+doorway,heldout,all,distill,12,5,88.304167,87.034709,89.573624,99.4,0.35,11.345833
+doorway,heldout,all,distill,16,5,87.9375,86.713749,89.161251,99.3625,0.3625,11.7
+doorway,heldout,all,gru,12,5,87.833333,87.833333,87.833333,99.5,0.1875,11.979167
+doorway,heldout,all,gru,16,5,87.8375,87.825931,87.849069,99.5125,0.1875,11.975
+doorway,heldout,all,mapush,12,5,44.733333,44.143055,45.323611,61.8,37.9125,17.354167
+doorway,heldout,all,mapush,16,5,46.895833,45.560934,48.230732,63.475,36.275,16.829167
+doorway,heldout,all,near,0,1,87.833333,,,99.5,0.1875,11.979167
+doorway,heldout,all,plain,12,5,40.666667,39.348794,41.984539,42.1625,57.55,1.783333
+doorway,heldout,all,plain,16,5,41.166667,38.416556,43.916777,42.35,57.325,1.508333
+doorway,heldout,all,res_contact,12,5,88.5,87.993423,89.006577,99.175,0.6,10.9
+doorway,heldout,all,res_contact,16,5,88.695833,87.87892,89.512746,99.075,0.65,10.654167
+doorway,heldout,all,residual,12,5,47.404167,46.463517,48.344816,70.375,29.4625,23.133333
+doorway,heldout,all,residual,16,5,50.408333,48.495448,52.321219,73.5,26.2625,23.329167
+doorway,heldout,all,route,0,1,34.229167,,,50.5625,49.3125,16.458333
+doorway,heldout,all,script,0,1,37.5625,,,74.5,25.5,36.9375
+doorway,heldout,all,strong,0,1,88.270833,,,98.375,1.5,10.229167
+doorway,heldout,all,teacher,0,1,51.833333,,,74.5,25.5,22.666667
+doorway,heldout,all,track,0,1,77.020833,,,99.6875,0.0625,22.916667
+doorway,heldout,clean,clone,16,5,51.066667,43.66954,58.463793,72.4,27.3,21.633333
+doorway,heldout,clean,clone_contact,16,5,86.066667,82.82963,89.303703,98.9,0.8,13.133333
+doorway,heldout,clean,dagger,12,5,48.783333,46.058854,51.507812,67.5,32.25,18.966667
+doorway,heldout,clean,dagger,16,5,49.483333,45.298534,53.668133,69.6,30.3,20.216667
+doorway,heldout,clean,distill,12,5,88.15,86.067152,90.232848,99.4,0.5,11.35
+doorway,heldout,clean,distill,16,5,87.35,85.800682,88.899318,99.2,0.4,12.25
+doorway,heldout,clean,gru,12,5,87.833333,87.833333,87.833333,99.125,0.375,11.791667
+doorway,heldout,clean,gru,16,5,87.833333,87.833333,87.833333,99.15,0.375,11.791667
+doorway,heldout,clean,mapush,12,5,43.125,42.755531,43.494469,59.525,40.15,16.725
+doorway,heldout,clean,mapush,16,5,45.516667,44.119028,46.914305,61.1,38.625,15.858333
+doorway,heldout,clean,near,0,1,87.833333,,,99.125,0.375,11.791667
+doorway,heldout,clean,plain,12,5,41.516667,40.650494,42.382839,43.1,56.675,1.808333
+doorway,heldout,clean,plain,16,5,41.775,39.13758,44.41242,42.975,56.675,1.55
+doorway,heldout,clean,res_contact,12,5,87.966667,86.738876,89.194457,98.775,0.925,11.108333
+doorway,heldout,clean,res_contact,16,5,87.816667,86.558088,89.075245,98.825,1.0,11.183333
+doorway,heldout,clean,residual,12,5,45.741667,44.115723,47.36761,66.15,33.7,20.558333
+doorway,heldout,clean,residual,16,5,48.208333,45.947287,50.46938,69.05,30.65,21.141667
+doorway,heldout,clean,route,0,1,32.583333,,,47.625,52.125,15.291667
+doorway,heldout,clean,script,0,1,37.166667,,,74.0,26.0,36.833333
+doorway,heldout,clean,strong,0,1,87.333333,,,97.875,2.0,10.666667
+doorway,heldout,clean,teacher,0,1,50.875,,,74.0,26.0,23.125
+doorway,heldout,clean,track,0,1,75.291667,,,99.75,0.0,24.708333
+doorway,heldout,door_width=0.45,clone,16,5,51.791667,45.172188,58.411146,73.0,26.7375,21.470833
+doorway,heldout,door_width=0.45,clone_contact,16,5,86.058333,82.983554,89.133113,98.9125,0.8375,13.104167
+doorway,heldout,door_width=0.45,dagger,12,5,49.65,47.007257,52.292743,69.1625,30.6125,19.7375
+doorway,heldout,door_width=0.45,dagger,16,5,50.091667,46.826012,53.357321,70.2,29.6375,20.270833
+doorway,heldout,door_width=0.45,distill,12,5,88.304167,87.034709,89.573624,99.4,0.35,11.345833
+doorway,heldout,door_width=0.45,distill,16,5,87.9375,86.713749,89.161251,99.3625,0.3625,11.7
+doorway,heldout,door_width=0.45,gru,12,5,87.833333,87.833333,87.833333,99.5,0.1875,11.979167
+doorway,heldout,door_width=0.45,gru,16,5,87.8375,87.825931,87.849069,99.5125,0.1875,11.975
+doorway,heldout,door_width=0.45,mapush,12,5,44.733333,44.143055,45.323611,61.8,37.9125,17.354167
+doorway,heldout,door_width=0.45,mapush,16,5,46.895833,45.560934,48.230732,63.475,36.275,16.829167
+doorway,heldout,door_width=0.45,near,0,1,87.833333,,,99.5,0.1875,11.979167
+doorway,heldout,door_width=0.45,plain,12,5,40.666667,39.348794,41.984539,42.1625,57.55,1.783333
+doorway,heldout,door_width=0.45,plain,16,5,41.166667,38.416556,43.916777,42.35,57.325,1.508333
+doorway,heldout,door_width=0.45,res_contact,12,5,88.5,87.993423,89.006577,99.175,0.6,10.9
+doorway,heldout,door_width=0.45,res_contact,16,5,88.695833,87.87892,89.512746,99.075,0.65,10.654167
+doorway,heldout,door_width=0.45,residual,12,5,47.404167,46.463517,48.344816,70.375,29.4625,23.133333
+doorway,heldout,door_width=0.45,residual,16,5,50.408333,48.495448,52.321219,73.5,26.2625,23.329167
+doorway,heldout,door_width=0.45,route,0,1,34.229167,,,50.5625,49.3125,16.458333
+doorway,heldout,door_width=0.45,script,0,1,37.5625,,,74.5,25.5,36.9375
+doorway,heldout,door_width=0.45,strong,0,1,88.270833,,,98.375,1.5,10.229167
+doorway,heldout,door_width=0.45,teacher,0,1,51.833333,,,74.5,25.5,22.666667
+doorway,heldout,door_width=0.45,track,0,1,77.020833,,,99.6875,0.0625,22.916667
+doorway,heldout,event single,clone,16,5,54.0,47.631033,60.368967,73.0,26.7375,19.2625
+doorway,heldout,event single,clone_contact,16,5,88.075,84.934961,91.215039,98.9125,0.8375,11.0875
+doorway,heldout,event single,dagger,12,5,51.5125,48.279383,54.745617,69.1625,30.6125,17.875
+doorway,heldout,event single,dagger,16,5,52.4375,48.943165,55.931835,70.2,29.6375,17.925
+doorway,heldout,event single,distill,12,5,89.925,88.71602,91.13398,99.4,0.35,9.725
+doorway,heldout,event single,distill,16,5,90.125,88.834578,91.415422,99.3625,0.3625,9.5125
+doorway,heldout,event single,gru,12,5,89.625,89.625,89.625,99.5,0.1875,10.1875
+doorway,heldout,event single,gru,16,5,89.625,89.625,89.625,99.5125,0.1875,10.1875
+doorway,heldout,event single,mapush,12,5,46.8875,46.365761,47.409239,61.8,37.9125,15.2
+doorway,heldout,event single,mapush,16,5,49.1,47.863683,50.336317,63.475,36.275,14.625
+doorway,heldout,event single,near,0,1,89.625,,,99.5,0.1875,10.1875
+doorway,heldout,event single,plain,12,5,40.775,39.40798,42.14202,42.1625,57.55,1.675
+doorway,heldout,event single,plain,16,5,41.2125,38.478349,43.946651,42.35,57.325,1.4625
+doorway,heldout,event single,res_contact,12,5,91.175,90.545977,91.804023,99.175,0.6,8.225
+doorway,heldout,event single,res_contact,16,5,91.7,90.981586,92.418414,99.075,0.65,7.65
+doorway,heldout,event single,residual,12,5,50.0,49.055907,50.944093,70.375,29.4625,20.5375
+doorway,heldout,event single,residual,16,5,53.1875,51.282642,55.092358,73.5,26.2625,20.55
+doorway,heldout,event single,route,0,1,35.75,,,50.5625,49.3125,14.9375
+doorway,heldout,event single,script,0,1,39.875,,,74.5,25.5,34.625
+doorway,heldout,event single,strong,0,1,91.25,,,98.375,1.5,7.25
+doorway,heldout,event single,teacher,0,1,54.125,,,74.5,25.5,20.375
+doorway,heldout,event single,track,0,1,79.125,,,99.6875,0.0625,20.8125
+doorway,heldout,faulted,clone,16,5,51.791667,45.172188,58.411146,73.0,26.7375,21.470833
+doorway,heldout,faulted,clone_contact,16,5,86.058333,82.983554,89.133113,98.9125,0.8375,13.104167
+doorway,heldout,faulted,dagger,12,5,49.65,47.007257,52.292743,69.1625,30.6125,19.7375
+doorway,heldout,faulted,dagger,16,5,50.091667,46.826012,53.357321,70.2,29.6375,20.270833
+doorway,heldout,faulted,distill,12,5,88.304167,87.034709,89.573624,99.4,0.35,11.345833
+doorway,heldout,faulted,distill,16,5,87.9375,86.713749,89.161251,99.3625,0.3625,11.7
+doorway,heldout,faulted,gru,12,5,87.833333,87.833333,87.833333,99.5,0.1875,11.979167
+doorway,heldout,faulted,gru,16,5,87.8375,87.825931,87.849069,99.5125,0.1875,11.975
+doorway,heldout,faulted,mapush,12,5,44.733333,44.143055,45.323611,61.8,37.9125,17.354167
+doorway,heldout,faulted,mapush,16,5,46.895833,45.560934,48.230732,63.475,36.275,16.829167
+doorway,heldout,faulted,near,0,1,87.833333,,,99.5,0.1875,11.979167
+doorway,heldout,faulted,plain,12,5,40.666667,39.348794,41.984539,42.1625,57.55,1.783333
+doorway,heldout,faulted,plain,16,5,41.166667,38.416556,43.916777,42.35,57.325,1.508333
+doorway,heldout,faulted,res_contact,12,5,88.5,87.993423,89.006577,99.175,0.6,10.9
+doorway,heldout,faulted,res_contact,16,5,88.695833,87.87892,89.512746,99.075,0.65,10.654167
+doorway,heldout,faulted,residual,12,5,47.404167,46.463517,48.344816,70.375,29.4625,23.133333
+doorway,heldout,faulted,residual,16,5,50.408333,48.495448,52.321219,73.5,26.2625,23.329167
+doorway,heldout,faulted,route,0,1,34.229167,,,50.5625,49.3125,16.458333
+doorway,heldout,faulted,script,0,1,37.5625,,,74.5,25.5,36.9375
+doorway,heldout,faulted,strong,0,1,88.270833,,,98.375,1.5,10.229167
+doorway,heldout,faulted,teacher,0,1,51.833333,,,74.5,25.5,22.666667
+doorway,heldout,faulted,track,0,1,77.020833,,,99.6875,0.0625,22.916667
+doorway,heldout,layout 4,clone,16,5,50.75,43.243286,58.256714,71.475,28.075,21.175
+doorway,heldout,layout 4,clone_contact,16,5,85.233333,82.436095,88.030572,98.575,1.1,13.666667
+doorway,heldout,layout 4,dagger,12,5,47.841667,44.955002,50.728331,67.025,32.625,19.533333
+doorway,heldout,layout 4,dagger,16,5,48.683333,45.006873,52.359794,68.225,31.475,19.841667
+doorway,heldout,layout 4,distill,12,5,87.191667,85.743243,88.64009,99.05,0.575,12.233333
+doorway,heldout,layout 4,distill,16,5,86.791667,85.91444,87.668893,99.05,0.5,12.708333
+doorway,heldout,layout 4,gru,12,5,87.291667,87.291667,87.291667,99.375,0.125,12.583333
+doorway,heldout,layout 4,gru,16,5,87.3,87.276863,87.323137,99.4,0.125,12.575
+doorway,heldout,layout 4,mapush,12,5,42.491667,41.629521,43.353813,59.65,39.875,17.633333
+doorway,heldout,layout 4,mapush,16,5,44.333333,42.975325,45.691342,61.2,38.375,17.291667
+doorway,heldout,layout 4,near,0,1,87.291667,,,99.375,0.125,12.583333
+doorway,heldout,layout 4,plain,12,5,44.35,41.567151,47.132849,46.025,53.625,2.025
+doorway,heldout,layout 4,plain,16,5,45.375,41.266627,49.483373,46.325,53.15,1.475
+doorway,heldout,layout 4,res_contact,12,5,87.491667,86.887883,88.09545,99.15,0.575,11.933333
+doorway,heldout,layout 4,res_contact,16,5,87.533333,86.262164,88.804503,98.925,0.8,11.666667
+doorway,heldout,layout 4,residual,12,5,45.958333,45.275889,46.640778,69.275,30.525,23.516667
+doorway,heldout,layout 4,residual,16,5,49.333333,47.070216,51.596451,72.525,27.1,23.566667
+doorway,heldout,layout 4,route,0,1,32.416667,,,47.75,52.0,15.583333
+doorway,heldout,layout 4,script,0,1,43.291667,,,74.25,25.75,30.958333
+doorway,heldout,layout 4,strong,0,1,86.583333,,,98.125,1.75,11.666667
+doorway,heldout,layout 4,teacher,0,1,52.666667,,,74.25,25.75,21.583333
+doorway,heldout,layout 4,track,0,1,75.625,,,99.625,0.125,24.25
+doorway,heldout,layout 5,clone,16,5,52.833333,46.895176,58.77149,74.525,25.4,21.766667
+doorway,heldout,layout 5,clone_contact,16,5,86.883333,83.379885,90.386781,99.25,0.575,12.541667
+doorway,heldout,layout 5,dagger,12,5,51.458333,48.921686,53.994981,71.3,28.6,19.941667
+doorway,heldout,layout 5,dagger,16,5,51.5,48.350259,54.649741,72.175,27.8,20.7
+doorway,heldout,layout 5,distill,12,5,89.416667,88.171773,90.66156,99.75,0.125,10.458333
+doorway,heldout,layout 5,distill,16,5,89.083333,86.890801,91.275866,99.675,0.225,10.691667
+doorway,heldout,layout 5,gru,12,5,88.375,88.375,88.375,99.625,0.25,11.375
+doorway,heldout,layout 5,gru,16,5,88.375,88.375,88.375,99.625,0.25,11.375
+doorway,heldout,layout 5,mapush,12,5,46.975,46.449173,47.500827,63.95,35.95,17.075
+doorway,heldout,layout 5,mapush,16,5,49.458333,47.981817,50.93485,65.75,34.175,16.366667
+doorway,heldout,layout 5,near,0,1,88.375,,,99.625,0.25,11.375
+doorway,heldout,layout 5,plain,12,5,36.983333,35.631944,38.334723,38.3,61.475,1.541667
+doorway,heldout,layout 5,plain,16,5,36.958333,35.449096,38.467571,38.375,61.5,1.541667
+doorway,heldout,layout 5,res_contact,12,5,89.508333,88.641543,90.375124,99.2,0.625,9.866667
+doorway,heldout,layout 5,res_contact,16,5,89.858333,89.353278,90.363389,99.225,0.5,9.641667
+doorway,heldout,layout 5,residual,12,5,48.85,47.63856,50.06144,71.475,28.4,22.75
+doorway,heldout,layout 5,residual,16,5,51.483333,49.803466,53.163201,74.475,25.425,23.091667
+doorway,heldout,layout 5,route,0,1,36.041667,,,53.375,46.625,17.333333
+doorway,heldout,layout 5,script,0,1,31.833333,,,74.75,25.25,42.916667
+doorway,heldout,layout 5,strong,0,1,89.958333,,,98.625,1.25,8.791667
+doorway,heldout,layout 5,teacher,0,1,51.0,,,74.75,25.25,23.75
+doorway,heldout,layout 5,track,0,1,78.416667,,,99.75,0.0,21.583333
+doorway,heldout,noisy,clone,16,5,52.516667,46.652716,58.380618,73.6,26.175,21.308333
+doorway,heldout,noisy,clone_contact,16,5,86.05,83.102092,88.997908,98.925,0.875,13.075
+doorway,heldout,noisy,dagger,12,5,50.516667,47.578262,53.455071,70.825,28.975,20.508333
+doorway,heldout,noisy,dagger,16,5,50.7,47.675014,53.724986,70.8,28.975,20.325
+doorway,heldout,noisy,distill,12,5,88.458333,87.921923,88.994744,99.4,0.2,11.341667
+doorway,heldout,noisy,distill,16,5,88.525,87.391757,89.658243,99.525,0.325,11.15
+doorway,heldout,noisy,gru,12,5,87.833333,87.833333,87.833333,99.875,0.0,12.166667
+doorway,heldout,noisy,gru,16,5,87.841667,87.81853,87.864804,99.875,0.0,12.158333
+doorway,heldout,noisy,mapush,12,5,46.341667,45.453524,47.22981,64.075,35.675,17.983333
+doorway,heldout,noisy,mapush,16,5,48.275,46.909816,49.640184,65.85,33.925,17.8
+doorway,heldout,noisy,near,0,1,87.833333,,,99.875,0.0,12.166667
+doorway,heldout,noisy,plain,12,5,39.816667,38.012719,41.620614,41.225,58.425,1.758333
+doorway,heldout,noisy,plain,16,5,40.558333,37.633396,43.483271,41.725,57.975,1.466667
+doorway,heldout,noisy,res_contact,12,5,89.033333,88.115548,89.951119,99.575,0.275,10.691667
+doorway,heldout,noisy,res_contact,16,5,89.575,88.761576,90.388424,99.325,0.3,10.125
+doorway,heldout,noisy,residual,12,5,49.066667,48.201267,49.932066,74.6,25.225,25.708333
+doorway,heldout,noisy,residual,16,5,52.608333,50.79366,54.423006,77.95,21.875,25.516667
+doorway,heldout,noisy,route,0,1,35.875,,,53.5,46.5,17.625
+doorway,heldout,noisy,script,0,1,37.958333,,,75.0,25.0,37.041667
+doorway,heldout,noisy,strong,0,1,89.208333,,,98.875,1.0,9.791667
+doorway,heldout,noisy,teacher,0,1,52.791667,,,75.0,25.0,22.208333
+doorway,heldout,noisy,track,0,1,78.75,,,99.625,0.125,21.125
+doorway,heldout,schedule frozen|closest|door_near|perm,clone,16,5,54.0,47.631033,60.368967,73.0,26.7375,19.2625
+doorway,heldout,schedule frozen|closest|door_near|perm,clone_contact,16,5,88.075,84.934961,91.215039,98.9125,0.8375,11.0875
+doorway,heldout,schedule frozen|closest|door_near|perm,dagger,12,5,51.5125,48.279383,54.745617,69.1625,30.6125,17.875
+doorway,heldout,schedule frozen|closest|door_near|perm,dagger,16,5,52.4375,48.943165,55.931835,70.2,29.6375,17.925
+doorway,heldout,schedule frozen|closest|door_near|perm,distill,12,5,89.925,88.71602,91.13398,99.4,0.35,9.725
+doorway,heldout,schedule frozen|closest|door_near|perm,distill,16,5,90.125,88.834578,91.415422,99.3625,0.3625,9.5125
+doorway,heldout,schedule frozen|closest|door_near|perm,gru,12,5,89.625,89.625,89.625,99.5,0.1875,10.1875
+doorway,heldout,schedule frozen|closest|door_near|perm,gru,16,5,89.625,89.625,89.625,99.5125,0.1875,10.1875
+doorway,heldout,schedule frozen|closest|door_near|perm,mapush,12,5,46.8875,46.365761,47.409239,61.8,37.9125,15.2
+doorway,heldout,schedule frozen|closest|door_near|perm,mapush,16,5,49.1,47.863683,50.336317,63.475,36.275,14.625
+doorway,heldout,schedule frozen|closest|door_near|perm,near,0,1,89.625,,,99.5,0.1875,10.1875
+doorway,heldout,schedule frozen|closest|door_near|perm,plain,12,5,40.775,39.40798,42.14202,42.1625,57.55,1.675
+doorway,heldout,schedule frozen|closest|door_near|perm,plain,16,5,41.2125,38.478349,43.946651,42.35,57.325,1.4625
+doorway,heldout,schedule frozen|closest|door_near|perm,res_contact,12,5,91.175,90.545977,91.804023,99.175,0.6,8.225
+doorway,heldout,schedule frozen|closest|door_near|perm,res_contact,16,5,91.7,90.981586,92.418414,99.075,0.65,7.65
+doorway,heldout,schedule frozen|closest|door_near|perm,residual,12,5,50.0,49.055907,50.944093,70.375,29.4625,20.5375
+doorway,heldout,schedule frozen|closest|door_near|perm,residual,16,5,53.1875,51.282642,55.092358,73.5,26.2625,20.55
+doorway,heldout,schedule frozen|closest|door_near|perm,route,0,1,35.75,,,50.5625,49.3125,14.9375
+doorway,heldout,schedule frozen|closest|door_near|perm,script,0,1,39.875,,,74.5,25.5,34.625
+doorway,heldout,schedule frozen|closest|door_near|perm,strong,0,1,91.25,,,98.375,1.5,7.25
+doorway,heldout,schedule frozen|closest|door_near|perm,teacher,0,1,54.125,,,74.5,25.5,20.375
+doorway,heldout,schedule frozen|closest|door_near|perm,track,0,1,79.125,,,99.6875,0.0625,20.8125
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,clone,16,5,49.825,41.963519,57.686481,73.0,26.7375,23.4375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,clone_contact,16,5,85.725,82.866475,88.583525,98.9125,0.8375,13.4375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,dagger,12,5,48.7375,44.955788,52.519212,69.1625,30.6125,20.65
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,dagger,16,5,48.225,45.06956,51.38044,70.2,29.6375,22.1375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,distill,12,5,87.7125,85.36981,90.05519,99.4,0.35,11.9375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,distill,16,5,86.1625,83.166141,89.158859,99.3625,0.3625,13.475
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,gru,12,5,87.625,87.625,87.625,99.5,0.1875,12.1875
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,gru,16,5,87.625,87.625,87.625,99.5125,0.1875,12.1875
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,mapush,12,5,43.1875,42.337391,44.037609,61.8,37.9125,18.9
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,mapush,16,5,45.3875,44.078083,46.696917,63.475,36.275,18.3375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,near,0,1,87.625,,,99.5,0.1875,12.1875
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,plain,12,5,41.025,39.817017,42.232983,42.1625,57.55,1.425
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,plain,16,5,41.4375,38.668113,44.206887,42.35,57.325,1.2375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,res_contact,12,5,86.0875,85.405202,86.769798,99.175,0.6,13.3125
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,res_contact,16,5,85.3,83.593241,87.006759,99.075,0.65,14.05
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,residual,12,5,45.1,44.177524,46.022476,70.375,29.4625,25.4375
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,residual,16,5,47.7875,45.686022,49.888978,73.5,26.2625,25.95
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,route,0,1,33.1875,,,50.5625,49.3125,17.5
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,script,0,1,36.75,,,74.5,25.5,37.75
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,strong,0,1,85.25,,,98.375,1.5,13.25
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,teacher,0,1,50.6875,,,74.5,25.5,23.8125
+doorway,heldout,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,track,0,1,76.625,,,99.6875,0.0625,23.3125
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,clone,16,5,51.55,45.557031,57.542969,73.0,26.7375,21.7125
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,clone_contact,16,5,84.375,80.696783,88.053217,98.9125,0.8375,14.7875
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,dagger,12,5,48.7,46.57657,50.82343,69.1625,30.6125,20.6875
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,dagger,16,5,49.6125,46.298891,52.926109,70.2,29.6375,20.75
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,distill,12,5,87.275,84.924611,89.625389,99.4,0.35,12.375
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,distill,16,5,87.525,87.032352,88.017648,99.3625,0.3625,12.1125
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,gru,12,5,86.25,86.25,86.25,99.5,0.1875,13.5625
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,gru,16,5,86.2625,86.227794,86.297206,99.5125,0.1875,13.55
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,mapush,12,5,44.125,43.455174,44.794826,61.8,37.9125,17.9625
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,mapush,16,5,46.2,44.685827,47.714173,63.475,36.275,17.525
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,near,0,1,86.25,,,99.5,0.1875,13.5625
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,plain,12,5,40.2,38.805933,41.594067,42.1625,57.55,2.25
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,plain,16,5,40.85,38.090089,43.609911,42.35,57.325,1.825
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,res_contact,12,5,88.2375,87.350299,89.124701,99.175,0.6,11.1625
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,res_contact,16,5,89.0875,88.372869,89.802131,99.075,0.65,10.2625
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,residual,12,5,47.1125,46.018586,48.206414,70.375,29.4625,23.425
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,residual,16,5,50.25,48.369003,52.130997,73.5,26.2625,23.4875
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,route,0,1,33.75,,,50.5625,49.3125,16.9375
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,script,0,1,36.0625,,,74.5,25.5,38.4375
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,strong,0,1,88.3125,,,98.375,1.5,10.1875
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,teacher,0,1,50.6875,,,74.5,25.5,23.8125
+doorway,heldout,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,track,0,1,75.3125,,,99.6875,0.0625,24.625
+doorway,heldout,two,clone,16,5,50.6875,43.887346,57.487654,73.0,26.7375,22.575
+doorway,heldout,two,clone_contact,16,5,85.05,81.973782,88.126218,98.9125,0.8375,14.1125
+doorway,heldout,two,dagger,12,5,48.71875,46.188574,51.248926,69.1625,30.6125,20.66875
+doorway,heldout,two,dagger,16,5,48.91875,45.751618,52.085882,70.2,29.6375,21.44375
+doorway,heldout,two,distill,12,5,87.49375,85.898757,89.088743,99.4,0.35,12.15625
+doorway,heldout,two,distill,16,5,86.84375,85.315375,88.372125,99.3625,0.3625,12.79375
+doorway,heldout,two,gru,12,5,86.9375,86.9375,86.9375,99.5,0.1875,12.875
+doorway,heldout,two,gru,16,5,86.94375,86.926397,86.961103,99.5125,0.1875,12.86875
+doorway,heldout,two,mapush,12,5,43.65625,42.995476,44.317024,61.8,37.9125,18.43125
+doorway,heldout,two,mapush,16,5,45.79375,44.402927,47.184573,63.475,36.275,17.93125
+doorway,heldout,two,near,0,1,86.9375,,,99.5,0.1875,12.875
+doorway,heldout,two,plain,12,5,40.6125,39.314633,41.910367,42.1625,57.55,1.8375
+doorway,heldout,two,plain,16,5,41.14375,38.382721,43.904779,42.35,57.325,1.53125
+doorway,heldout,two,res_contact,12,5,87.1625,86.663023,87.661977,99.175,0.6,12.2375
+doorway,heldout,two,res_contact,16,5,87.19375,86.204718,88.182782,99.075,0.65,12.15625
+doorway,heldout,two,residual,12,5,46.10625,45.10956,47.10294,70.375,29.4625,24.43125
+doorway,heldout,two,residual,16,5,49.01875,47.080475,50.957025,73.5,26.2625,24.71875
+doorway,heldout,two,route,0,1,33.46875,,,50.5625,49.3125,17.21875
+doorway,heldout,two,script,0,1,36.40625,,,74.5,25.5,38.09375
+doorway,heldout,two,strong,0,1,86.78125,,,98.375,1.5,11.71875
+doorway,heldout,two,teacher,0,1,50.6875,,,74.5,25.5,23.8125
+doorway,heldout,two,track,0,1,75.96875,,,99.6875,0.0625,23.96875
+doorway,test,all,clone,16,5,70.153409,65.490015,74.816804,84.573106,15.192424,14.654167
+doorway,test,all,clone_contact,16,5,90.410985,89.413194,91.408776,98.542045,1.129545,8.45947
+doorway,test,all,dagger,12,5,69.143939,65.845545,72.442333,83.287121,16.460606,14.395455
+doorway,test,all,dagger,16,5,69.639773,66.539728,72.739818,83.720455,16.009848,14.350379
+doorway,test,all,distill,12,5,91.219697,90.745412,91.693982,98.863636,0.842045,7.938258
+doorway,test,all,distill,16,5,91.121591,89.922558,92.320624,98.881439,0.867424,8.010985
+doorway,test,all,gru,12,5,91.482576,91.478369,91.486782,98.939394,0.825758,7.691667
+doorway,test,all,gru,16,5,91.493182,91.470959,91.515404,98.936364,0.825,7.681818
+doorway,test,all,mapush,12,5,57.776136,57.008217,58.544055,72.882576,26.8625,15.361364
+doorway,test,all,mapush,16,5,60.240152,58.593382,61.886921,74.542045,25.184848,14.575
+doorway,test,all,near,0,1,91.481061,,,98.939394,0.825758,7.693182
+doorway,test,all,plain,12,5,55.36553,54.118676,56.612384,56.279924,43.41553,1.218939
+doorway,test,all,plain,16,5,56.518561,54.503098,58.534024,57.458333,42.178409,1.30303
+doorway,test,all,res_contact,12,5,92.082955,91.771638,92.394271,98.795455,0.945455,6.971591
+doorway,test,all,res_contact,16,5,92.505303,92.04576,92.964846,98.829545,0.932197,6.5625
+doorway,test,all,residual,12,5,61.183712,60.394271,61.973153,79.439773,20.357576,18.458712
+doorway,test,all,residual,16,5,63.855303,62.013428,65.697178,81.447727,18.350379,17.794318
+doorway,test,all,route,0,1,46.270833,,,63.388258,36.399621,17.329545
+doorway,test,all,script,0,1,57.047348,,,87.172348,12.488636,30.464015
+doorway,test,all,strong,0,1,91.9375,,,98.799242,0.977273,7.085227
+doorway,test,all,teacher,0,1,73.378788,,,87.172348,12.488636,14.132576
+doorway,test,all,track,0,1,84.456439,,,96.905303,2.935606,12.607955
+doorway,test,clean,clone,16,5,70.178788,64.975768,75.381808,84.040909,15.715909,14.105303
+doorway,test,clean,clone_contact,16,5,90.966667,90.112978,91.820355,98.571212,1.077273,7.956061
+doorway,test,clean,dagger,12,5,69.055303,65.941682,72.168924,82.309848,17.468182,13.476515
+doorway,test,clean,dagger,16,5,69.416667,65.957404,72.875929,82.67803,17.05,13.533333
+doorway,test,clean,distill,12,5,91.658333,90.969955,92.346712,98.838636,0.848485,7.493182
+doorway,test,clean,distill,16,5,91.242424,89.607223,92.877625,98.768182,0.922727,7.834848
+doorway,test,clean,gru,12,5,91.913636,91.911533,91.91574,98.882576,0.844697,7.241667
+doorway,test,clean,gru,16,5,91.92197,91.906159,91.93778,98.879545,0.844697,7.233333
+doorway,test,clean,mapush,12,5,56.731818,55.893168,57.570469,71.47197,28.260606,15.007576
+doorway,test,clean,mapush,16,5,58.961364,57.435899,60.486829,73.009848,26.709091,14.329545
+doorway,test,clean,near,0,1,91.912879,,,98.882576,0.844697,7.242424
+doorway,test,clean,plain,12,5,55.996212,54.94323,57.049194,57.057576,42.634848,1.368939
+doorway,test,clean,plain,16,5,57.191667,55.304873,59.078461,58.271212,41.361364,1.44697
+doorway,test,clean,res_contact,12,5,92.289394,91.779728,92.79906,98.622727,1.093939,6.616667
+doorway,test,clean,res_contact,16,5,92.55,91.782823,93.317177,98.764394,1.041667,6.408333
+doorway,test,clean,residual,12,5,59.37197,58.400995,60.342944,75.626515,24.166667,16.461364
+doorway,test,clean,residual,16,5,61.839394,60.108613,63.570175,77.586364,22.246212,15.914394
+doorway,test,clean,route,0,1,44.981061,,,61.295455,38.462121,16.556818
+doorway,test,clean,script,0,1,56.67803,,,86.859848,12.791667,30.530303
+doorway,test,clean,strong,0,1,91.761364,,,98.57197,1.117424,7.121212
+doorway,test,clean,teacher,0,1,72.829545,,,86.859848,12.791667,14.378788
+doorway,test,clean,track,0,1,84.030303,,,96.901515,3.007576,12.962121
+doorway,test,door_width=0.45,clone,16,5,57.659722,51.45535,63.864095,79.811111,19.977778,22.3625
+doorway,test,door_width=0.45,clone_contact,16,5,87.843056,86.419629,89.266483,97.85,1.8,10.356944
+doorway,test,door_width=0.45,dagger,12,5,55.547222,52.57315,58.521295,77.315278,22.4875,21.965278
+doorway,test,door_width=0.45,dagger,16,5,56.811111,52.979947,60.642276,78.623611,21.175,22.013889
+doorway,test,door_width=0.45,distill,12,5,89.040278,88.451804,89.628752,98.369444,1.309722,9.65
+doorway,test,door_width=0.45,distill,16,5,89.154167,87.865397,90.442937,98.338889,1.402778,9.443056
+doorway,test,door_width=0.45,gru,12,5,89.102778,89.087353,89.118202,98.395833,1.409722,9.4875
+doorway,test,door_width=0.45,gru,16,5,89.130556,89.059608,89.201503,98.3875,1.406944,9.4625
+doorway,test,door_width=0.45,mapush,12,5,49.6125,48.898655,50.326345,65.233333,34.559722,15.827778
+doorway,test,door_width=0.45,mapush,16,5,51.941667,50.469808,53.413526,66.669444,33.1625,14.895833
+doorway,test,door_width=0.45,near,0,1,89.097222,,,98.395833,1.409722,9.493056
+doorway,test,door_width=0.45,plain,12,5,42.634722,41.569437,43.700007,43.888889,55.915278,1.45
+doorway,test,door_width=0.45,plain,16,5,43.231944,41.528552,44.935337,44.477778,55.286111,1.481944
+doorway,test,door_width=0.45,res_contact,12,5,89.841667,89.430916,90.252417,98.220833,1.555556,8.602778
+doorway,test,door_width=0.45,res_contact,16,5,90.225,89.759991,90.690009,98.205556,1.575,8.2
+doorway,test,door_width=0.45,residual,12,5,54.415278,53.173293,55.657262,75.048611,24.813889,20.770833
+doorway,test,door_width=0.45,residual,16,5,57.031944,55.307857,58.756031,77.055556,22.773611,20.194444
+doorway,test,door_width=0.45,route,0,1,38.909722,,,57.673611,42.131944,18.958333
+doorway,test,door_width=0.45,script,0,1,46.159722,,,82.902778,16.895833,36.944444
+doorway,test,door_width=0.45,strong,0,1,90.097222,,,97.763889,2.034722,7.868056
+doorway,test,door_width=0.45,teacher,0,1,60.673611,,,82.902778,16.895833,22.430556
+doorway,test,door_width=0.45,track,0,1,80.1875,,,95.541667,4.333333,15.479167
+doorway,test,door_width=0.45 early,clone,16,5,50.8375,44.553289,57.121711,70.4625,29.325,19.8375
+doorway,test,door_width=0.45 early,clone_contact,16,5,87.0625,84.089269,90.035731,98.9875,0.74375,12.19375
+doorway,test,door_width=0.45 early,dagger,12,5,48.1875,45.82966,50.54534,66.51875,33.325,18.4875
+doorway,test,door_width=0.45 early,dagger,16,5,48.98125,46.598384,51.364116,67.55625,32.2875,18.73125
+doorway,test,door_width=0.45 early,distill,12,5,88.30625,87.173192,89.439308,99.16875,0.60625,11.0875
+doorway,test,door_width=0.45 early,distill,16,5,88.54375,87.156992,89.930508,99.21875,0.49375,10.9625
+doorway,test,door_width=0.45 early,gru,12,5,88.4375,88.4375,88.4375,99.4375,0.21875,11.34375
+doorway,test,door_width=0.45 early,gru,16,5,88.4375,88.4375,88.4375,99.4375,0.21875,11.34375
+doorway,test,door_width=0.45 early,mapush,12,5,46.89375,46.259958,47.527542,61.95625,37.88125,15.225
+doorway,test,door_width=0.45 early,mapush,16,5,49.15625,47.419888,50.892612,64.0625,35.75,15.09375
+doorway,test,door_width=0.45 early,near,0,1,88.4375,,,99.4375,0.21875,11.34375
+doorway,test,door_width=0.45 early,plain,12,5,40.8125,39.233254,42.391746,42.39375,57.34375,1.84375
+doorway,test,door_width=0.45 early,plain,16,5,41.31875,39.08226,43.55524,42.70625,57.03125,1.65
+doorway,test,door_width=0.45 early,res_contact,12,5,89.9,89.333438,90.466562,99.0875,0.65625,9.44375
+doorway,test,door_width=0.45 early,res_contact,16,5,90.275,89.819675,90.730325,99.11875,0.625,9.1
+doorway,test,door_width=0.45 early,residual,12,5,51.45625,50.100233,52.812267,72.18125,27.65625,20.8875
+doorway,test,door_width=0.45 early,residual,16,5,54.26875,52.055233,56.482267,74.8875,24.93125,20.8
+doorway,test,door_width=0.45 early,route,0,1,35.9375,,,51.90625,47.875,16.1875
+doorway,test,door_width=0.45 early,script,0,1,39.53125,,,72.78125,26.875,33.59375
+doorway,test,door_width=0.45 early,strong,0,1,89.65625,,,98.125,1.53125,8.8125
+doorway,test,door_width=0.45 early,teacher,0,1,52.4375,,,72.78125,26.875,20.6875
+doorway,test,door_width=0.45 early,track,0,1,75.875,,,98.84375,0.96875,23.15625
+doorway,test,door_width=0.45 healthy,clone,16,5,65.8375,58.197821,73.477179,87.1625,12.6125,21.55
+doorway,test,door_width=0.45 healthy,clone_contact,16,5,93.0125,91.80352,94.22148,99.35,0.2375,6.75
+doorway,test,door_width=0.45 healthy,dagger,12,5,62.825,59.262224,66.387776,84.825,14.975,22.2
+doorway,test,door_width=0.45 healthy,dagger,16,5,64.8125,59.675666,69.949334,86.425,13.3375,21.85
+doorway,test,door_width=0.45 healthy,distill,12,5,93.825,93.391528,94.258472,99.6,0.0375,6.1375
+doorway,test,door_width=0.45 healthy,distill,16,5,94.075,93.017476,95.132524,99.675,0.075,5.85
+doorway,test,door_width=0.45 healthy,gru,12,5,94.4375,94.4375,94.4375,99.875,0.0,5.5625
+doorway,test,door_width=0.45 healthy,gru,16,5,94.45,94.415294,94.484706,99.8625,0.0,5.55
+doorway,test,door_width=0.45 healthy,mapush,12,5,54.9375,53.998203,55.876797,68.325,31.4375,13.625
+doorway,test,door_width=0.45 healthy,mapush,16,5,57.075,55.458861,58.691139,69.375,30.45,12.475
+doorway,test,door_width=0.45 healthy,near,0,1,94.4375,,,99.875,0.0,5.5625
+doorway,test,door_width=0.45 healthy,plain,12,5,43.7625,42.964649,44.560351,44.2625,55.5625,0.675
+doorway,test,door_width=0.45 healthy,plain,16,5,44.55,43.065957,46.034043,44.925,54.8375,0.6125
+doorway,test,door_width=0.45 healthy,res_contact,12,5,94.6,94.183533,95.016467,99.5625,0.225,5.175
+doorway,test,door_width=0.45 healthy,res_contact,16,5,95.15,94.676043,95.623957,99.5125,0.2875,4.5625
+doorway,test,door_width=0.45 healthy,residual,12,5,60.2,58.602601,61.797399,78.0625,21.8125,17.9875
+doorway,test,door_width=0.45 healthy,residual,16,5,63.225,61.531347,64.918653,79.8375,20.0,16.775
+doorway,test,door_width=0.45 healthy,route,0,1,43.625,,,61.25,38.5625,17.8125
+doorway,test,door_width=0.45 healthy,script,0,1,55.75,,,90.625,9.25,35.0
+doorway,test,door_width=0.45 healthy,strong,0,1,94.0,,,98.8125,1.0,5.0
+doorway,test,door_width=0.45 healthy,teacher,0,1,68.6875,,,90.625,9.25,22.0625
+doorway,test,door_width=0.45 healthy,track,0,1,88.625,,,99.875,0.0,11.375
+doorway,test,door_width=0.60,clone,16,5,68.730208,63.903301,73.557115,83.259375,16.553125,14.716667
+doorway,test,door_width=0.60,clone_contact,16,5,90.104167,88.968246,91.240087,98.623958,1.092708,8.803125
+doorway,test,door_width=0.60,dagger,12,5,67.339583,62.068918,72.610249,81.709375,18.080208,14.580208
+doorway,test,door_width=0.60,dagger,16,5,67.94375,63.292063,72.595437,82.06875,17.726042,14.330208
+doorway,test,door_width=0.60,distill,12,5,91.001042,90.534265,91.467818,98.977083,0.748958,8.25
+doorway,test,door_width=0.60,distill,16,5,90.960417,89.920409,92.000424,99.008333,0.772917,8.266667
+doorway,test,door_width=0.60,gru,12,5,91.260417,91.260417,91.260417,99.03125,0.71875,8.020833
+doorway,test,door_width=0.60,gru,16,5,91.266667,91.255098,91.278235,99.03125,0.71875,8.014583
+doorway,test,door_width=0.60,mapush,12,5,55.223958,54.432378,56.015539,71.7125,28.076042,16.7
+doorway,test,door_width=0.60,mapush,16,5,57.803125,56.288311,59.317939,73.653125,26.125,16.071875
+doorway,test,door_width=0.60,near,0,1,91.260417,,,99.03125,0.71875,8.020833
+doorway,test,door_width=0.60,plain,12,5,51.590625,50.696533,52.484717,52.379167,47.295833,1.113542
+doorway,test,door_width=0.60,plain,16,5,52.634375,51.116465,54.152285,53.466667,46.194792,1.170833
+doorway,test,door_width=0.60,res_contact,12,5,92.014583,91.739664,92.289503,98.920833,0.8375,7.147917
+doorway,test,door_width=0.60,res_contact,16,5,92.433333,91.962054,92.904613,98.948958,0.8,6.766667
+doorway,test,door_width=0.60,residual,12,5,58.848958,58.051404,59.646513,78.154167,21.663542,19.4875
+doorway,test,door_width=0.60,residual,16,5,61.5375,59.7828,63.2922,80.452083,19.366667,19.095833
+doorway,test,door_width=0.60,route,0,1,44.260417,,,61.885417,37.901042,17.838542
+doorway,test,door_width=0.60,script,0,1,54.984375,,,86.015625,13.78125,31.234375
+doorway,test,door_width=0.60,strong,0,1,92.171875,,,99.114583,0.682292,7.145833
+doorway,test,door_width=0.60,teacher,0,1,72.604167,,,86.015625,13.78125,13.614583
+doorway,test,door_width=0.60,track,0,1,84.078125,,,97.114583,2.713542,13.208333
+doorway,test,door_width=0.60 early,clone,16,5,64.23125,58.933846,69.528654,77.70625,22.10625,13.6625
+doorway,test,door_width=0.60 early,clone_contact,16,5,89.6125,87.465799,91.759201,99.175,0.55625,9.83125
+doorway,test,door_width=0.60 early,dagger,12,5,62.91875,57.999183,67.838317,76.0,23.7625,13.31875
+doorway,test,door_width=0.60 early,dagger,16,5,64.0125,59.452844,68.572156,76.18125,23.59375,12.39375
+doorway,test,door_width=0.60 early,distill,12,5,90.175,89.091805,91.258195,99.2625,0.5125,9.3125
+doorway,test,door_width=0.60 early,distill,16,5,90.65,89.194692,92.105308,99.4875,0.30625,9.04375
+doorway,test,door_width=0.60 early,gru,12,5,90.65625,90.65625,90.65625,99.5625,0.09375,9.25
+doorway,test,door_width=0.60 early,gru,16,5,90.65625,90.65625,90.65625,99.56875,0.09375,9.25
+doorway,test,door_width=0.60 early,mapush,12,5,53.9875,53.07892,54.89608,69.61875,30.14375,15.86875
+doorway,test,door_width=0.60 early,mapush,16,5,56.29375,54.513799,58.073701,71.75,28.06875,15.6375
+doorway,test,door_width=0.60 early,near,0,1,90.65625,,,99.5625,0.09375,9.25
+doorway,test,door_width=0.60 early,plain,12,5,50.5625,49.341315,51.783685,51.30625,48.375,1.0625
+doorway,test,door_width=0.60 early,plain,16,5,51.50625,49.775881,53.236619,52.09375,47.525,0.96875
+doorway,test,door_width=0.60 early,res_contact,12,5,92.3,91.979325,92.620675,99.40625,0.3625,7.3375
+doorway,test,door_width=0.60 early,res_contact,16,5,92.76875,92.451616,93.085884,99.275,0.4125,6.81875
+doorway,test,door_width=0.60 early,residual,12,5,57.4375,56.275058,58.599942,76.84375,22.95,19.6125
+doorway,test,door_width=0.60 early,residual,16,5,60.325,58.264362,62.385638,79.25,20.55625,19.11875
+doorway,test,door_width=0.60 early,route,0,1,41.875,,,58.4375,41.3125,16.8125
+doorway,test,door_width=0.60 early,script,0,1,49.90625,,,81.375,18.4375,31.65625
+doorway,test,door_width=0.60 early,strong,0,1,92.0625,,,99.40625,0.3125,7.625
+doorway,test,door_width=0.60 early,teacher,0,1,68.625,,,81.375,18.4375,12.9375
+doorway,test,door_width=0.60 early,track,0,1,82.21875,,,99.28125,0.4375,17.34375
+doorway,test,door_width=0.60 healthy,clone,16,5,78.9,74.85468,82.94532,90.9375,8.9125,12.1875
+doorway,test,door_width=0.60 healthy,clone_contact,16,5,94.275,93.311022,95.238978,99.475,0.1375,5.5875
+doorway,test,door_width=0.60 healthy,dagger,12,5,76.9625,71.925827,81.999173,90.225,9.6,13.4375
+doorway,test,door_width=0.60 healthy,dagger,16,5,77.725,73.221761,82.228239,90.7875,9.0,13.275
+doorway,test,door_width=0.60 healthy,distill,12,5,95.1625,94.749664,95.575336,99.7,0.0125,4.825
+doorway,test,door_width=0.60 healthy,distill,16,5,94.7375,94.016994,95.458006,99.7625,0.0,5.2625
+doorway,test,door_width=0.60 healthy,gru,12,5,95.4375,95.4375,95.4375,99.75,0.0,4.5625
+doorway,test,door_width=0.60 healthy,gru,16,5,95.4375,95.4375,95.4375,99.75,0.0,4.5625
+doorway,test,door_width=0.60 healthy,mapush,12,5,61.8,60.879484,62.720516,75.2875,24.5,13.7
+doorway,test,door_width=0.60 healthy,mapush,16,5,64.025,62.458821,65.591179,77.175,22.575,13.4
+doorway,test,door_width=0.60 healthy,near,0,1,95.4375,,,99.75,0.0,4.5625
+doorway,test,door_width=0.60 healthy,plain,12,5,52.95,52.09389,53.80611,53.1125,46.55,0.5
+doorway,test,door_width=0.60 healthy,plain,16,5,54.075,52.712613,55.437387,54.1875,45.4375,0.4875
+doorway,test,door_width=0.60 healthy,res_contact,12,5,95.75,95.537473,95.962527,99.6625,0.1,4.15
+doorway,test,door_width=0.60 healthy,res_contact,16,5,96.375,95.851532,96.898468,99.7125,0.0625,3.5625
+doorway,test,door_width=0.60 healthy,residual,12,5,66.9125,66.033483,67.791517,81.7125,18.1,14.9875
+doorway,test,door_width=0.60 healthy,residual,16,5,69.6375,67.734698,71.540302,83.6875,16.1625,14.2
+doorway,test,door_width=0.60 healthy,route,0,1,51.0625,,,66.8125,33.0625,15.875
+doorway,test,door_width=0.60 healthy,script,0,1,66.375,,,93.375,6.3125,27.3125
+doorway,test,door_width=0.60 healthy,strong,0,1,95.4375,,,99.875,0.0,4.5625
+doorway,test,door_width=0.60 healthy,teacher,0,1,81.875,,,93.375,6.3125,11.8125
+doorway,test,door_width=0.60 healthy,track,0,1,91.1875,,,99.8125,0.0,8.8125
+doorway,test,door_width=0.90,clone,16,5,80.946875,77.561367,84.332383,89.458333,10.242708,8.810417
+doorway,test,door_width=0.90,clone_contact,16,5,92.64375,91.773805,93.513695,98.979167,0.663542,6.692708
+doorway,test,door_width=0.90,dagger,12,5,81.145833,79.12829,83.163377,89.34375,10.320833,8.533333
+doorway,test,door_width=0.90,dagger,16,5,80.957292,79.396356,82.518228,89.194792,10.419792,8.622917
+doorway,test,door_width=0.90,distill,12,5,93.072917,92.529746,93.616087,99.120833,0.584375,6.342708
+doorway,test,door_width=0.90,distill,16,5,92.758333,91.433304,94.083363,99.161458,0.560417,6.68125
+doorway,test,door_width=0.90,gru,12,5,93.489583,93.489583,93.489583,99.255208,0.494792,6.015625
+doorway,test,door_width=0.90,gru,16,5,93.491667,93.485882,93.497451,99.253125,0.494792,6.013542
+doorway,test,door_width=0.90,mapush,12,5,66.451042,65.575251,67.326832,79.789583,19.876042,13.672917
+doorway,test,door_width=0.90,mapush,16,5,68.901042,66.920846,70.881238,81.335417,18.261458,12.8375
+doorway,test,door_width=0.90,near,0,1,93.489583,,,99.255208,0.494792,6.015625
+doorway,test,door_width=0.90,plain,12,5,68.688542,66.81519,70.561893,69.473958,30.160417,1.151042
+doorway,test,door_width=0.90,plain,16,5,70.367708,67.58787,73.147547,71.185417,28.33125,1.301042
+doorway,test,door_width=0.90,res_contact,12,5,93.832292,93.486582,94.178001,99.101042,0.595833,5.571875
+doorway,test,door_width=0.90,res_contact,16,5,94.2875,93.827219,94.747781,99.178125,0.582292,5.130208
+doorway,test,door_width=0.90,residual,12,5,68.594792,67.911545,69.278039,84.01875,15.709375,15.695833
+doorway,test,door_width=0.90,residual,16,5,71.290625,69.219981,73.361269,85.7375,14.016667,14.692708
+doorway,test,door_width=0.90,route,0,1,53.802083,,,69.177083,30.598958,15.598958
+doorway,test,door_width=0.90,script,0,1,67.276042,,,91.53125,7.890625,24.833333
+doorway,test,door_width=0.90,strong,0,1,93.083333,,,99.260417,0.479167,6.4375
+doorway,test,door_width=0.90,teacher,0,1,83.682292,,,91.53125,7.890625,8.427083
+doorway,test,door_width=0.90,track,0,1,88.036458,,,97.71875,2.109375,9.854167
+doorway,test,door_width=0.90 early,clone,16,5,78.8875,75.808225,81.966775,86.525,13.18125,7.93125
+doorway,test,door_width=0.90 early,clone_contact,16,5,91.94375,90.516385,93.371115,99.4,0.3375,7.71875
+doorway,test,door_width=0.90 early,dagger,12,5,78.9625,76.414328,81.510672,86.11875,13.5875,7.45
+doorway,test,door_width=0.90 early,dagger,16,5,78.49375,76.70793,80.27957,86.11875,13.53125,7.975
+doorway,test,door_width=0.90 early,distill,12,5,91.81875,91.131505,92.505995,99.26875,0.49375,7.6875
+doorway,test,door_width=0.90 early,distill,16,5,91.93125,90.042386,93.820114,99.56875,0.2375,7.83125
+doorway,test,door_width=0.90 early,gru,12,5,93.21875,93.21875,93.21875,99.625,0.09375,6.6875
+doorway,test,door_width=0.90 early,gru,16,5,93.21875,93.21875,93.21875,99.61875,0.09375,6.6875
+doorway,test,door_width=0.90 early,mapush,12,5,65.7625,64.722563,66.802437,78.9375,20.6875,13.55
+doorway,test,door_width=0.90 early,mapush,16,5,68.10625,66.122674,70.089826,80.7875,18.85625,13.0375
+doorway,test,door_width=0.90 early,near,0,1,93.21875,,,99.625,0.09375,6.6875
+doorway,test,door_width=0.90 early,plain,12,5,68.1375,66.083265,70.191735,68.475,31.04375,0.81875
+doorway,test,door_width=0.90 early,plain,16,5,70.0875,66.944969,73.230031,70.39375,29.18125,0.73125
+doorway,test,door_width=0.90 early,res_contact,12,5,93.88125,93.498701,94.263799,99.3625,0.31875,5.8
+doorway,test,door_width=0.90 early,res_contact,16,5,94.30625,93.845992,94.766508,99.3625,0.39375,5.3
+doorway,test,door_width=0.90 early,residual,12,5,67.375,66.656901,68.093099,81.96875,17.76875,14.85625
+doorway,test,door_width=0.90 early,residual,16,5,69.98125,67.8541,72.1084,83.8875,15.775,14.24375
+doorway,test,door_width=0.90 early,route,0,1,50.625,,,66.34375,33.34375,16.03125
+doorway,test,door_width=0.90 early,script,0,1,67.25,,,90.3125,9.15625,23.59375
+doorway,test,door_width=0.90 early,strong,0,1,92.71875,,,99.5625,0.09375,7.1875
+doorway,test,door_width=0.90 early,teacher,0,1,81.78125,,,90.3125,9.15625,9.0625
+doorway,test,door_width=0.90 early,track,0,1,88.125,,,99.6875,0.125,11.75
+doorway,test,door_width=0.90 healthy,clone,16,5,88.3875,85.369213,91.405787,95.2375,4.4875,7.125
+doorway,test,door_width=0.90 healthy,clone_contact,16,5,96.9,96.146402,97.653598,99.5375,0.0125,3.0875
+doorway,test,door_width=0.90 healthy,dagger,12,5,88.7125,87.310679,90.114321,96.05,3.6125,7.675
+doorway,test,door_width=0.90 healthy,dagger,16,5,88.925,87.272017,90.577983,96.0,3.55,7.525
+doorway,test,door_width=0.90 healthy,distill,12,5,96.925,96.423868,97.426132,99.725,0.0,3.075
+doorway,test,door_width=0.90 healthy,distill,16,5,96.6375,95.726851,97.548149,99.7,0.0,3.3625
+doorway,test,door_width=0.90 healthy,gru,12,5,96.5,96.5,96.5,99.75,0.0,3.5
+doorway,test,door_width=0.90 healthy,gru,16,5,96.5,96.5,96.5,99.75,0.0,3.5
+doorway,test,door_width=0.90 healthy,mapush,12,5,72.4375,71.424181,73.450819,82.3625,17.325,10.2375
+doorway,test,door_width=0.90 healthy,mapush,16,5,74.8125,72.777706,76.847294,83.5375,16.0,9.1875
+doorway,test,door_width=0.90 healthy,near,0,1,96.5,,,99.75,0.0,3.5
+doorway,test,door_width=0.90 healthy,plain,12,5,70.1875,68.340427,72.034573,70.2625,29.375,0.4375
+doorway,test,door_width=0.90 healthy,plain,16,5,72.0875,69.615353,74.559647,72.025,27.4625,0.45
+doorway,test,door_width=0.90 healthy,res_contact,12,5,97.025,96.666843,97.383157,99.625,0.1,2.875
+doorway,test,door_width=0.90 healthy,res_contact,16,5,97.4875,97.03036,97.94464,99.7375,0.0625,2.45
+doorway,test,door_width=0.90 healthy,residual,12,5,76.7125,76.127631,77.297369,87.2375,12.5,10.7875
+doorway,test,door_width=0.90 healthy,residual,16,5,79.275,77.758641,80.791359,88.675,11.1125,9.6125
+doorway,test,door_width=0.90 healthy,route,0,1,61.1875,,,73.0,26.8125,12.0
+doorway,test,door_width=0.90 healthy,script,0,1,80.0625,,,96.875,2.5625,17.375
+doorway,test,door_width=0.90 healthy,strong,0,1,96.0625,,,99.6875,0.0,3.9375
+doorway,test,door_width=0.90 healthy,teacher,0,1,91.3125,,,96.875,2.5625,6.125
+doorway,test,door_width=0.90 healthy,track,0,1,93.1875,,,99.8125,0.0,6.8125
+doorway,test,early,clone,16,5,64.652083,59.829604,69.474563,78.23125,21.5375,13.810417
+doorway,test,early,clone_contact,16,5,89.539583,87.499608,91.579558,99.1875,0.545833,9.914583
+doorway,test,early,dagger,12,5,63.35625,60.323601,66.388899,76.2125,23.558333,13.085417
+doorway,test,early,dagger,16,5,63.829167,61.27182,66.386513,76.61875,23.1375,13.033333
+doorway,test,early,distill,12,5,90.1,89.148203,91.051797,99.233333,0.5375,9.3625
+doorway,test,early,distill,16,5,90.375,88.827832,91.922168,99.425,0.345833,9.279167
+doorway,test,early,gru,12,5,90.770833,90.770833,90.770833,99.541667,0.135417,9.09375
+doorway,test,early,gru,16,5,90.770833,90.770833,90.770833,99.541667,0.135417,9.09375
+doorway,test,early,mapush,12,5,55.547917,54.751525,56.344309,70.170833,29.570833,14.88125
+doorway,test,early,mapush,16,5,57.852083,56.049184,59.654983,72.2,27.558333,14.589583
+doorway,test,early,near,0,1,90.770833,,,99.541667,0.135417,9.09375
+doorway,test,early,plain,12,5,53.170833,51.629716,54.711951,54.058333,45.5875,1.241667
+doorway,test,early,plain,16,5,54.304167,51.962802,56.645531,55.064583,44.579167,1.116667
+doorway,test,early,res_contact,12,5,92.027083,91.625754,92.428413,99.285417,0.445833,7.527083
+doorway,test,early,res_contact,16,5,92.45,92.058931,92.841069,99.252083,0.477083,7.072917
+doorway,test,early,residual,12,5,58.75625,57.74369,59.76881,76.997917,22.791667,18.452083
+doorway,test,early,residual,16,5,61.525,59.418969,63.631031,79.341667,20.420833,18.054167
+doorway,test,early,route,0,1,42.8125,,,58.895833,40.84375,16.34375
+doorway,test,early,script,0,1,52.229167,,,81.489583,18.15625,29.614583
+doorway,test,early,strong,0,1,91.479167,,,99.03125,0.645833,7.875
+doorway,test,early,teacher,0,1,67.614583,,,81.489583,18.15625,14.229167
+doorway,test,early,track,0,1,82.072917,,,99.270833,0.510417,17.416667
+doorway,test,event single,clone,16,5,75.515441,70.517184,80.513699,90.224265,9.538971,14.945588
+doorway,test,event single,clone_contact,16,5,93.316912,92.463558,94.170265,99.446324,0.159559,6.523529
+doorway,test,event single,dagger,12,5,74.222794,70.61427,77.831318,89.259559,10.486029,15.291176
+doorway,test,event single,dagger,16,5,75.033824,71.446868,78.620779,89.830147,9.869118,15.097059
+doorway,test,event single,distill,12,5,93.927206,93.427951,94.426461,99.647059,0.038235,6.034559
+doorway,test,event single,distill,16,5,93.894853,92.838991,94.950715,99.690441,0.047059,6.058088
+doorway,test,event single,gru,12,5,94.1625,94.160458,94.164542,99.786765,0.0,5.8375
+doorway,test,event single,gru,16,5,94.166176,94.15801,94.174342,99.783088,0.0,5.833824
+doorway,test,event single,mapush,12,5,61.146324,60.354814,61.937834,75.183088,24.558824,14.294853
+doorway,test,event single,mapush,16,5,63.600735,61.926311,65.275159,76.620588,23.083088,13.316176
+doorway,test,event single,near,0,1,94.161765,,,99.786765,0.0,5.838235
+doorway,test,event single,plain,12,5,56.010294,54.900378,57.120211,56.353676,43.344853,0.644853
+doorway,test,event single,plain,16,5,57.241912,55.375813,59.108011,57.538235,42.078676,0.679412
+doorway,test,event single,res_contact,12,5,94.425735,94.030882,94.820588,99.591912,0.157353,5.416912
+doorway,test,event single,res_contact,16,5,94.791912,94.348823,95.235,99.628676,0.152941,5.055147
+doorway,test,event single,residual,12,5,64.669118,63.873062,65.465173,81.847794,17.952206,17.378676
+doorway,test,event single,residual,16,5,67.369853,65.610938,69.128767,83.669118,16.144118,16.486029
+doorway,test,event single,route,0,1,49.220588,,,66.400735,33.415441,17.363971
+doorway,test,event single,script,0,1,62.441176,,,92.691176,6.963235,30.595588
+doorway,test,event single,strong,0,1,93.882353,,,99.470588,0.319853,5.797794
+doorway,test,event single,teacher,0,1,78.841912,,,92.691176,6.963235,14.194853
+doorway,test,event single,track,0,1,89.213235,,,99.834559,0.0,10.786765
+doorway,test,faulted,clone,16,5,69.397917,64.74702,74.048814,83.919167,15.844583,14.7575
+doorway,test,faulted,clone_contact,16,5,89.979167,88.927667,91.030667,98.450833,1.229583,8.79125
+doorway,test,faulted,dagger,12,5,68.441667,65.126868,71.756465,82.579167,17.167083,14.39125
+doorway,test,faulted,dagger,16,5,68.888333,65.833356,71.943311,82.985417,16.747917,14.36375
+doorway,test,faulted,distill,12,5,90.81125,90.32028,91.30222,98.7825,0.924583,8.264167
+doorway,test,faulted,distill,16,5,90.71875,89.478775,91.958725,98.798333,0.951667,8.329583
+doorway,test,faulted,gru,12,5,91.085,91.080373,91.089627,98.854167,0.908333,8.006667
+doorway,test,faulted,gru,16,5,91.09625,91.072797,91.119703,98.85125,0.9075,7.99625
+doorway,test,faulted,mapush,12,5,57.247917,56.48649,58.009344,72.638333,27.106667,15.645417
+doorway,test,faulted,mapush,16,5,59.73375,58.08692,61.38058,74.326667,25.4025,14.86375
+doorway,test,faulted,near,0,1,91.083333,,,98.854167,0.908333,8.008333
+doorway,test,faulted,plain,12,5,55.33875,54.075985,56.601515,56.32,43.374167,1.287083
+doorway,test,faulted,plain,16,5,56.48,54.437345,58.522655,57.499583,42.138333,1.381667
+doorway,test,faulted,res_contact,12,5,91.712083,91.396296,92.027871,98.713333,1.025833,7.262083
+doorway,test,faulted,res_contact,16,5,92.122083,91.657122,92.587044,98.747083,1.011667,6.86625
+doorway,test,faulted,residual,12,5,60.507917,59.731574,61.284259,79.15,20.64625,18.845833
+doorway,test,faulted,residual,16,5,63.169583,61.30824,65.030927,81.185833,18.609583,18.220833
+doorway,test,faulted,route,0,1,45.702083,,,63.025,36.758333,17.539583
+doorway,test,faulted,script,0,1,56.0125,,,86.527083,13.133333,30.854167
+doorway,test,faulted,strong,0,1,91.614583,,,98.733333,1.041667,7.34375
+doorway,test,faulted,teacher,0,1,72.654167,,,86.527083,13.133333,14.2125
+doorway,test,faulted,track,0,1,83.802083,,,96.6125,3.229167,12.96875
+doorway,test,healthy,clone,16,5,77.708333,72.860274,82.556393,91.1125,8.670833,13.620833
+doorway,test,healthy,clone_contact,16,5,94.729167,93.98594,95.472394,99.454167,0.129167,5.141667
+doorway,test,healthy,dagger,12,5,76.166667,73.004892,79.328441,90.366667,9.395833,14.4375
+doorway,test,healthy,dagger,16,5,77.154167,73.583277,80.725056,91.070833,8.629167,14.216667
+doorway,test,healthy,distill,12,5,95.304167,94.964123,95.64421,99.675,0.016667,4.679167
+doorway,test,healthy,distill,16,5,95.15,94.297062,96.002938,99.7125,0.025,4.825
+doorway,test,healthy,gru,12,5,95.458333,95.458333,95.458333,99.791667,0.0,4.541667
+doorway,test,healthy,gru,16,5,95.4625,95.450931,95.474069,99.7875,0.0,4.5375
+doorway,test,healthy,mapush,12,5,63.058333,62.209721,63.906946,75.325,24.420833,12.520833
+doorway,test,healthy,mapush,16,5,65.304167,63.633466,66.974867,76.695833,23.008333,11.6875
+doorway,test,healthy,near,0,1,95.458333,,,99.791667,0.0,4.541667
+doorway,test,healthy,plain,12,5,55.633333,54.535908,56.730759,55.879167,43.829167,0.5375
+doorway,test,healthy,plain,16,5,56.904167,55.155195,58.653138,57.045833,42.579167,0.516667
+doorway,test,healthy,res_contact,12,5,95.791667,95.496726,96.086607,99.616667,0.141667,4.066667
+doorway,test,healthy,res_contact,16,5,96.3375,95.874253,96.800747,99.654167,0.1375,3.525
+doorway,test,healthy,residual,12,5,67.941667,66.956914,68.926419,82.3375,17.470833,14.5875
+doorway,test,healthy,residual,16,5,70.7125,69.057918,72.367082,84.066667,15.758333,13.529167
+doorway,test,healthy,route,0,1,51.958333,,,67.020833,32.8125,15.229167
+doorway,test,healthy,script,0,1,67.395833,,,93.625,6.041667,26.5625
+doorway,test,healthy,strong,0,1,95.166667,,,99.458333,0.333333,4.5
+doorway,test,healthy,teacher,0,1,80.625,,,93.625,6.041667,13.333333
+doorway,test,healthy,track,0,1,91.0,,,99.833333,0.0,9.0
+doorway,test,layout 4,clone,16,5,69.027273,64.098874,73.955671,83.193182,16.575758,14.39697
+doorway,test,layout 4,clone_contact,16,5,88.530303,87.118236,89.94237,98.136364,1.394697,10.075
+doorway,test,layout 4,dagger,12,5,67.97803,65.208341,70.74772,81.853788,17.893182,14.128788
+doorway,test,layout 4,dagger,16,5,68.383333,65.788973,70.977693,82.35,17.366667,14.25
+doorway,test,layout 4,distill,12,5,89.565152,89.058196,90.072107,98.475,1.118939,9.315909
+doorway,test,layout 4,distill,16,5,89.262121,88.226144,90.298099,98.563636,1.07803,9.659848
+doorway,test,layout 4,gru,12,5,89.893182,89.884768,89.901595,98.628788,1.030303,9.076515
+doorway,test,layout 4,gru,16,5,89.893182,89.884768,89.901595,98.62197,1.029545,9.077273
+doorway,test,layout 4,mapush,12,5,55.487879,54.837045,56.138712,71.029545,28.564394,15.947727
+doorway,test,layout 4,mapush,16,5,57.939394,56.435843,59.442945,72.697727,26.893182,15.167424
+doorway,test,layout 4,near,0,1,89.890152,,,98.628788,1.030303,9.079545
+doorway,test,layout 4,plain,12,5,57.949242,56.047199,59.851286,58.964394,40.70303,1.347727
+doorway,test,layout 4,plain,16,5,59.153788,56.603502,61.704073,60.139394,39.462121,1.384091
+doorway,test,layout 4,res_contact,12,5,90.547727,90.2436,90.851855,98.495455,1.147727,8.304545
+doorway,test,layout 4,res_contact,16,5,90.967424,90.525622,91.409227,98.506061,1.152273,7.880303
+doorway,test,layout 4,residual,12,5,59.685606,58.937675,60.433537,78.233333,21.49697,18.817424
+doorway,test,layout 4,residual,16,5,62.414394,60.807159,64.021629,80.469697,19.271212,18.314394
+doorway,test,layout 4,route,0,1,43.575758,,,60.897727,38.715909,17.708333
+doorway,test,layout 4,script,0,1,58.299242,,,86.231061,13.435606,28.265152
+doorway,test,layout 4,strong,0,1,90.515152,,,98.602273,1.117424,8.367424
+doorway,test,layout 4,teacher,0,1,72.507576,,,86.231061,13.435606,14.056818
+doorway,test,layout 4,track,0,1,82.583333,,,96.617424,3.143939,14.272727
+doorway,test,layout 5,clone,16,5,71.279545,66.868474,75.690617,85.95303,13.809091,14.911364
+doorway,test,layout 5,clone_contact,16,5,92.291667,91.363863,93.21947,98.947727,0.864394,6.843939
+doorway,test,layout 5,dagger,12,5,70.309848,66.439745,74.179952,84.720455,15.02803,14.662121
+doorway,test,layout 5,dagger,16,5,70.896212,67.184039,74.608386,85.090909,14.65303,14.450758
+doorway,test,layout 5,distill,12,5,92.874242,92.31633,93.432154,99.252273,0.565152,6.560606
+doorway,test,layout 5,distill,16,5,92.981061,91.492165,94.469957,99.199242,0.656818,6.362121
+doorway,test,layout 5,gru,12,5,93.07197,93.07197,93.07197,99.25,0.621212,6.306818
+doorway,test,layout 5,gru,16,5,93.093182,93.055762,93.130602,99.250758,0.620455,6.286364
+doorway,test,layout 5,mapush,12,5,60.064394,59.138219,60.990569,74.735606,25.160606,14.775
+doorway,test,layout 5,mapush,16,5,62.540909,60.743722,64.338096,76.386364,23.476515,13.982576
+doorway,test,layout 5,near,0,1,93.07197,,,99.25,0.621212,6.306818
+doorway,test,layout 5,plain,12,5,52.781818,52.11137,53.452266,53.595455,46.12803,1.090152
+doorway,test,layout 5,plain,16,5,53.883333,52.321789,55.444878,54.777273,44.894697,1.22197
+doorway,test,layout 5,res_contact,12,5,93.618182,93.069787,94.166576,99.095455,0.743182,5.638636
+doorway,test,layout 5,res_contact,16,5,94.043182,93.544196,94.542168,99.15303,0.712121,5.244697
+doorway,test,layout 5,residual,12,5,62.681818,61.659438,63.704199,80.646212,19.218182,18.1
+doorway,test,layout 5,residual,16,5,65.296212,63.102299,67.490125,82.425758,17.429545,17.274242
+doorway,test,layout 5,route,0,1,48.965909,,,65.878788,34.083333,16.950758
+doorway,test,layout 5,script,0,1,55.795455,,,88.113636,11.541667,32.662879
+doorway,test,layout 5,strong,0,1,93.359848,,,98.996212,0.837121,5.80303
+doorway,test,layout 5,teacher,0,1,74.25,,,88.113636,11.541667,14.208333
+doorway,test,layout 5,track,0,1,86.329545,,,97.193182,2.727273,10.943182
+doorway,test,noisy,clone,16,5,70.12803,65.915831,74.34023,85.105303,14.668939,15.20303
+doorway,test,noisy,clone_contact,16,5,89.855303,88.622622,91.087984,98.512879,1.181818,8.962879
+doorway,test,noisy,dagger,12,5,69.232576,65.747891,72.717261,84.264394,15.45303,15.314394
+doorway,test,noisy,dagger,16,5,69.862879,67.050417,72.67534,84.762879,14.969697,15.167424
+doorway,test,noisy,distill,12,5,90.781061,90.458425,91.103696,98.888636,0.835606,8.383333
+doorway,test,noisy,distill,16,5,91.000758,90.190521,91.810994,98.994697,0.812121,8.187121
+doorway,test,noisy,gru,12,5,91.051515,91.045205,91.057825,98.996212,0.806818,8.141667
+doorway,test,noisy,gru,16,5,91.064394,91.031809,91.096979,98.993182,0.805303,8.130303
+doorway,test,noisy,mapush,12,5,58.820455,58.069847,59.571062,74.293182,25.464394,15.715152
+doorway,test,noisy,mapush,16,5,61.518939,59.72475,63.313129,76.074242,23.660606,14.820455
+doorway,test,noisy,near,0,1,91.049242,,,98.996212,0.806818,8.143939
+doorway,test,noisy,plain,12,5,54.734848,53.27738,56.192317,55.502273,44.196212,1.068939
+doorway,test,noisy,plain,16,5,55.845455,53.672534,58.018375,56.645455,42.995455,1.159091
+doorway,test,noisy,res_contact,12,5,91.876515,91.297023,92.456007,98.968182,0.79697,7.326515
+doorway,test,noisy,res_contact,16,5,92.460606,92.062344,92.858868,98.894697,0.822727,6.716667
+doorway,test,noisy,residual,12,5,62.995455,62.375501,63.615408,83.25303,16.548485,20.456061
+doorway,test,noisy,residual,16,5,65.871212,63.903459,67.838966,85.309091,14.454545,19.674242
+doorway,test,noisy,route,0,1,47.560606,,,65.481061,34.337121,18.102273
+doorway,test,noisy,script,0,1,57.416667,,,87.484848,12.185606,30.397727
+doorway,test,noisy,strong,0,1,92.113636,,,99.026515,0.837121,7.049242
+doorway,test,noisy,teacher,0,1,73.92803,,,87.484848,12.185606,13.886364
+doorway,test,noisy,track,0,1,84.882576,,,96.909091,2.863636,12.253788
+doorway,test,opposing start,clone,16,5,42.508333,40.537046,44.479621,60.041667,39.916667,17.575
+doorway,test,opposing start,clone_contact,16,5,72.158333,70.584355,73.732311,90.0875,9.783333,18.058333
+doorway,test,opposing start,dagger,12,5,44.5625,42.816075,46.308925,59.620833,40.25,15.1875
+doorway,test,opposing start,dagger,16,5,43.929167,42.620261,45.238072,60.2125,39.720833,16.35
+doorway,test,opposing start,distill,12,5,74.445833,73.45935,75.432317,92.108333,7.6875,17.866667
+doorway,test,opposing start,distill,16,5,73.725,71.605686,75.844314,91.520833,8.275,18.0
+doorway,test,opposing start,gru,12,5,73.658333,73.623628,73.693039,91.0,8.8125,17.529167
+doorway,test,opposing start,gru,16,5,73.754167,73.539759,73.968575,90.991667,8.804167,17.441667
+doorway,test,opposing start,mapush,12,5,37.870833,37.391263,38.350404,61.179167,38.633333,23.495833
+doorway,test,opposing start,mapush,16,5,40.4125,39.169166,41.655834,63.275,36.579167,23.008333
+doorway,test,opposing start,near,0,1,73.645833,,,91.0,8.8125,17.541667
+doorway,test,opposing start,plain,12,5,50.5125,48.937778,52.087222,55.8625,43.995833,5.491667
+doorway,test,opposing start,plain,16,5,51.016667,48.87951,53.153824,57.175,42.679167,6.304167
+doorway,test,opposing start,res_contact,12,5,75.966667,75.359843,76.57349,91.6625,8.1125,15.920833
+doorway,test,opposing start,res_contact,16,5,76.795833,76.294101,77.297566,91.820833,7.9375,15.266667
+doorway,test,opposing start,residual,12,5,45.358333,44.810994,45.905672,69.466667,30.4,24.241667
+doorway,test,opposing start,residual,16,5,46.791667,45.187225,48.396108,71.466667,28.3875,24.820833
+doorway,test,opposing start,route,0,1,33.875,,,53.854167,45.958333,20.166667
+doorway,test,opposing start,script,0,1,29.854167,,,62.791667,37.0625,33.083333
+doorway,test,opposing start,strong,0,1,80.520833,,,92.854167,7.020833,12.458333
+doorway,test,opposing start,teacher,0,1,45.833333,,,62.791667,37.0625,17.104167
+doorway,test,opposing start,track,0,1,55.291667,,,68.729167,31.270833,13.4375
+doorway,test,schedule adversarial|closest|door_straddle|perm,clone,16,5,74.783333,68.335307,81.23136,91.1125,8.670833,16.545833
+doorway,test,schedule adversarial|closest|door_straddle|perm,clone_contact,16,5,93.25,91.673855,94.826145,99.454167,0.129167,6.620833
+doorway,test,schedule adversarial|closest|door_straddle|perm,dagger,12,5,75.0875,70.442108,79.732892,90.366667,9.395833,15.516667
+doorway,test,schedule adversarial|closest|door_straddle|perm,dagger,16,5,75.575,70.865972,80.284028,91.070833,8.629167,15.795833
+doorway,test,schedule adversarial|closest|door_straddle|perm,distill,12,5,93.9375,92.841692,95.033308,99.675,0.016667,6.045833
+doorway,test,schedule adversarial|closest|door_straddle|perm,distill,16,5,93.6625,91.399501,95.925499,99.7125,0.025,6.3125
+doorway,test,schedule adversarial|closest|door_straddle|perm,gru,12,5,94.045833,94.034265,94.057402,99.791667,0.0,5.954167
+doorway,test,schedule adversarial|closest|door_straddle|perm,gru,16,5,94.066667,94.020393,94.112941,99.7875,0.0,5.933333
+doorway,test,schedule adversarial|closest|door_straddle|perm,mapush,12,5,61.758333,60.98627,62.530397,75.325,24.420833,13.820833
+doorway,test,schedule adversarial|closest|door_straddle|perm,mapush,16,5,64.166667,62.6228,65.710533,76.695833,23.008333,12.825
+doorway,test,schedule adversarial|closest|door_straddle|perm,near,0,1,94.041667,,,99.791667,0.0,5.958333
+doorway,test,schedule adversarial|closest|door_straddle|perm,plain,12,5,55.608333,54.593299,56.623368,55.879167,43.829167,0.5625
+doorway,test,schedule adversarial|closest|door_straddle|perm,plain,16,5,56.7875,55.142958,58.432042,57.045833,42.579167,0.633333
+doorway,test,schedule adversarial|closest|door_straddle|perm,res_contact,12,5,93.083333,92.091202,94.075465,99.616667,0.141667,6.775
+doorway,test,schedule adversarial|closest|door_straddle|perm,res_contact,16,5,92.954167,91.920514,93.987819,99.654167,0.1375,6.908333
+doorway,test,schedule adversarial|closest|door_straddle|perm,residual,12,5,61.995833,60.726798,63.264869,82.3375,17.470833,20.533333
+doorway,test,schedule adversarial|closest|door_straddle|perm,residual,16,5,64.570833,62.659172,66.482494,84.066667,15.758333,19.670833
+doorway,test,schedule adversarial|closest|door_straddle|perm,route,0,1,48.104167,,,67.020833,32.8125,19.083333
+doorway,test,schedule adversarial|closest|door_straddle|perm,script,0,1,56.708333,,,93.625,6.041667,37.25
+doorway,test,schedule adversarial|closest|door_straddle|perm,strong,0,1,91.75,,,99.458333,0.333333,7.916667
+doorway,test,schedule adversarial|closest|door_straddle|perm,teacher,0,1,79.729167,,,93.625,6.041667,14.229167
+doorway,test,schedule adversarial|closest|door_straddle|perm,track,0,1,88.979167,,,99.833333,0.0,11.020833
+doorway,test,schedule adversarial|closest|step:0|perm,clone,16,5,42.508333,40.537046,44.479621,60.041667,39.916667,17.575
+doorway,test,schedule adversarial|closest|step:0|perm,clone_contact,16,5,72.158333,70.584355,73.732311,90.0875,9.783333,18.058333
+doorway,test,schedule adversarial|closest|step:0|perm,dagger,12,5,44.5625,42.816075,46.308925,59.620833,40.25,15.1875
+doorway,test,schedule adversarial|closest|step:0|perm,dagger,16,5,43.929167,42.620261,45.238072,60.2125,39.720833,16.35
+doorway,test,schedule adversarial|closest|step:0|perm,distill,12,5,74.445833,73.45935,75.432317,92.108333,7.6875,17.866667
+doorway,test,schedule adversarial|closest|step:0|perm,distill,16,5,73.725,71.605686,75.844314,91.520833,8.275,18.0
+doorway,test,schedule adversarial|closest|step:0|perm,gru,12,5,73.658333,73.623628,73.693039,91.0,8.8125,17.529167
+doorway,test,schedule adversarial|closest|step:0|perm,gru,16,5,73.754167,73.539759,73.968575,90.991667,8.804167,17.441667
+doorway,test,schedule adversarial|closest|step:0|perm,mapush,12,5,37.870833,37.391263,38.350404,61.179167,38.633333,23.495833
+doorway,test,schedule adversarial|closest|step:0|perm,mapush,16,5,40.4125,39.169166,41.655834,63.275,36.579167,23.008333
+doorway,test,schedule adversarial|closest|step:0|perm,near,0,1,73.645833,,,91.0,8.8125,17.541667
+doorway,test,schedule adversarial|closest|step:0|perm,plain,12,5,50.5125,48.937778,52.087222,55.8625,43.995833,5.491667
+doorway,test,schedule adversarial|closest|step:0|perm,plain,16,5,51.016667,48.87951,53.153824,57.175,42.679167,6.304167
+doorway,test,schedule adversarial|closest|step:0|perm,res_contact,12,5,75.966667,75.359843,76.57349,91.6625,8.1125,15.920833
+doorway,test,schedule adversarial|closest|step:0|perm,res_contact,16,5,76.795833,76.294101,77.297566,91.820833,7.9375,15.266667
+doorway,test,schedule adversarial|closest|step:0|perm,residual,12,5,45.358333,44.810994,45.905672,69.466667,30.4,24.241667
+doorway,test,schedule adversarial|closest|step:0|perm,residual,16,5,46.791667,45.187225,48.396108,71.466667,28.3875,24.820833
+doorway,test,schedule adversarial|closest|step:0|perm,route,0,1,33.875,,,53.854167,45.958333,20.166667
+doorway,test,schedule adversarial|closest|step:0|perm,script,0,1,29.854167,,,62.791667,37.0625,33.083333
+doorway,test,schedule adversarial|closest|step:0|perm,strong,0,1,80.520833,,,92.854167,7.020833,12.458333
+doorway,test,schedule adversarial|closest|step:0|perm,teacher,0,1,45.833333,,,62.791667,37.0625,17.104167
+doorway,test,schedule adversarial|closest|step:0|perm,track,0,1,55.291667,,,68.729167,31.270833,13.4375
+doorway,test,schedule frozen|closest|door_near|perm,clone,16,5,72.91875,67.869374,77.968126,83.5625,16.05,11.03125
+doorway,test,schedule frozen|closest|door_near|perm,clone_contact,16,5,91.7,90.025524,93.374476,99.3875,0.3875,7.9125
+doorway,test,schedule frozen|closest|door_near|perm,dagger,12,5,71.45,66.86425,76.03575,80.95625,18.6625,9.8875
+doorway,test,schedule frozen|closest|door_near|perm,dagger,16,5,71.6125,68.518469,74.706531,80.525,19.16875,9.21875
+doorway,test,schedule frozen|closest|door_near|perm,distill,12,5,92.26875,91.514553,93.022947,99.4375,0.2,7.53125
+doorway,test,schedule frozen|closest|door_near|perm,distill,16,5,92.56875,91.591972,93.545528,99.525,0.2125,7.21875
+doorway,test,schedule frozen|closest|door_near|perm,gru,12,5,93.21875,93.21875,93.21875,99.75,0.0,6.78125
+doorway,test,schedule frozen|closest|door_near|perm,gru,16,5,93.225,93.207647,93.242353,99.75,0.0,6.775
+doorway,test,schedule frozen|closest|door_near|perm,mapush,12,5,59.63125,58.977117,60.285383,74.11875,25.59375,14.775
+doorway,test,schedule frozen|closest|door_near|perm,mapush,16,5,62.39375,60.315831,64.471669,76.05625,23.64375,13.9625
+doorway,test,schedule frozen|closest|door_near|perm,near,0,1,93.21875,,,99.75,0.0,6.78125
+doorway,test,schedule frozen|closest|door_near|perm,plain,12,5,59.5375,58.197454,60.877546,59.9125,39.7125,0.75
+doorway,test,schedule frozen|closest|door_near|perm,plain,16,5,60.925,58.487475,63.362525,61.23125,38.325,0.75
+doorway,test,schedule frozen|closest|door_near|perm,res_contact,12,5,93.90625,93.645958,94.166542,99.40625,0.275,5.81875
+doorway,test,schedule frozen|closest|door_near|perm,res_contact,16,5,94.3375,93.982509,94.692491,99.4375,0.26875,5.39375
+doorway,test,schedule frozen|closest|door_near|perm,residual,12,5,61.2,60.648111,61.751889,78.175,21.5625,17.2375
+doorway,test,schedule frozen|closest|door_near|perm,residual,16,5,64.55625,62.006158,67.106342,80.6875,19.0375,16.40625
+doorway,test,schedule frozen|closest|door_near|perm,route,0,1,46.5625,,,61.75,37.9375,15.5
+doorway,test,schedule frozen|closest|door_near|perm,script,0,1,61.84375,,,85.6875,13.875,24.28125
+doorway,test,schedule frozen|closest|door_near|perm,strong,0,1,93.46875,,,99.5625,0.21875,6.3125
+doorway,test,schedule frozen|closest|door_near|perm,teacher,0,1,75.5,,,85.6875,13.875,10.625
+doorway,test,schedule frozen|closest|door_near|perm,track,0,1,86.8125,,,99.84375,0.0,13.1875
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,clone,16,5,70.1375,64.206719,76.068281,83.5625,16.05,13.8125
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,clone_contact,16,5,89.975,88.553183,91.396817,99.3875,0.3875,9.6375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,dagger,12,5,69.6875,64.462684,74.912316,80.95625,18.6625,11.65
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,dagger,16,5,68.8,65.075149,72.524851,80.525,19.16875,12.03125
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,distill,12,5,91.4875,90.626568,92.348432,99.4375,0.2,8.3125
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,distill,16,5,90.4125,87.904978,92.920022,99.525,0.2125,9.375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,gru,12,5,91.90625,91.90625,91.90625,99.75,0.0,8.09375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,gru,16,5,91.90625,91.90625,91.90625,99.75,0.0,8.09375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,mapush,12,5,59.04375,58.361894,59.725606,74.11875,25.59375,15.3625
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,mapush,16,5,61.79375,60.127838,63.459662,76.05625,23.64375,14.5625
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,near,0,1,91.90625,,,99.75,0.0,8.09375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,plain,12,5,59.4125,58.102853,60.722147,59.9125,39.7125,0.875
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,plain,16,5,60.6125,58.181004,63.043996,61.23125,38.325,1.0625
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,res_contact,12,5,90.75,90.093225,91.406775,99.40625,0.275,8.975
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,res_contact,16,5,90.525,89.125328,91.924672,99.4375,0.26875,9.20625
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,residual,12,5,55.1,54.188607,56.011393,78.175,21.5625,23.3375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,residual,16,5,58.325,55.843856,60.806144,80.6875,19.0375,22.6375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,route,0,1,43.65625,,,61.75,37.9375,18.40625
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,script,0,1,52.75,,,85.6875,13.875,33.375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,strong,0,1,88.84375,,,99.5625,0.21875,10.9375
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,teacher,0,1,74.625,,,85.6875,13.875,11.5
+doorway,test,schedule frozen|closest|door_near|perm;adversarial|closest|door_straddle|perm,track,0,1,85.34375,,,99.84375,0.0,14.65625
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,clone,16,5,71.23125,66.450677,76.011823,83.5625,16.05,12.71875
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,clone_contact,16,5,89.6625,87.552442,91.772558,99.3875,0.3875,9.95
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,dagger,12,5,69.13125,65.090398,73.172102,80.95625,18.6625,12.20625
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,dagger,16,5,69.35625,66.325767,72.386733,80.525,19.16875,11.475
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,distill,12,5,90.33125,89.356709,91.305791,99.4375,0.2,9.46875
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,distill,16,5,90.55,89.43125,91.66875,99.525,0.2125,9.2375
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,gru,12,5,91.1875,91.1875,91.1875,99.75,0.0,8.8125
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,gru,16,5,91.18125,91.163897,91.198603,99.75,0.0,8.81875
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,mapush,12,5,56.48125,55.29585,57.66665,74.11875,25.59375,17.925
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,mapush,16,5,59.43125,57.438436,61.424064,76.05625,23.64375,16.925
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,near,0,1,91.1875,,,99.75,0.0,8.8125
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,plain,12,5,59.3,57.85268,60.74732,59.9125,39.7125,0.9875
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,plain,16,5,60.59375,58.119989,63.067511,61.23125,38.325,1.08125
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,res_contact,12,5,92.28125,91.800512,92.761988,99.4125,0.26875,7.45
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,res_contact,16,5,93.03125,92.558407,93.504093,99.4375,0.26875,6.7
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,residual,12,5,58.525,57.881893,59.168107,78.175,21.5625,19.9125
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,residual,16,5,61.8125,59.632497,63.992503,80.6875,19.0375,19.15
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,route,0,1,44.25,,,61.75,37.9375,17.8125
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,script,0,1,55.21875,,,85.6875,13.875,30.90625
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,strong,0,1,92.15625,,,99.5625,0.21875,7.625
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,teacher,0,1,73.4375,,,85.6875,13.875,12.6875
+doorway,test,schedule frozen|closest|door_near|perm;frozen|closest|door_straddle|perm,track,0,1,84.21875,,,99.84375,0.0,15.78125
+doorway,test,schedule frozen|closest|door_straddle|75,clone,16,5,75.8625,70.986241,80.738759,91.1125,8.670833,15.466667
+doorway,test,schedule frozen|closest|door_straddle|75,clone_contact,16,5,93.483333,92.61774,94.348926,99.454167,0.129167,6.3875
+doorway,test,schedule frozen|closest|door_straddle|75,dagger,12,5,74.108333,70.649055,77.567611,90.366667,9.395833,16.495833
+doorway,test,schedule frozen|closest|door_straddle|75,dagger,16,5,75.0375,71.482301,78.592699,91.070833,8.629167,16.333333
+doorway,test,schedule frozen|closest|door_straddle|75,distill,12,5,94.166667,93.65255,94.680783,99.675,0.016667,5.816667
+doorway,test,schedule frozen|closest|door_straddle|75,distill,16,5,94.129167,93.299897,94.958437,99.7125,0.025,5.845833
+doorway,test,schedule frozen|closest|door_straddle|75,gru,12,5,94.270833,94.270833,94.270833,99.791667,0.0,5.729167
+doorway,test,schedule frozen|closest|door_straddle|75,gru,16,5,94.266667,94.255098,94.278235,99.7875,0.0,5.733333
+doorway,test,schedule frozen|closest|door_straddle|75,mapush,12,5,61.208333,60.441182,61.975484,75.325,24.420833,14.370833
+doorway,test,schedule frozen|closest|door_straddle|75,mapush,16,5,63.616667,62.02084,65.212494,76.695833,23.008333,13.375
+doorway,test,schedule frozen|closest|door_straddle|75,near,0,1,94.270833,,,99.791667,0.0,5.729167
+doorway,test,schedule frozen|closest|door_straddle|75,plain,12,5,55.508333,54.403615,56.613051,55.879167,43.829167,0.6625
+doorway,test,schedule frozen|closest|door_straddle|75,plain,16,5,56.720833,54.88142,58.560246,57.045833,42.579167,0.7
+doorway,test,schedule frozen|closest|door_straddle|75,res_contact,12,5,94.858333,94.543955,95.172712,99.616667,0.141667,5.0
+doorway,test,schedule frozen|closest|door_straddle|75,res_contact,16,5,95.304167,94.924603,95.683731,99.654167,0.1375,4.558333
+doorway,test,schedule frozen|closest|door_straddle|75,residual,12,5,65.929167,65.101269,66.757064,82.3375,17.470833,16.6
+doorway,test,schedule frozen|closest|door_straddle|75,residual,16,5,68.554167,66.771,70.337333,84.066667,15.758333,15.6875
+doorway,test,schedule frozen|closest|door_straddle|75,route,0,1,49.916667,,,67.020833,32.8125,17.270833
+doorway,test,schedule frozen|closest|door_straddle|75,script,0,1,64.479167,,,93.625,6.041667,29.479167
+doorway,test,schedule frozen|closest|door_straddle|75,strong,0,1,94.416667,,,99.458333,0.333333,5.25
+doorway,test,schedule frozen|closest|door_straddle|75,teacher,0,1,78.833333,,,93.625,6.041667,15.125
+doorway,test,schedule frozen|closest|door_straddle|75,track,0,1,89.583333,,,99.833333,0.0,10.416667
+doorway,test,schedule frozen|closest|door_straddle|perm,clone,16,5,75.704167,70.902345,80.505988,91.1125,8.670833,15.625
+doorway,test,schedule frozen|closest|door_straddle|perm,clone_contact,16,5,93.383333,92.540815,94.225852,99.454167,0.129167,6.4875
+doorway,test,schedule frozen|closest|door_straddle|perm,dagger,12,5,73.95,70.610693,77.289307,90.366667,9.395833,16.654167
+doorway,test,schedule frozen|closest|door_straddle|perm,dagger,16,5,74.954167,71.381319,78.527014,91.070833,8.629167,16.416667
+doorway,test,schedule frozen|closest|door_straddle|perm,distill,12,5,94.045833,93.480749,94.610917,99.675,0.016667,5.9375
+doorway,test,schedule frozen|closest|door_straddle|perm,distill,16,5,94.070833,93.286517,94.85515,99.7125,0.025,5.904167
+doorway,test,schedule frozen|closest|door_straddle|perm,gru,12,5,94.1875,94.1875,94.1875,99.791667,0.0,5.8125
+doorway,test,schedule frozen|closest|door_straddle|perm,gru,16,5,94.1875,94.1875,94.1875,99.7875,0.0,5.8125
+doorway,test,schedule frozen|closest|door_straddle|perm,mapush,12,5,60.85,60.064234,61.635766,75.325,24.420833,14.729167
+doorway,test,schedule frozen|closest|door_straddle|perm,mapush,16,5,63.35,61.739377,64.960623,76.695833,23.008333,13.641667
+doorway,test,schedule frozen|closest|door_straddle|perm,near,0,1,94.1875,,,99.791667,0.0,5.8125
+doorway,test,schedule frozen|closest|door_straddle|perm,plain,12,5,55.495833,54.391297,56.60037,55.879167,43.829167,0.675
+doorway,test,schedule frozen|closest|door_straddle|perm,plain,16,5,56.7125,54.876291,58.548709,57.045833,42.579167,0.708333
+doorway,test,schedule frozen|closest|door_straddle|perm,res_contact,12,5,94.741667,94.424533,95.0588,99.616667,0.141667,5.116667
+doorway,test,schedule frozen|closest|door_straddle|perm,res_contact,16,5,95.166667,94.783855,95.549478,99.654167,0.1375,4.695833
+doorway,test,schedule frozen|closest|door_straddle|perm,residual,12,5,65.645833,64.81624,66.475426,82.3375,17.470833,16.883333
+doorway,test,schedule frozen|closest|door_straddle|perm,residual,16,5,68.241667,66.562377,69.920956,84.066667,15.758333,16.0
+doorway,test,schedule frozen|closest|door_straddle|perm,route,0,1,49.791667,,,67.020833,32.8125,17.395833
+doorway,test,schedule frozen|closest|door_straddle|perm,script,0,1,62.8125,,,93.625,6.041667,31.145833
+doorway,test,schedule frozen|closest|door_straddle|perm,strong,0,1,94.395833,,,99.458333,0.333333,5.270833
+doorway,test,schedule frozen|closest|door_straddle|perm,teacher,0,1,78.645833,,,93.625,6.041667,15.3125
+doorway,test,schedule frozen|closest|door_straddle|perm,track,0,1,89.458333,,,99.833333,0.0,10.541667
+doorway,test,schedule frozen|closest|step:0|perm,clone,16,5,64.775,60.081351,69.468649,78.275,21.508333,13.716667
+doorway,test,schedule frozen|closest|step:0|perm,clone_contact,16,5,89.5125,87.404647,91.620353,99.175,0.5375,9.95
+doorway,test,schedule frozen|closest|step:0|perm,dagger,12,5,63.508333,60.233522,66.783144,76.2375,23.5,12.991667
+doorway,test,schedule frozen|closest|step:0|perm,dagger,16,5,64.0125,61.55187,66.47313,76.5125,23.2375,12.75
+doorway,test,schedule frozen|closest|step:0|perm,distill,12,5,89.958333,89.036111,90.880556,99.275,0.533333,9.508333
+doorway,test,schedule frozen|closest|step:0|perm,distill,16,5,90.333333,88.778776,91.88789,99.295833,0.404167,9.2625
+doorway,test,schedule frozen|closest|step:0|perm,gru,12,5,90.541667,90.541667,90.541667,99.583333,0.166667,9.291667
+doorway,test,schedule frozen|closest|step:0|perm,gru,16,5,90.5375,90.525931,90.549069,99.5875,0.166667,9.295833
+doorway,test,schedule frozen|closest|step:0|perm,mapush,12,5,55.529167,54.732155,56.326178,70.1,29.620833,14.85
+doorway,test,schedule frozen|closest|step:0|perm,mapush,16,5,57.845833,55.975665,59.716002,72.104167,27.645833,14.508333
+doorway,test,schedule frozen|closest|step:0|perm,near,0,1,90.541667,,,99.583333,0.166667,9.291667
+doorway,test,schedule frozen|closest|step:0|perm,plain,12,5,53.008333,51.502358,54.514309,53.916667,45.745833,1.245833
+doorway,test,schedule frozen|closest|step:0|perm,plain,16,5,54.1375,51.752336,56.522664,54.833333,44.7875,1.075
+doorway,test,schedule frozen|closest|step:0|perm,res_contact,12,5,91.916667,91.422459,92.410874,99.208333,0.483333,7.6
+doorway,test,schedule frozen|closest|step:0|perm,res_contact,16,5,92.329167,91.973823,92.684511,99.175,0.554167,7.116667
+doorway,test,schedule frozen|closest|step:0|perm,residual,12,5,58.6875,57.939114,59.435886,76.895833,22.8375,18.475
+doorway,test,schedule frozen|closest|step:0|perm,residual,16,5,61.475,59.414358,63.535642,79.154167,20.595833,17.929167
+doorway,test,schedule frozen|closest|step:0|perm,route,0,1,42.770833,,,59.083333,40.645833,16.583333
+doorway,test,schedule frozen|closest|step:0|perm,script,0,1,51.75,,,81.0625,18.541667,29.708333
+doorway,test,schedule frozen|closest|step:0|perm,strong,0,1,91.208333,,,98.916667,0.708333,8.083333
+doorway,test,schedule frozen|closest|step:0|perm,teacher,0,1,67.5,,,81.0625,18.541667,13.958333
+doorway,test,schedule frozen|closest|step:0|perm,track,0,1,81.791667,,,99.125,0.604167,17.604167
+doorway,test,schedule frozen|farthest|door_straddle|perm,clone,16,5,76.883333,72.353567,81.4131,91.1125,8.670833,14.445833
+doorway,test,schedule frozen|farthest|door_straddle|perm,clone_contact,16,5,93.5,92.620488,94.379512,99.454167,0.129167,6.370833
+doorway,test,schedule frozen|farthest|door_straddle|perm,dagger,12,5,75.175,71.958327,78.391673,90.366667,9.395833,15.429167
+doorway,test,schedule frozen|farthest|door_straddle|perm,dagger,16,5,76.345833,73.032931,79.658735,91.070833,8.629167,15.025
+doorway,test,schedule frozen|farthest|door_straddle|perm,distill,12,5,94.0375,93.469758,94.605242,99.675,0.016667,5.945833
+doorway,test,schedule frozen|farthest|door_straddle|perm,distill,16,5,94.066667,93.135167,94.998166,99.7125,0.025,5.908333
+doorway,test,schedule frozen|farthest|door_straddle|perm,gru,12,5,94.354167,94.354167,94.354167,99.791667,0.0,5.645833
+doorway,test,schedule frozen|farthest|door_straddle|perm,gru,16,5,94.354167,94.354167,94.354167,99.7875,0.0,5.645833
+doorway,test,schedule frozen|farthest|door_straddle|perm,mapush,12,5,61.208333,60.366927,62.049739,75.325,24.420833,14.370833
+doorway,test,schedule frozen|farthest|door_straddle|perm,mapush,16,5,63.541667,61.882884,65.200449,76.695833,23.008333,13.45
+doorway,test,schedule frozen|farthest|door_straddle|perm,near,0,1,94.354167,,,99.791667,0.0,5.645833
+doorway,test,schedule frozen|farthest|door_straddle|perm,plain,12,5,55.5375,54.435541,56.639459,55.879167,43.829167,0.633333
+doorway,test,schedule frozen|farthest|door_straddle|perm,plain,16,5,56.745833,54.929594,58.562073,57.045833,42.579167,0.675
+doorway,test,schedule frozen|farthest|door_straddle|perm,res_contact,12,5,94.670833,94.333854,95.007813,99.616667,0.141667,5.1875
+doorway,test,schedule frozen|farthest|door_straddle|perm,res_contact,16,5,95.195833,94.733599,95.658068,99.654167,0.1375,4.666667
+doorway,test,schedule frozen|farthest|door_straddle|perm,residual,12,5,65.883333,65.199273,66.567394,82.3375,17.470833,16.645833
+doorway,test,schedule frozen|farthest|door_straddle|perm,residual,16,5,68.4875,66.937512,70.037488,84.066667,15.758333,15.754167
+doorway,test,schedule frozen|farthest|door_straddle|perm,route,0,1,49.791667,,,67.020833,32.8125,17.395833
+doorway,test,schedule frozen|farthest|door_straddle|perm,script,0,1,63.604167,,,93.625,6.041667,30.354167
+doorway,test,schedule frozen|farthest|door_straddle|perm,strong,0,1,94.479167,,,99.458333,0.333333,5.1875
+doorway,test,schedule frozen|farthest|door_straddle|perm,teacher,0,1,80.083333,,,93.625,6.041667,13.875
+doorway,test,schedule frozen|farthest|door_straddle|perm,track,0,1,89.666667,,,99.833333,0.0,10.333333
+doorway,test,schedule partial|closest|door_straddle|perm,clone,16,5,76.075,71.261724,80.888276,91.1125,8.670833,15.254167
+doorway,test,schedule partial|closest|door_straddle|perm,clone_contact,16,5,94.045833,93.474566,94.6171,99.454167,0.129167,5.825
+doorway,test,schedule partial|closest|door_straddle|perm,dagger,12,5,74.641667,71.337117,77.946216,90.366667,9.395833,15.9625
+doorway,test,schedule partial|closest|door_straddle|perm,dagger,16,5,75.5375,72.126679,78.948321,91.070833,8.629167,15.833333
+doorway,test,schedule partial|closest|door_straddle|perm,distill,12,5,94.554167,94.174603,94.933731,99.675,0.016667,5.429167
+doorway,test,schedule partial|closest|door_straddle|perm,distill,16,5,94.429167,93.547072,95.311262,99.7125,0.025,5.545833
+doorway,test,schedule partial|closest|door_straddle|perm,gru,12,5,94.583333,94.583333,94.583333,99.791667,0.0,5.416667
+doorway,test,schedule partial|closest|door_straddle|perm,gru,16,5,94.583333,94.583333,94.583333,99.7875,0.0,5.416667
+doorway,test,schedule partial|closest|door_straddle|perm,mapush,12,5,61.716667,60.785131,62.648202,75.325,24.420833,13.8625
+doorway,test,schedule partial|closest|door_straddle|perm,mapush,16,5,64.133333,62.398479,65.868187,76.695833,23.008333,12.858333
+doorway,test,schedule partial|closest|door_straddle|perm,near,0,1,94.583333,,,99.791667,0.0,5.416667
+doorway,test,schedule partial|closest|door_straddle|perm,plain,12,5,55.55,54.466072,56.633928,55.879167,43.829167,0.620833
+doorway,test,schedule partial|closest|door_straddle|perm,plain,16,5,56.7875,54.958411,58.616589,57.045833,42.579167,0.633333
+doorway,test,schedule partial|closest|door_straddle|perm,res_contact,12,5,95.120833,94.799612,95.442055,99.616667,0.141667,4.7375
+doorway,test,schedule partial|closest|door_straddle|perm,res_contact,16,5,95.641667,95.246216,96.037117,99.654167,0.1375,4.220833
+doorway,test,schedule partial|closest|door_straddle|perm,residual,12,5,66.204167,65.531748,66.876585,82.3375,17.470833,16.325
+doorway,test,schedule partial|closest|door_straddle|perm,residual,16,5,68.870833,67.255232,70.486434,84.066667,15.758333,15.370833
+doorway,test,schedule partial|closest|door_straddle|perm,route,0,1,50.270833,,,67.020833,32.8125,16.916667
+doorway,test,schedule partial|closest|door_straddle|perm,script,0,1,65.0,,,93.625,6.041667,28.958333
+doorway,test,schedule partial|closest|door_straddle|perm,strong,0,1,94.645833,,,99.458333,0.333333,5.020833
+doorway,test,schedule partial|closest|door_straddle|perm,teacher,0,1,79.145833,,,93.625,6.041667,14.8125
+doorway,test,schedule partial|closest|door_straddle|perm,track,0,1,89.979167,,,99.833333,0.0,10.020833
+doorway,test,schedule random|closest|step:0|perm,clone,16,5,64.529167,59.572437,69.485897,78.1875,21.566667,13.904167
+doorway,test,schedule random|closest|step:0|perm,clone_contact,16,5,89.566667,87.573873,91.55946,99.2,0.554167,9.879167
+doorway,test,schedule random|closest|step:0|perm,dagger,12,5,63.204167,60.405732,66.002601,76.1875,23.616667,13.179167
+doorway,test,schedule random|closest|step:0|perm,dagger,16,5,63.645833,60.984759,66.306908,76.725,23.0375,13.316667
+doorway,test,schedule random|closest|step:0|perm,distill,12,5,90.241667,89.24674,91.236593,99.191667,0.541667,9.216667
+doorway,test,schedule random|closest|step:0|perm,distill,16,5,90.416667,88.842965,91.990368,99.554167,0.2875,9.295833
+doorway,test,schedule random|closest|step:0|perm,gru,12,5,91.0,91.0,91.0,99.5,0.104167,8.895833
+doorway,test,schedule random|closest|step:0|perm,gru,16,5,91.004167,90.992598,91.015735,99.495833,0.104167,8.891667
+doorway,test,schedule random|closest|step:0|perm,mapush,12,5,55.566667,54.765093,56.368241,70.241667,29.520833,14.9125
+doorway,test,schedule random|closest|step:0|perm,mapush,16,5,57.858333,56.100603,59.616063,72.295833,27.470833,14.670833
+doorway,test,schedule random|closest|step:0|perm,near,0,1,91.0,,,99.5,0.104167,8.895833
+doorway,test,schedule random|closest|step:0|perm,plain,12,5,53.333333,51.748404,54.918263,54.2,45.429167,1.2375
+doorway,test,schedule random|closest|step:0|perm,plain,16,5,54.470833,52.169701,56.771966,55.295833,44.370833,1.158333
+doorway,test,schedule random|closest|step:0|perm,res_contact,12,5,92.1375,91.645804,92.629196,99.3625,0.408333,7.454167
+doorway,test,schedule random|closest|step:0|perm,res_contact,16,5,92.570833,92.103202,93.038465,99.329167,0.4,7.029167
+doorway,test,schedule random|closest|step:0|perm,residual,12,5,58.825,57.50972,60.14028,77.1,22.745833,18.429167
+doorway,test,schedule random|closest|step:0|perm,residual,16,5,61.575,59.409754,63.740246,79.529167,20.245833,18.179167
+doorway,test,schedule random|closest|step:0|perm,route,0,1,42.854167,,,58.708333,41.041667,16.104167
+doorway,test,schedule random|closest|step:0|perm,script,0,1,52.708333,,,81.916667,17.770833,29.520833
+doorway,test,schedule random|closest|step:0|perm,strong,0,1,91.75,,,99.145833,0.583333,7.666667
+doorway,test,schedule random|closest|step:0|perm,teacher,0,1,67.729167,,,81.916667,17.770833,14.5
+doorway,test,schedule random|closest|step:0|perm,track,0,1,82.354167,,,99.416667,0.416667,17.229167
+doorway,test,start frozen,clone,16,5,64.775,60.081351,69.468649,78.275,21.508333,13.716667
+doorway,test,start frozen,clone_contact,16,5,89.5125,87.404647,91.620353,99.175,0.5375,9.95
+doorway,test,start frozen,dagger,12,5,63.508333,60.233522,66.783144,76.2375,23.5,12.991667
+doorway,test,start frozen,dagger,16,5,64.0125,61.55187,66.47313,76.5125,23.2375,12.75
+doorway,test,start frozen,distill,12,5,89.958333,89.036111,90.880556,99.275,0.533333,9.508333
+doorway,test,start frozen,distill,16,5,90.333333,88.778776,91.88789,99.295833,0.404167,9.2625
+doorway,test,start frozen,gru,12,5,90.541667,90.541667,90.541667,99.583333,0.166667,9.291667
+doorway,test,start frozen,gru,16,5,90.5375,90.525931,90.549069,99.5875,0.166667,9.295833
+doorway,test,start frozen,mapush,12,5,55.529167,54.732155,56.326178,70.1,29.620833,14.85
+doorway,test,start frozen,mapush,16,5,57.845833,55.975665,59.716002,72.104167,27.645833,14.508333
+doorway,test,start frozen,near,0,1,90.541667,,,99.583333,0.166667,9.291667
+doorway,test,start frozen,plain,12,5,53.008333,51.502358,54.514309,53.916667,45.745833,1.245833
+doorway,test,start frozen,plain,16,5,54.1375,51.752336,56.522664,54.833333,44.7875,1.075
+doorway,test,start frozen,res_contact,12,5,91.916667,91.422459,92.410874,99.208333,0.483333,7.6
+doorway,test,start frozen,res_contact,16,5,92.329167,91.973823,92.684511,99.175,0.554167,7.116667
+doorway,test,start frozen,residual,12,5,58.6875,57.939114,59.435886,76.895833,22.8375,18.475
+doorway,test,start frozen,residual,16,5,61.475,59.414358,63.535642,79.154167,20.595833,17.929167
+doorway,test,start frozen,route,0,1,42.770833,,,59.083333,40.645833,16.583333
+doorway,test,start frozen,script,0,1,51.75,,,81.0625,18.541667,29.708333
+doorway,test,start frozen,strong,0,1,91.208333,,,98.916667,0.708333,8.083333
+doorway,test,start frozen,teacher,0,1,67.5,,,81.0625,18.541667,13.958333
+doorway,test,start frozen,track,0,1,81.791667,,,99.125,0.604167,17.604167
+doorway,test,start random,clone,16,5,64.529167,59.572437,69.485897,78.1875,21.566667,13.904167
+doorway,test,start random,clone_contact,16,5,89.566667,87.573873,91.55946,99.2,0.554167,9.879167
+doorway,test,start random,dagger,12,5,63.204167,60.405732,66.002601,76.1875,23.616667,13.179167
+doorway,test,start random,dagger,16,5,63.645833,60.984759,66.306908,76.725,23.0375,13.316667
+doorway,test,start random,distill,12,5,90.241667,89.24674,91.236593,99.191667,0.541667,9.216667
+doorway,test,start random,distill,16,5,90.416667,88.842965,91.990368,99.554167,0.2875,9.295833
+doorway,test,start random,gru,12,5,91.0,91.0,91.0,99.5,0.104167,8.895833
+doorway,test,start random,gru,16,5,91.004167,90.992598,91.015735,99.495833,0.104167,8.891667
+doorway,test,start random,mapush,12,5,55.566667,54.765093,56.368241,70.241667,29.520833,14.9125
+doorway,test,start random,mapush,16,5,57.858333,56.100603,59.616063,72.295833,27.470833,14.670833
+doorway,test,start random,near,0,1,91.0,,,99.5,0.104167,8.895833
+doorway,test,start random,plain,12,5,53.333333,51.748404,54.918263,54.2,45.429167,1.2375
+doorway,test,start random,plain,16,5,54.470833,52.169701,56.771966,55.295833,44.370833,1.158333
+doorway,test,start random,res_contact,12,5,92.1375,91.645804,92.629196,99.3625,0.408333,7.454167
+doorway,test,start random,res_contact,16,5,92.570833,92.103202,93.038465,99.329167,0.4,7.029167
+doorway,test,start random,residual,12,5,58.825,57.50972,60.14028,77.1,22.745833,18.429167
+doorway,test,start random,residual,16,5,61.575,59.409754,63.740246,79.529167,20.245833,18.179167
+doorway,test,start random,route,0,1,42.854167,,,58.708333,41.041667,16.104167
+doorway,test,start random,script,0,1,52.708333,,,81.916667,17.770833,29.520833
+doorway,test,start random,strong,0,1,91.75,,,99.145833,0.583333,7.666667
+doorway,test,start random,teacher,0,1,67.729167,,,81.916667,17.770833,14.5
+doorway,test,start random,track,0,1,82.354167,,,99.416667,0.416667,17.229167
+doorway,test,two,clone,16,5,70.684375,65.423458,75.945292,83.5625,16.05,13.265625
+doorway,test,two,clone_contact,16,5,89.81875,88.280702,91.356798,99.3875,0.3875,9.79375
+doorway,test,two,dagger,12,5,69.409375,64.931454,73.887296,80.95625,18.6625,11.928125
+doorway,test,two,dagger,16,5,69.078125,65.732873,72.423377,80.525,19.16875,11.753125
+doorway,test,two,distill,12,5,90.909375,90.182756,91.635994,99.4375,0.2,8.890625
+doorway,test,two,distill,16,5,90.48125,88.946399,92.016101,99.525,0.2125,9.30625
+doorway,test,two,gru,12,5,91.546875,91.546875,91.546875,99.75,0.0,8.453125
+doorway,test,two,gru,16,5,91.54375,91.535074,91.552426,99.75,0.0,8.45625
+doorway,test,two,mapush,12,5,57.7625,56.838312,58.686688,74.11875,25.59375,16.64375
+doorway,test,two,mapush,16,5,60.6125,58.787393,62.437607,76.05625,23.64375,15.74375
+doorway,test,two,near,0,1,91.546875,,,99.75,0.0,8.453125
+doorway,test,two,plain,12,5,59.35625,57.985257,60.727243,59.9125,39.7125,0.93125
+doorway,test,two,plain,16,5,60.603125,58.161041,63.045209,61.23125,38.325,1.071875
+doorway,test,two,res_contact,12,5,91.515625,91.131505,91.899745,99.409375,0.271875,8.2125
+doorway,test,two,res_contact,16,5,91.778125,90.940348,92.615902,99.4375,0.26875,7.953125
+doorway,test,two,residual,12,5,56.8125,56.103899,57.521101,78.175,21.5625,21.625
+doorway,test,two,residual,16,5,60.06875,57.820217,62.317283,80.6875,19.0375,20.89375
+doorway,test,two,route,0,1,43.953125,,,61.75,37.9375,18.109375
+doorway,test,two,script,0,1,53.984375,,,85.6875,13.875,32.140625
+doorway,test,two,strong,0,1,90.5,,,99.5625,0.21875,9.28125
+doorway,test,two,teacher,0,1,74.03125,,,85.6875,13.875,12.09375
+doorway,test,two,track,0,1,84.78125,,,99.84375,0.0,15.21875

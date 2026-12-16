@@ -1,0 +1,5 @@
+results/after_fault/*.csv text eol=lf
+results/deadline/*.csv text eol=lf
+results/extension/tables/*.csv text eol=lf
+results/recovery/*.csv text eol=lf
+results/supervision/*.csv text eol=lf
