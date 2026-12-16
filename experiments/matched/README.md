@@ -4,7 +4,7 @@
 
 ## Run a trained controller
 
-The branch includes the [result tables](../../results/matched/tables) and [all 75 final checkpoints](../../results/matched/train) at 16M steps. From the repository root with the [CPU dependencies](../longrun/README.md), run the GRU and contact residual PPO on the same 100 starts. This example uses one development mission with an opposing robot from the start. For the full comparison, see the [test results](../../docs/matched-results.md).
+The [result tables](../../results/matched/tables) and [75 matched checkpoints](../../docs/checkpoints.md) cover both layouts at 16M steps. From the repository root with the [CPU dependencies](../extension/README.md#set-up-the-cpu-environment), run the GRU and contact residual PPO on the same 100 starts. This example uses one development mission with an opposing robot from the start. For the full comparison, see the [test results](../../docs/matched-results.md).
 
 ```bash
 python - <<'PY'
