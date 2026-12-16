@@ -28,7 +28,7 @@ Use a separate checkout for training because the queue writes to the same checkp
 ```bash
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m unittest experiments.matched.test_matched experiments.matched.test_pipeline \
-    experiments.handoff.test_handoff experiments.longrun.test_longrun tests.test_fast_mappo
+    experiments.handoff.test_handoff experiments.longrun.test_longrun
 python -m experiments.matched.geometry
 python -m experiments.matched.search --workers 32
 python -m experiments.matched.run --workers 32

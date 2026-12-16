@@ -19,7 +19,6 @@ The [paper tables](../../results/demonstrations/RESULTS.md) and [compressed epis
 The five 3M parent actors and their configuration files are included under position_study/budget_3m. The recorded experiment used Python 3.12.11 on CPU, torch 2.15.0, torchrl 0.15.0, tensordict 0.15.6 and vmas 1.5.2. Run the following from the repository root.
 
 ```sh
-python -m unittest -v tests.test_maneuver_demos tests.test_position_teacher
 python -m experiments.demonstrations.train ordinary
 python -m experiments.demonstrations.train demonstrated
 python -m experiments.demonstrations.evaluate

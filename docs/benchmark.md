@@ -137,9 +137,7 @@ Use a fresh run name to keep previous checkpoints. For an optional update limit,
 The trainer then stops updates for that round when a minibatch exceeds 0.03 approximate KL.
 The limit is off by default. The `updates` column in `log.csv` counts completed optimizer steps.
 
-The collector relies on VMAS 1.5.2 physics internals. After a VMAS or scenario change, run
-`python -m unittest tests.test_fast_mappo` to replay standard rollouts through the fast collector.
-Random draws can differ between collectors, so compare delivery across seeds.
+The collector relies on VMAS 1.5.2 physics internals. After changing the simulator, compare delivery across multiple seeds with and without `--fast`. Random draws can differ between collectors.
 
 ---
 
