@@ -13,6 +13,8 @@ Run all commands from the repository root. [Read the results](../../docs/results
 
 ## Verify the tables
 
+For Tables 1, 2, A1 and C1, run `python -m experiments.paper`. See the [paper guide](../../docs/paper.md) for the exact inputs and protocols. For the follow-up studies, run the command below.
+
 ```sh
 python -m experiments.extension.verify
 ```

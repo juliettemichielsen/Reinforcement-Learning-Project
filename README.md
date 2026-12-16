@@ -1,37 +1,49 @@
 # Robots that cover for broken teammates
 
-ELEN E6885 Reinforcement Learning · Cooperative transport in VMAS
+**Decentralized control for cooperative transport under actuator faults**
 
-Eight robots push a crate through a doorway. A teammate can freeze, lose power, move randomly, or push the wrong way. We study how a team can keep delivering when each robot sees only its local observations.
+ELEN E6885 · Reinforcement Learning · VMAS
 
-**With one shared pretrained pusher, contact residual PPO delivered 92.78% of test missions on Juliette's doorway benchmark at 24M scheduled steps.** Plain MAPPO delivered 60.09% at the same budget. Contact residual led across all five training seeds.
+Four or eight robots push a crate across an open floor, through a doorway or around a corner. A robot can stop pushing, lose half its power, move randomly or actively oppose the team. We study how much a team can compensate using only local observations.
 
-With [five independently pretrained pushers](docs/results.md#doorway-results-depend-on-the-pretrained-pusher), the 16M comparison was much closer. Contact residual averaged 60.48% and plain MAPPO 59.29%. The lead changed direction across pushers.
+[Reproduce the paper](docs/paper.md) · [Explore the benchmark](docs/benchmark.md) · [Find an experiment](experiments/README.md) · [Load saved policies](docs/checkpoints.md)
 
-[Read the results](docs/results.md) · [Reproduce the experiments](experiments/extension/README.md) · [Understand the benchmark](docs/benchmark.md)
+## What we contributed
 
-![Doorway delivery for four methods and paired controller comparisons on five separate pushers](results/extension/tables/doorway.png)
+- **A matched fault benchmark.** The [simulator](transport/) and [scenario database](results/database/manifest.csv) specify which robot fails and when, including faults triggered during a maneuver. Each faulty mission has a healthy twin with the same starting positions. Of 8,352 generated missions, 448 are excluded to protect held-out combinations.
+- **Decentralized control around obstacles.** We reuse a frozen MAPPO policy trained to push on an open floor. At a doorway, each robot [moves behind the crate and aligns it](experiments/handoff/approach.py). [PPO learns a bounded correction](experiments/matched/train.py) to its push. At a corner, a [learned handoff](experiments/handoff/policies.py) adjusts a temporary target and chooses when to switch to the goal. Neither controller receives fault labels or messages from other robots.
+- **A way to separate delivery from compensation.** We compare healthy and faulty runs on identical starts. A [paired allocation study](docs/paper.md#paired-allocation) also holds the first 110 steps fixed to isolate the effect of assigning extra effort to rear robots.
 
-The left panel compares methods with a shared starting policy. The right panel asks a separate question. Can a learned controller help different pretrained pushers? It improved delivery for all five when allowed to adjust effort without waiting for a fault alarm.
+## Main results
 
-## Start here
+At 16M scheduled steps, the largest gain came at the doorway. Plain MAPPO failed before crossing on 42.2% of attempts. The fixed contact rule alone delivered 91.5%, so positioning explains most of the improvement.
 
-Run this command at the repository root with Python 3.12. It uses the standard library and reads the published CSVs. It checks the seed averages and stopping decisions without training or cloud access.
+| Test setting | Plain MAPPO | Our learned controller | Gain | Opposed, plain → ours |
+| --- | ---: | ---: | ---: | ---: |
+| Doorway · 8 robots | 56.5% | 92.5% contact residual | +36.0 pp | 51.0% → 76.8% |
+| Corner · 4 robots | 76.4% | 96.2% handoff | +19.8 pp | 81.3% → 77.0% |
+| Corner · 8 robots, transfer | 85.5% | 98.0% handoff | +12.5 pp | 96.1% → 91.1% |
+
+Table 2 averages five training seeds with **one shared pretrained pusher**. Gains are percentage points (pp). The eight-robot corner uses four-robot weights without retraining. Opposed means the nearest robot pushes against the team from the first step. The [early profile](results/paper/profile_and_rear.csv) covers all six layout and team-size combinations.
+
+**Where the advantage stops.** A fixed 1.6× rear boost reached 93.5% at the doorway. DAgger reached 96.9% and 98.3% at the two corners. Plain MAPPO led handoff under immediate corner opposition. With [five independently trained pushers](docs/results.md#doorway-results-depend-on-the-pretrained-pusher), the doorway advantage narrowed to 60.48% versus 59.29% and varied in sign. These results support a fixed-budget comparison. [Convergence remains unresolved](docs/results.md#how-far-did-training-progress).
+
+## Reproduce the numbers
+
+Run from the repository root with Python 3.12. The first command rebuilds Tables 1, 2, A1 and C1 and the Figure 2a comparisons. The second checks follow-up studies. Both use the standard library and saved scores.
 
 ```sh
+python3 -m experiments.paper
 python3 -m experiments.extension.verify
 ```
 
-To see how an opposing robot affects a simulated team, [replay a development mission](experiments/extension/README.md#replay-one-mission) with the included 16M weights.
-
-| Task | Where to start |
+| Next step | Guide |
 | --- | --- |
-| Inspect the 8,352 missions and fault schedules | [Benchmark guide](docs/benchmark.md) and [manifest](results/database/manifest.csv) |
-| Train plain MAPPO on a CPU | [Fast collector](docs/benchmark.md#faster-cpu-training) |
-| Compare MAPPO, MAPush, DAgger and residual controllers | [Matched training](experiments/matched/README.md) |
-| Run the eight-robot corner comparison without training | [Paired evaluation](experiments/extension/README.md#compare-eight-robot-corner-policies) and [results](docs/results.md#learned-handoff-and-routed-residual-ppo-with-eight-robots) |
-| Check transfer, training stability, label budgets and independent pushers | [Extended experiments](experiments/extension/README.md) |
-| Inspect rescues and failures after opposition starts | [Paired study](experiments/after_fault/PROTOCOL.md) and [counts](results/after_fault/transitions.csv) |
-| Measure wall contact and throughput | [Measurement code](experiments/passage/measure.py) and [results](results/deadline/passage.csv) |
+| Trace a result to its data or rerun a policy | [Paper guide](docs/paper.md) · [CPU setup](experiments/extension/README.md#set-up-the-cpu-environment) · [One-mission replay](experiments/extension/README.md#replay-one-mission) |
+| Train plain MAPPO or compare baseline implementations | [Fast CPU collector](docs/benchmark.md#faster-cpu-training) · [MAPush, routed residual PPO and DAgger](experiments/matched/README.md#which-methods-are-comparable) |
+| Inspect the ablations and follow-ups | [12M and 16M comparison](docs/matched-results.md) · [24M, stopping checks, wall contacts and transfer](docs/results.md) |
+| Find earlier experiments | [Study index](experiments/README.md#earlier-experiments-and-diagnostics) · [8M report](docs/benchmark-results.md) |
 
-The [8M report](docs/benchmark-results.md) and [12M and 16M report](docs/matched-results.md) document earlier experiments. Their methods and stopping rules differ from the follow-up studies.
+## Project team
+
+Juliëtte Michielsen developed the VMAS environments, faults and scenario database. Lei Chi developed the decentralized controllers, policy comparisons and matched recovery studies. William Deng studied fault curricula and matched exposure, Changyoon Seuk studied angular action errors, and Stephanie Samaha developed attention-based critics. The reproduction guide covers the benchmark and controller comparisons published here.
