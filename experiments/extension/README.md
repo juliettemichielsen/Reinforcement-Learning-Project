@@ -21,13 +21,18 @@ This command checks the committed CSVs without running the simulator. Expect 92.
 
 ## Set up the CPU environment
 
-Start in a Python 3.12 virtual environment. The fast collector depends on VMAS internals. Keep the following versions together when comparing trajectories.
+The paper tables need only Python 3.12. For the simulator and figures, create a virtual environment at the repository root. The fast collector depends on the physics implementation in VMAS 1.5.2.
 
 ```sh
-python -m pip install torch==2.15.0 vmas==1.5.2 torchrl==0.15.0 tensordict==0.15.6 numpy==2.5.5 matplotlib
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
 ```
 
-Use the same environment for every step. Leave Python assertions enabled. Floating-point roundoff can change trajectories.
+On Apple silicon, use `python -m pip install -r requirements-macos.txt` in the install step to reproduce the [full Python 3.12.11 environment](../../requirements-macos.txt) used for the local replication. It includes the [six direct dependencies](../../requirements.txt). For CPU-only Linux, install the CPU build of torch 2.15.0 before the requirements. The original comparison used Python 3.12.3 and torch 2.15.0+cpu on Linux.
+
+Use the same platform for both sides of a paired replay. Floating-point differences can change a trajectory. Leave Python assertions enabled.
 
 ## Compare eight-robot corner policies
 

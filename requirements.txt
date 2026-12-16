@@ -1,6 +1,7 @@
-vmas>=1.5.2
-torchrl>=0.15
-tensordict>=0.15
-matplotlib
-# PyTorch with CUDA: install separately, e.g.
-# pip install torch --index-url https://download.pytorch.org/whl/cu130
+# Python 3.12. Install a matching platform build of torch first if needed.
+torch==2.15.0
+vmas==1.5.2
+torchrl==0.15.0
+tensordict==0.15.6
+numpy==2.5.5
+matplotlib==3.11.2
