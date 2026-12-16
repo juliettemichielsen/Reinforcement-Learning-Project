@@ -36,9 +36,26 @@ The evidence supports a lead at equal training budgets. A plateau under this rul
 
 [Stopping decisions](../results/extension/tables/convergence.csv) · [Seed changes](../results/extension/tables/convergence_seeds.csv) · [Development curves](../results/extension/tables/curves.csv)
 
+## Doorway results depend on the pretrained pusher
+
+At 16M scheduled steps, contact residual PPO delivered 92.51% with the original pusher and plain MAPPO delivered 56.52%. That comparison varied the downstream training seed. We then held the downstream seed at 0 and retrained each method separately with five new open-floor pushers. Each pusher had trained for 20M steps. Both fixed controllers used the same pushers and mission starts.
+
+| Eight robots, mean delivery | Test | Healthy | Assigned a fault | Opposing from step 0 | Held-out |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Contact residual PPO | 60.48% | 67.10% | 59.82% | 49.83% | 52.25% |
+| Fixed contact | 59.74% | 65.87% | 59.12% | 49.75% | 51.77% |
+| Fixed rear | 58.46% | 64.15% | 57.90% | 49.24% | 50.47% |
+| Plain MAPPO | 59.29% | 60.90% | 59.13% | 51.15% | 45.43% |
+
+Contact residual beat plain MAPPO on three of five pushers. The mean test difference was +1.19 percentage points, with a paired 95% Student interval of [−7.54, +9.92]. On the previously examined held-out schedules the difference was +6.82 points [−3.15, +16.78]. Neither comparison establishes a consistent advantage across pushers.
+
+The drop from healthy delivery to immediate opposition was larger for contact residual on all five pushers. The average drop was 17.27 points versus 9.75 for plain MAPPO. These runs give no evidence that the residual specifically improves recovery from opposition. Each fit used one downstream seed, so the intervals describe variation across these pushers only.
+
+[Delivery counts by pusher](../results/extension/tables/contact_pusher_counts.csv) · [Paired differences](../results/extension/tables/contact_pusher_paired.csv) · [Rerun the comparison](../experiments/extension/README.md#retrain-doorway-controllers-on-five-pushers)
+
 ## Learned effort control helped all five independent pushers
 
-We trained five new pushing policies on healthy open-floor missions for 20M steps each. We then fitted a separate local controller for each pusher. This tests whether the training method works across starting policies. The 24M comparison above used a different pusher.
+In a separate experiment, we fitted a local effort controller to each of the same five pushers. We rescored fixed rear alongside each experiment on its own machine. Small numerical differences between machines can change trajectories, so compare each controller with its own fixed rear row.
 
 The controller reads recent observations and its own commands. Every 30 steps, starting at step 50, it can keep the rear boost, reduce effort, increase effort or reposition. During training, paired simulations estimate which actions restore a delivery and which lose one. At deployment the learned controller receives no fault flag. The oracle control receives the actual onset.
 

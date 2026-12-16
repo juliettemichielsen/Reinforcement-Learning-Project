@@ -22,6 +22,7 @@ from experiments.extension import (
     recognition,
     report,
     supervision,
+    verify,
 )
 from experiments.extension import continue_fit as fit
 from experiments.handoff import learn
@@ -30,13 +31,38 @@ from experiments.matched import train
 
 
 class Plan(unittest.TestCase):
+    def test_contact_comparison_pairs_the_same_pushers(self):
+        rows = []
+        for (split, group), missions in verify.DOORWAY_PANELS.items():
+            for i, seed in enumerate(pushers.SEEDS):
+                hits = (20 + i * 10) * missions
+                rows.append(
+                    {
+                        "pusher": seed,
+                        "split": split,
+                        "group": group,
+                        "attempts": 100 * missions,
+                        "res_contact": hits + 2 * missions,
+                        "plain": hits,
+                        "contact": hits,
+                        "rear": hits,
+                    }
+                )
+        comparison = next(verify.contact_differences(rows))
+        self.assertEqual(comparison["wins"], 5)
+        for key in ("mean_pp", "ci95_lo", "ci95_hi"):
+            self.assertEqual(comparison[key], 2)
+        rows[0]["pusher"] = rows[1]["pusher"]
+        with self.assertRaises(AssertionError):
+            list(verify.contact_differences(rows))
+
     def test_paired_corner_outcomes(self):
         row = next(
             r
             for r in queue.rows("corner", 8, "paired")
             if r["split"] == "test" and r["faults"] == OPP
         )
-        residual = dict(finish=[1, 0, 2, 0, 0], triggers=[[0] * 5], victim=[[1] * 5])
+        residual = {"finish": [1, 0, 2, 0, 0], "triggers": [[0] * 5], "victim": [[1] * 5]}
         handoff = dict(residual, finish=[1, 3, 0, 0, 4])
 
         def compare():

@@ -7,6 +7,16 @@ from statistics import mean, stdev
 TABLES = "extension/tables"
 SEEDS = set("01234")
 ACTORS = {f"extension_open_{i}" for i in range(7101, 7106)}
+DOORWAY_PANELS = {
+    ("test", "all"): 528,
+    ("test", "healthy"): 48,
+    ("test", "faulted"): 480,
+    ("test", "opposing start"): 48,
+    ("test", "start frozen"): 48,
+    ("test", "start random"): 48,
+    ("test", "two"): 64,
+    ("heldout", "all"): 48,
+}
 
 
 def read(name):
@@ -97,7 +107,8 @@ def corner_transfer():
         if row["split"] == "test":
             test[row["group"]] = gains
     extra = [test["opposing start"][s] - test["healthy"][s] for s in SEEDS]
-    print("Opposition penalty reduction %+.2f [%+.2f, %+.2f]" % paired_interval(extra))
+    delta, low, high = paired_interval(extra)
+    print(f"Opposition penalty reduction {delta:+.2f} [{low:+.2f}, {high:+.2f}]")
 
 
 def paired_interval(values):
@@ -105,6 +116,57 @@ def paired_interval(values):
     delta = mean(values)
     margin = 2.7764451052 * stdev(values) / len(values) ** 0.5
     return delta, delta - margin, delta + margin
+
+
+def contact_differences(counts):
+    assert len(counts) == len(DOORWAY_PANELS) * len(ACTORS)
+    rates = {}
+    for panel, missions in DOORWAY_PANELS.items():
+        split, group = panel
+        rows = sorted(select(counts, split=split, group=group), key=lambda r: int(r["pusher"]))
+        assert len(rows) == 5 and {f"extension_open_{r['pusher']}" for r in rows} == ACTORS
+        n = missions * 100
+        assert all(int(r["attempts"]) == n for r in rows)
+        rates[panel] = {}
+        for arm in ("res_contact", "plain", "contact", "rear"):
+            hits = [int(r[arm]) for r in rows]
+            assert all(0 <= h <= n for h in hits)
+            rates[panel][arm] = [100 * h / n for h in hits]
+    for ref in ("plain", "contact", "rear"):
+        gains = {}
+        for (split, group), panel in rates.items():
+            residual, control = panel["res_contact"], panel[ref]
+            diffs = [a - b for a, b in zip(residual, control)]
+            gains[split, group] = diffs
+            delta, low, high = paired_interval(diffs)
+            yield {
+                "reference": ref,
+                "split": split,
+                "group": group,
+                "res_contact_pct": mean(residual),
+                "reference_pct": mean(control),
+                "mean_pp": delta,
+                "ci95_lo": low,
+                "ci95_hi": high,
+                "wins": sum(d > 0 for d in diffs),
+            }
+        penalty = [a - b for a, b in zip(gains["test", "opposing start"], gains["test", "healthy"])]
+        delta, low, high = paired_interval(penalty)
+        print(f"{ref} opposition penalty reduction {delta:+.2f} [{low:+.2f}, {high:+.2f}]")
+
+
+def contact_pushers():
+    counts = read(f"{TABLES}/contact_pusher_counts")
+    summary = read(f"{TABLES}/contact_pusher_paired")
+    print("\nFive open-floor pushers at 16M (contact residual minus reference, pp)")
+    for expected, row in zip(contact_differences(counts), summary, strict=True):
+        for key, value in expected.items():
+            if isinstance(value, str):
+                assert row[key] == value
+            else:
+                assert abs(float(row[key]) - value) < 1e-6, (row, key)
+        if row["group"] == "all":
+            print(row["split"], row["reference"], row["mean_pp"], row["wins"], "of 5")
 
 
 def stable(rows, metric):
@@ -188,6 +250,7 @@ if __name__ == "__main__":
         raise SystemExit("Enable Python assertions by removing -O")
     endpoints()
     corner_transfer()
+    contact_pushers()
     convergence()
     recovery()
     diagnostics()

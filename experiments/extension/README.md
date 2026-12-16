@@ -5,6 +5,7 @@ Run all commands from the repository root. [Read the results](../../docs/results
 | Goal | Inputs | Where to start |
 | --- | --- | --- |
 | Check the reported numbers | Committed CSVs and Python 3.12 | [Verify the tables](#verify-the-tables) |
+| Compare doorway methods across starting policies | Five open-floor pushers and CPU dependencies | [Retrain the controllers](#retrain-doorway-controllers-on-five-pushers) |
 | Compare handoff and routed residual PPO with eight robots | Included 16M weights and CPU dependencies | [Run the paired corner evaluation](#compare-eight-robot-corner-policies) |
 | Run a trained controller | Included 16M weights and CPU dependencies | [Replay one mission](#replay-one-mission) |
 | Check the training code | CPU dependencies and a few minutes | [Run small checks](#run-small-checks) |
@@ -16,7 +17,7 @@ Run all commands from the repository root. [Read the results](../../docs/results
 python -m experiments.extension.verify
 ```
 
-This command reads the per-seed and per-pusher CSVs. It checks averages, recomputes the later stopping decisions, and prints fault-recovery counts and throughput. Expect 92.781061 for `res_contact` at 24M and 60.087121 for `plain`. The independent study should report five improved pushers on both splits. This checks the arithmetic. A simulation rerun requires the steps below.
+This command checks the committed CSVs without running the simulator. Expect 92.781061 for `res_contact` at 24M and 60.087121 for `plain` with the original pusher. At 16M on five independent pushers, contact residual beats plain MAPPO on three test comparisons and four held-out comparisons. The separate ungated effort controller improves on fixed rear for all five pushers on both splits.
 
 ## Set up the CPU environment
 
@@ -125,6 +126,22 @@ python -m experiments.extension.supervision --workers 6
 ```
 
 Use at least three workers. To repeat one cell, run `python -m experiments.extension.budget ours 0 32000 --evaluate` in a separate checkout. Choose `ours`, `dagger` or `clone`, seed 0 through 4, and a cap of 32000, 128000 or 512000. The cap counts retained examples.
+
+## Retrain doorway controllers on five pushers
+
+Use the [CPU environment](#set-up-the-cpu-environment). Skip the loop if you already have the five verified `runs/extension_open_<seed>` directories from the recovery study.
+
+```sh
+for seed in 7101 7102 7103 7104 7105
+do
+    OMP_NUM_THREADS=3 MKL_NUM_THREADS=3 python -m experiments.extension.pushers "$seed"
+done
+python -m experiments.extension.contact_pushers --workers 2
+```
+
+The command fits contact residual PPO and plain MAPPO for 15,998,400 scheduled steps each per pusher. It reuses the selected actor learning rates of `1e-4` and `5e-5`, respectively, with downstream seed 0. The residual corrects the frozen contact controller. Plain MAPPO fine-tunes the pusher. Each worker runs one pusher at a time and scores both learned methods, fixed contact and fixed rear on 100 starts per mission.
+
+Rerun the last command to resume. Each pusher has its own directory under `results/extension/contact_pushers/`. Compare the two CSVs there with the [published counts](../../results/extension/tables/contact_pusher_counts.csv) and [paired differences](../../results/extension/tables/contact_pusher_paired.csv). The counts give deliveries per method out of `attempts`. The 528 test missions include overlapping fault groups. The 48 held-out missions are separate. Each interval uses the five within-pusher differences.
 
 ## Train five independent pushers and recovery controllers
 

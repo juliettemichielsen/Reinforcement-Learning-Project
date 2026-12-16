@@ -4,7 +4,9 @@ ELEN E6885 Reinforcement Learning · Cooperative transport in VMAS
 
 Eight robots push a crate through a doorway. A teammate can freeze, lose power, move randomly, or push the wrong way. We study how a team can keep delivering when each robot sees only its local observations.
 
-**At 24 million scheduled steps, contact residual PPO delivered 92.78% of test missions on Juliette's doorway benchmark.** Plain MAPPO delivered 60.09% under the same training budget. The difference was positive for all five training seeds.
+**With one shared pretrained pusher, contact residual PPO delivered 92.78% of test missions on Juliette's doorway benchmark at 24M scheduled steps.** Plain MAPPO delivered 60.09% at the same budget. Contact residual led across all five training seeds.
+
+With [five independently pretrained pushers](docs/results.md#doorway-results-depend-on-the-pretrained-pusher), the 16M comparison was much closer. Contact residual averaged 60.48% and plain MAPPO 59.29%. The lead changed direction across pushers.
 
 [Read the results](docs/results.md) · [Reproduce the experiments](experiments/extension/README.md) · [Understand the benchmark](docs/benchmark.md)
 
