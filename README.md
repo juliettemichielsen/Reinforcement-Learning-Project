@@ -27,6 +27,7 @@ To see how an opposing robot affects a simulated team, [replay a development mis
 | Inspect the 8,352 missions and fault schedules | [Benchmark guide](docs/benchmark.md) and [manifest](results/database/manifest.csv) |
 | Train plain MAPPO on a CPU | [Fast collector](docs/benchmark.md#faster-cpu-training) |
 | Compare MAPPO, MAPush, DAgger and residual controllers | [Matched training](experiments/matched/README.md) |
+| Run the eight-robot corner comparison without training | [Paired evaluation](experiments/extension/README.md#compare-eight-robot-corner-policies) and [results](docs/results.md#learned-handoff-and-routed-residual-ppo-with-eight-robots) |
 | Check transfer, training stability, label budgets and independent pushers | [Extended experiments](experiments/extension/README.md) |
 | Inspect rescues and failures after opposition starts | [Paired study](experiments/after_fault/PROTOCOL.md) and [counts](results/after_fault/transitions.csv) |
 | Measure wall contact and throughput | [Measurement code](experiments/passage/measure.py) and [results](results/deadline/passage.csv) |

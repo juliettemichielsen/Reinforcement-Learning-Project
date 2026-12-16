@@ -82,8 +82,25 @@ A contact step means that the crate overlaps any wall post under the VMAS tolera
 
 ## Corner transfer and supervision
 
+### Learned handoff and routed residual PPO with eight robots
+
+We took policies trained with four robots for 16M steps and ran them with eight robots without retraining. Both methods faced the same 100 starts per mission. The handoff delivered more often in all five training seeds. Of 352,000 paired test attempts, only the handoff succeeded on 6,058 and only routed residual PPO succeeded on 1,763.
+
+| Condition | Missions | Routed residual PPO | Handoff | Handoff gain in points [95% interval] |
+| --- | ---: | ---: | ---: | ---: |
+| All test | 704 | 96.79% | 98.01% | +1.22 [+0.36, +2.08] |
+| Healthy | 64 | 97.69% | 98.82% | +1.13 [+0.43, +1.84] |
+| Opposing from step 0 | 64 | 88.87% | 91.11% | +2.24 [−0.45, +4.94] |
+| Held-out | 64 | 97.65% | 98.81% | +1.15 [+0.43, +1.88] |
+
+The table gives mean delivery and pointwise 95% Student intervals for the difference across five paired training seeds with one shared pusher. The handoff reduced the drop from healthy to opposed delivery by an estimated 1.11 points [−1.23, +3.45]. The overall advantage is clear on these missions. The interval for the reduction in the opposition penalty includes zero, so we cannot attribute the gain specifically to fault recovery.
+
+[All conditions and seed spread](../results/extension/tables/corner8_paired.csv) · [Paired counts by seed](../results/extension/tables/corner8_paired_seeds.csv) · [Reproduce the comparison](../experiments/extension/README.md#compare-eight-robot-corner-policies)
+
+### Transfer and imitation learning
+
 We froze the four-robot policies at 16M and ran them with eight robots. On fault-assigned test missions the learned handoff reached **97.92%**, DAgger 98.23%, cloning 98.18% and plain MAPPO 85.55%. The handoff minus DAgger gap was −0.31 points, with a paired 95% interval of −0.98 to +0.36. The change in that gap between team sizes was +0.45 points, with an interval of −0.34 to +1.25. Both intervals include zero.
 
-The [45-fit supervision study](../results/supervision/efficiency.csv) separately compared three methods, three retained-label caps and five seeds on the four-robot corner. At 32,000 retained examples, handoff reached 96.69%, DAgger 96.90% and cloning 96.33%. Handoff received extra switch labels and made 32.4M teacher queries. DAgger and cloning made 64M each. Two fits ran on Colab and the rest on GCP. Retention caps align stored examples only. Avoid claims about equal supervision cost or wall-clock speed.
+The [45-fit supervision study](../results/supervision/efficiency.csv) separately compared three methods, three retained-label caps and five seeds on the four-robot corner. At 32,000 retained examples, handoff reached 96.69%, DAgger 96.90% and cloning 96.33%. Handoff received extra switch labels and made 32.4M teacher queries. DAgger and cloning made 64M each. Retention caps align stored examples only. Avoid claims about equal supervision cost or wall-clock speed.
 
 [Transfer table](../results/extension/tables/transfer.csv) · [Paired intervals](../results/extension/tables/contrasts.csv) · [Transfer by seed](../results/extension/tables/transfer_seeds.csv)

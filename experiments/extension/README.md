@@ -5,33 +5,40 @@ Run all commands from the repository root. [Read the results](../../docs/results
 | Goal | Inputs | Where to start |
 | --- | --- | --- |
 | Check the reported numbers | Committed CSVs and Python 3.12 | [Verify the tables](#verify-the-tables) |
+| Compare handoff and routed residual PPO with eight robots | Included 16M weights and CPU dependencies | [Run the paired corner evaluation](#compare-eight-robot-corner-policies) |
 | Run a trained controller | Included 16M weights and CPU dependencies | [Replay one mission](#replay-one-mission) |
 | Check the training code | CPU dependencies and a few minutes | [Run small checks](#run-small-checks) |
-| Repeat the full studies | A separate checkout, Linux CPUs and space for several GB of outputs | [Rebuild the matched study](#rebuild-the-matched-study) |
+| Repeat the full studies | A separate checkout, support for `fork` and space for several GB of outputs | [Rebuild the matched study](#rebuild-the-matched-study) |
 
 ## Verify the tables
 
 ```sh
-python3 -m experiments.extension.verify
+python -m experiments.extension.verify
 ```
 
 This command reads the per-seed and per-pusher CSVs. It checks averages, recomputes the later stopping decisions, and prints fault-recovery counts and throughput. Expect 92.781061 for `res_contact` at 24M and 60.087121 for `plain`. The independent study should report five improved pushers on both splits. This checks the arithmetic. A simulation rerun requires the steps below.
 
 ## Set up the CPU environment
 
-Use Python 3.12. The runs used PyTorch 2.15.0, VMAS 1.5.2, TorchRL 0.15.0, TensorDict 0.15.6 and NumPy 2.5.5. The fast collector depends on VMAS internals. Keep those versions together when comparing trajectories.
+Start in a Python 3.12 virtual environment. The fast collector depends on VMAS internals. Keep the following versions together when comparing trajectories.
 
 ```sh
-python3.12 -m venv .venv
-source .venv/bin/activate
-if [ "$(uname -s)" = Linux ]; then
-    python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-fi
 python -m pip install torch==2.15.0 vmas==1.5.2 torchrl==0.15.0 tensordict==0.15.6 numpy==2.5.5 matplotlib
-export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 ```
 
-Use the same environment for every step. Leave Python assertions enabled. CPU builds, thread counts and floating-point roundoff can change trajectories.
+Use the same environment for every step. Leave Python assertions enabled. Floating-point roundoff can change trajectories.
+
+## Compare eight-robot corner policies
+
+Run both methods together from the included four-robot checkpoints. This needs no training or external score files.
+
+```sh
+python -m experiments.extension.corner_transfer --workers 2
+```
+
+Adjust `--workers` to fit available memory and CPU cores. Each worker uses one PyTorch thread. The command pairs five training seeds on the same 100 starts for each of 704 test and 64 held-out missions. It checks checkpoint hashes, starting positions and the robot affected by each immediate single fault.
+
+Find the summary in `results/extension/paired/corner8_paired.csv` and outcome counts in `corner8_paired_seeds.csv` in the same directory. Compare them with the [published summary](../../results/extension/tables/corner8_paired.csv) and [seed counts](../../results/extension/tables/corner8_paired_seeds.csv). The test `all` row reports 98.01% handoff and 96.79% routed residual PPO. The difference uses the unrounded scores. Fault groups overlap, so do not add them together.
 
 ## Replay one mission
 
@@ -52,7 +59,7 @@ for arm in ("plain", "res_contact"):
 PY
 ```
 
-The Mac replay returned 68 of 100 for plain MAPPO and 76 of 100 for contact residual. This is one development row. The headline percentages average different checkpoints over the full test set.
+The reference replay returned 68 of 100 for plain MAPPO and 76 of 100 for contact residual. This is one development row. The headline percentages average different checkpoints over the full test set.
 
 ## Run small checks
 
@@ -76,7 +83,7 @@ python -m experiments.passage.figure
 
 ## Rebuild the matched study
 
-**Use a separate checkout for full runs.** Training writes to tracked checkpoint paths and analysis rewrites tables. Keep the reference checkout for comparison. Start in the new checkout with the CPU environment above. The parallel training queues use Linux `fork`. The worker counts below are examples. Keep at least one worker available for scoring.
+**Use a separate checkout for full runs.** Training writes to tracked checkpoint paths and analysis rewrites tables. Keep the reference checkout for comparison. Start in the new checkout with the CPU environment above. The parallel training queues use the `fork` start method. Set `OMP_NUM_THREADS`, `MKL_NUM_THREADS` and `OPENBLAS_NUM_THREADS` to 1. The worker counts below are examples. Keep at least one worker available for scoring.
 
 The repository includes the [selected learning rates](../../results/matched/chosen), [16M inference weights](../../results/matched/train), [original pusher](../../runs/baseline) and [mission manifest](../../results/database/manifest.csv). Inference weights omit optimizer state, random state and demonstration buffers. Start with the matched training run to rebuild them. The optional search repeats three rate trials with seeds 100 and 101. Skip it to reuse the published rates.
 

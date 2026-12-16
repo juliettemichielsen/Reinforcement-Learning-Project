@@ -13,6 +13,7 @@ import torch
 
 from experiments.extension import (
     budget,
+    corner_transfer,
     evidence,
     forks,
     plateau,
@@ -24,10 +25,36 @@ from experiments.extension import (
 )
 from experiments.extension import continue_fit as fit
 from experiments.handoff import learn
+from experiments.longrun.recovery import OPP
 from experiments.matched import train
 
 
 class Plan(unittest.TestCase):
+    def test_paired_corner_outcomes(self):
+        row = next(
+            r
+            for r in queue.rows("corner", 8, "paired")
+            if r["split"] == "test" and r["faults"] == OPP
+        )
+        residual = dict(finish=[1, 0, 2, 0, 0], triggers=[[0] * 5], victim=[[1] * 5])
+        handoff = dict(residual, finish=[1, 3, 0, 0, 4])
+
+        def compare():
+            return list(
+                corner_transfer.paired_counts(0, [row], {row["id"]: residual}, {row["id"]: handoff})
+            )
+
+        pairs = compare()
+        self.assertEqual({p["group"] for p in pairs}, {"all", "faulted", "opposing start"})
+        for p in pairs:
+            self.assertEqual(
+                (p["both"], p["handoff_only"], p["residual_only"], p["neither"]), (1, 2, 1, 1)
+            )
+            self.assertEqual(p["handoff_minus_residual_pp"], 20)
+        handoff["victim"] = [[2] * 5]
+        with self.assertRaises(AssertionError):
+            compare()
+
     def test_noop_outcome_integrity(self):
         out = np.tile([0.0, 38.0, 1402.21887207], (2, 4, 1))
         selected = np.zeros((2, 8), dtype=bool)

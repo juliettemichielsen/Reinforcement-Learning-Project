@@ -50,6 +50,63 @@ def endpoints():
                 print(row["split"], row["arm"], row["delivery"])
 
 
+def corner_transfer():
+    counts = read(f"{TABLES}/corner8_paired_seeds")
+    summary = read(f"{TABLES}/corner8_paired")
+    missions = {
+        ("test", "all"): 704,
+        ("test", "healthy"): 64,
+        ("test", "faulted"): 640,
+        ("test", "opposing start"): 64,
+        ("test", "start frozen"): 64,
+        ("test", "start random"): 64,
+        ("test", "two"): 128,
+        ("heldout", "all"): 64,
+    }
+    assert len(summary) == len(missions)
+    assert {(r["split"], r["group"]) for r in summary} == missions.keys()
+    assert len(counts) == len(summary) * len(SEEDS)
+    print("\nEight-robot corner (handoff minus routed residual PPO, pp)")
+    test = {}
+    for row in summary:
+        pairs = select(counts, split=row["split"], group=row["group"])
+        assert len(pairs) == 5 and {r["seed"] for r in pairs} == SEEDS
+        assert int(row["missions"]) == missions[row["split"], row["group"]]
+        n = int(row["missions"]) * 100
+        assert int(row["attempts_per_method"]) == n * len(pairs)
+        gains = {}
+        for r in pairs:
+            both = int(r["both"])
+            h, p = int(r["handoff_only"]), int(r["residual_only"])
+            neither = int(r["neither"])
+            assert min(both, h, p, neither) >= 0
+            assert both + h + p + neither == int(r["attempts"]) == n
+            assert both + h == int(r["handoff"]) and both + p == int(r["residual"])
+            gains[r["seed"]] = 100 * (h - p) / n
+            assert abs(gains[r["seed"]] - float(r["handoff_minus_residual_pp"])) < 1e-6
+        for arm in ("handoff", "residual"):
+            rates = [100 * int(r[arm]) / n for r in pairs]
+            assert abs(mean(rates) - float(row[f"{arm}_pct"])) < 1e-6
+            assert abs(stdev(rates) - float(row[f"{arm}_sd"])) < 1e-6
+        delta, low, high = paired_interval(gains.values())
+        for key, value in zip(
+            ("handoff_minus_residual_pp", "ci95_lo", "ci95_hi"), (delta, low, high)
+        ):
+            assert abs(value - float(row[key])) < 1e-6, (row, key)
+        print(row["split"], row["group"], f"{delta:+.2f} [{low:+.2f}, {high:+.2f}]")
+        if row["split"] == "test":
+            test[row["group"]] = gains
+    extra = [test["opposing start"][s] - test["healthy"][s] for s in SEEDS]
+    print("Opposition penalty reduction %+.2f [%+.2f, %+.2f]" % paired_interval(extra))
+
+
+def paired_interval(values):
+    assert len(values) == 5
+    delta = mean(values)
+    margin = 2.7764451052 * stdev(values) / len(values) ** 0.5
+    return delta, delta - margin, delta + margin
+
+
 def stable(rows, metric):
     values = [float(r[metric]) for r in rows]
     half_width = 2.776445 * stdev(values) / len(values) ** 0.5
@@ -130,6 +187,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Enable Python assertions by removing -O")
     endpoints()
+    corner_transfer()
     convergence()
     recovery()
     diagnostics()
