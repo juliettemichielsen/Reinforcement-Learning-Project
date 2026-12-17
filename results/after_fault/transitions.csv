@@ -1,0 +1,11 @@
+condition,arm,started,healthy_only,restored,both_failed,other_gains,fault_delivered,new_losses,net
+adversarial,rear,2390,457,152,78,3,1855,20,135
+adversarial,strong,2390,457,124,78,2,1855,44,82
+adversarial,value,2390,457,153,78,4,1855,19,138
+adversarial,snapshot,2390,457,148,78,3,1855,19,132
+adversarial,diagnose,2390,457,107,78,2,1855,16,93
+frozen,rear,2390,73,44,77,7,2240,4,47
+frozen,strong,2390,73,40,77,2,2240,6,36
+frozen,value,2390,73,44,77,6,2240,4,46
+frozen,snapshot,2390,73,44,77,7,2240,4,47
+frozen,diagnose,2390,73,15,77,2,2240,4,13

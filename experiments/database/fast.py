@@ -3,7 +3,7 @@
 Use Juliette's scenarios for seeded resets, fault schedules, event geometry and rooms.
 Keep VMAS force/overlap kernels. Pack the static posts, skip pairs outside the broad
 phase and accumulate in the order used by World.entities (posts before robots).
-The default collector is unchanged. See tests/test_fast_mappo.py for parity checks.
+The default collector is unchanged.
 """
 
 import torch
