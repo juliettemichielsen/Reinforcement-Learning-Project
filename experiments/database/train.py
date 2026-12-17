@@ -53,11 +53,19 @@ def get_args():
                    help="entropy bonus. 0.003 (not transport/train.py's 0.001): in a dev sweep (doorway and "
                         "corner, 4 robots, 2 seeds) it was the only value where every seed beat the starting "
                         "policy; 0.001 collapsed in one corner seed")
+    p.add_argument("--target_kl", type=float, default=None,
+                   help="Stop updates within a round above 1.5 times this KL target. Disabled by default.")
+    p.add_argument("--fast", action="store_true",
+                   help="Use the vectorized CPU collector for plain doorway and corner training.")
     p.add_argument("--init_actor", default=os.path.join("runs", "baseline", "policy.pt"),
                    help="start from this actor ('none' = from scratch)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--device", default="cpu")
     args = p.parse_args()
+    if args.fast and (args.env == "open" or args.device != "cpu" or args.robots not in (4, 8)):
+        p.error("--fast supports CPU doorway and corner rows with 4 or 8 robots")
+    if args.target_kl is not None and not (0 < args.target_kl < float("inf")):
+        p.error("--target_kl must be positive and finite")
     if os.path.realpath(args.init_actor) == os.path.realpath(os.path.join("runs", args.run_name, "policy.pt")):
         p.error("--run_name would overwrite the actor you start from")
     return args
@@ -72,6 +80,8 @@ def base_args(args):
     finally:
         sys.argv = old
     b.n_agents = args.robots
+    b.target_kl = args.target_kl
+    b.fast = args.fast
     b.lr = args.lr
     b.entropy_coef = args.entropy_coef
     b.seed = args.seed
@@ -100,7 +110,12 @@ def build(row, b, round_seed, device):
 def main():
     args = get_args()
     b = base_args(args)
+    if b.frames_per_batch < b.minibatch_size:
+        raise SystemExit("Increase --frames_per_round to fit at least one PPO minibatch")
     device = torch.device(args.device)
+    if args.fast:
+        from experiments.database.fast import collect
+        torch.set_num_threads(1)
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
 
@@ -136,7 +151,7 @@ def main():
     log_f = open(os.path.join(out, "log.csv"), "w", newline="")
     log = csv.writer(log_f)
     log.writerow(["iter", "frames", "mean_episode_reward", "success_rate", "frac_faulty",
-                  "seconds", "loss_actor", "loss_critic", "mission"])
+                  "seconds", "loss_actor", "loss_critic", "mission", "updates"])
     mis_f = open(os.path.join(out, "missions.csv"), "w", newline="")
     mis = csv.writer(mis_f)
     mis.writerow(["iter", "id", "geometry", "faults", "noise", "round_seed"])
@@ -145,12 +160,15 @@ def main():
     for it in range(b.n_iters):
         row = rng.choice(rows)
         round_seed = SEED_OFFSET + args.seed * 100_000 + it + 1
-        env = build(row, b, round_seed, device)
-        collector = SyncDataCollector(env, policy, device=device, storing_device=device,
-                                      frames_per_batch=b.frames_per_batch, total_frames=b.frames_per_batch)
-        td = next(iter(collector))
-        collector.shutdown()
-        env.close()
+        if args.fast:
+            td = collect(dict(row, seed=round_seed), b.num_envs, policy)
+        else:
+            env = build(row, b, round_seed, device)
+            collector = SyncDataCollector(env, policy, device=device, storing_device=device,
+                                          frames_per_batch=b.frames_per_batch, total_frames=b.frames_per_batch)
+            td = next(iter(collector))
+            collector.shutdown()
+            env.close()
 
         for k in ("done", "terminated"):
             td.set(("next", "agents", k),
@@ -169,16 +187,24 @@ def main():
 
         buffer.empty()
         buffer.extend(td.reshape(-1))
+        updates = 0
+        stop = False
         for _ in range(b.num_epochs):
             for _ in range(b.frames_per_batch // b.minibatch_size):
                 sub = buffer.sample()
                 l = loss_module(sub)
+                if b.target_kl is not None and l["kl_approx"].mean().item() > 1.5 * b.target_kl:
+                    stop = True
+                    break
                 loss = l["loss_objective"] + l["loss_critic"] + l["loss_entropy"]
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
                 torch.nn.utils.clip_grad_norm_(critic.parameters(), 1.0)
                 optim.step()
                 optim.zero_grad()
+                updates += 1
+            if stop:
+                break
 
         frames += td.numel()
         done = td.get(("next", "done")).squeeze(-1)
@@ -189,7 +215,7 @@ def main():
         frac_faulty = faulty.float().mean().item()
         secs = time.time() - t0
         log.writerow([it, frames, mean_rew, sr, frac_faulty, round(secs, 1),
-                      l["loss_objective"].item(), l["loss_critic"].item(), row["id"]])
+                      l["loss_objective"].item(), l["loss_critic"].item(), row["id"], updates])
         mis.writerow([it, row["id"], row["geometry"], row["faults"], row["noise"], round_seed])
         log_f.flush(); mis_f.flush()
         print(f"iter {it:4d} | frames {frames:>9,} | success {sr:5.2f} | faulty {frac_faulty:.2f} | "
@@ -198,6 +224,8 @@ def main():
             torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
 
     torch.save(policy.state_dict(), os.path.join(out, "policy.pt"))
+    log_f.close()
+    mis_f.close()
     print("saved to", out)
 
 

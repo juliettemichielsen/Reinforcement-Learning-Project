@@ -1,0 +1,7 @@
+condition,arm,paired_robots,fault_auc,p_on_fault,p_on_healthy,permission_changed
+adversarial,value,15589,0.561893,0.729553,0.680736,0.098595
+adversarial,snapshot,15589,0.534068,0.757457,0.765412,0.098531
+adversarial,diagnose,15589,0.716062,0.637629,0.316826,0.33081
+frozen,value,15848,0.494215,0.68343,0.67548,0.070167
+frozen,snapshot,15848,0.528552,0.814614,0.76344,0.082092
+frozen,diagnose,15848,0.39488,0.197564,0.320167,0.141784

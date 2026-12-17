@@ -1,0 +1,9 @@
+method,steps_m,test_pct,heldout_pct,two_intervals_stable,test_supports_plateau
+plain,28,61.435227,44.520833,False,False
+plain,32,62.568561,45.1,False,False
+plain,36,63.618939,45.5125,False,False
+mapush,28,65.581818,52.483333,False,False
+mapush,32,65.970076,52.933333,False,False
+mapush,36,66.597348,53.804167,True,True
+residual,28,67.45,54.120833,False,False
+residual,32,67.474242,53.8375,True,True

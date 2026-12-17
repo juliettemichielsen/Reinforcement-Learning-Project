@@ -1,0 +1,37 @@
+split,group,effect,delta_pp,fit_low,fit_high,crossed_low,crossed_high
+test,all,gap4,-0.730682,-1.296305,-0.165059,,
+test,all,gap8,-0.306818,-0.967476,0.35384,,
+test,all,retention,0.423864,-0.331414,1.179141,,
+test,faulted,gap4,-0.759688,-1.362391,-0.156984,,
+test,faulted,gap8,-0.306563,-0.975604,0.362479,,
+test,faulted,retention,0.453125,-0.344985,1.251235,,
+test,healthy,gap4,-0.440625,-0.749339,-0.131911,,
+test,healthy,gap8,-0.309375,-0.890499,0.271749,,
+test,healthy,retention,0.13125,-0.237011,0.499511,,
+test,opposing start,gap4,-0.496875,-2.920968,1.927218,,
+test,opposing start,gap8,-0.36875,-2.59254,1.85504,,
+test,opposing start,retention,0.128125,-0.317127,0.573377,,
+test,two,gap4,-0.78125,-2.394773,0.832273,,
+test,two,gap8,-0.403125,-0.614498,-0.191752,,
+test,two,retention,0.378125,-1.279122,2.035372,,
+heldout,all,gap4,-0.45625,-0.7619,-0.1506,,
+heldout,all,gap8,-0.33125,-0.908312,0.245812,,
+heldout,all,retention,0.125,-0.244639,0.494639,,
+heldout,faulted,gap4,-0.45625,-0.7619,-0.1506,,
+heldout,faulted,gap8,-0.33125,-0.908312,0.245812,,
+heldout,faulted,retention,0.125,-0.244639,0.494639,,
+fresh,all,gap4,-1.14,-1.428277,-0.851723,-2.071667,-0.366667
+fresh,all,gap8,-0.45,-1.354774,0.454774,-1.346708,0.378375
+fresh,all,retention,0.69,-0.020853,1.400853,-0.145,1.631667
+fresh,faulted,gap4,-1.222917,-1.526604,-0.919229,-2.187552,-0.4125
+fresh,faulted,gap8,-0.49375,-1.573859,0.586359,-1.541719,0.464583
+fresh,faulted,retention,0.729167,-0.14701,1.605344,-0.272917,1.841667
+fresh,healthy,gap4,-0.808333,-1.058063,-0.558603,-1.716667,-0.075
+fresh,healthy,gap8,-0.275,-0.562123,0.012123,-0.825,0.208333
+fresh,healthy,retention,0.533333,0.219914,0.846753,-0.008333,1.15
+fresh,opposing start,gap4,-1.116667,-3.58334,1.350007,-3.408333,1.025
+fresh,opposing start,gap8,-0.575,-2.958621,1.808621,-3.266667,1.775
+fresh,opposing start,retention,0.541667,-0.492406,1.57574,-2.058333,3.391875
+fresh,equal fraction,gap4,-1.116667,-3.58334,1.350007,-3.408333,1.025
+fresh,equal fraction,gap8,2.108333,-6.344734,10.5614,-5.308333,9.008542
+fresh,equal fraction,retention,3.225,-3.032875,9.482875,-2.766667,9.158333

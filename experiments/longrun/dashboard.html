@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crate transport · Learning curves</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f4;color:#172d34;font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:35px 22px 60px;margin:auto}h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;line-height:1.14;margin:.3em 0}
+h2{letter-spacing:-.02em;font-size:21px;margin:0 0 8px}small,p{color:#4b6268}p{margin:8px 0 18px}header{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#19665e;font-weight:700}
+section{margin-top:20px;background:white;border:1px solid #dfe6e6;border-radius:15px;padding:22px}
+select{color:inherit;font:inherit;font-weight:560;border:1px solid #a9bfbf;border-radius:9px;padding:8px 11px;background:#fff;margin:3px 18px 4px 0;max-width:100%}
+label{display:inline-block;font-size:14px;max-width:100%}label b{display:block;font-size:12px;color:#4b6268}svg{width:100%;height:auto}svg text{font:14px system-ui;fill:#4b6268}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:12px 0 14px}
+.cards div{padding:12px;background:#f1f6f5;border-radius:10px}.cards b{display:block;font-size:22px}.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #e8eeef}
+th:first-child,td:first-child{text-align:left}th{font-size:12px;color:#4b6268}tr.current{background:#def3ef}tr.compare{background:#fef2e4}
+button{cursor:pointer;padding:0;color:#095e65;font:inherit;font-weight:600;border:none;border-bottom:1px dotted;background:transparent}input{width:100%;accent-color:#006f6a}
+#read{font-size:14px;color:#25464e} .scroll{overflow:auto} .sub{font-size:14px}
+@media(max-width:600px){section{padding:12px}main{padding:23px 9px}.cards{grid-template-columns:repeat(2,1fr)}.cards b{font-size:17px}svg text{font-size:19px}}
+</style>
+<main>
+<header>Juliette’s benchmark · Five training seeds</header>
+<h1>Does more training improve delivery?</h1>
+<p>Follow the same policies from their first checkpoint to the final evaluation. Compare training stability separately from task success.</p>
+<label><b>Setting</b><select id="env"><option value="doorway">Doorway · 8 robots</option><option value="corner">Corner · 4 robots</option></select></label>
+<label><b>Trained method</b><select id="method"></select></label>
+<label><b>Compare against</b><select id="ref"></select></label>
+<section>
+<h2>Delivery on the development panel</h2>
+<div id="stats" class="cards"></div>
+<div class="legend" id="legend"></div>
+<svg id="plot" viewBox="0 0 940 315" role="img" aria-label="Delivery percentage across 32 development checkpoints"></svg>
+<input id="step" type="range" min="1" max="32" value="32" aria-label="Checkpoint"><div id="read"></div>
+<p class="sub">Each heavy line is a five-seed mean. Fine lines show individual seeds. The shaded areas mark the previous and final four checkpoints. The panel has eight fixed missions and 32 starts per mission. Move the slider to inspect a checkpoint.</p>
+<small>A stable label requires the 95% interval for the paired change between the two windows to fall within ±2 percentage points. It describes recent performance on this panel. It cannot establish global convergence.</small>
+</section>
+<section>
+<h2>Delivery at the final budget</h2>
+<p class="sub">Each trained policy faces 100 starts per mission after 7.92M or 8M scheduled steps. Fixed rules run once. Click a trained method to inspect its learning curve.</p>
+<label><b>Test missions</b><select id="subset"><option>all</option><option>healthy</option><option>opposing start</option><option>faulted</option><option>early</option><option>event single</option><option>two</option><option>noisy</option></select></label>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Test subset</th><th>All test</th><th>Healthy</th><th>Opposition at start</th><th>Held out</th><th>Late trend</th></tr></thead><tbody id="body"></tbody></table></div>
+<p class="sub">Rows are sorted by the selected test subset. Other columns always show their named condition. Held-out missions contain distinct fault schedules and were also seen in an earlier study. Early covers frozen and random faults from the start. Two means two scheduled faults.</p>
+</section>
+</main>
+<script>
+const D=/*INPUT*/,el=id=>document.getElementById(id),colors=['#006f6a','#bc571b'],fmt=x=>Number(x).toFixed(2),pct=x=>x==null?'—':fmt(x)+'%',sign=x=>(x>0?'+':'')+fmt(x),labels=D.labels
+const val=(a,g='all',s='test')=>D.scores[[el('env').value,a,s,g].join('|')]
+const methods=()=>D.stable.filter(r=>r.setting===el('env').value)
+function choose(){
+ let options=methods().map(r=>'<option value="'+r.arm+'">'+labels[r.arm]+'</option>').join('')
+ el('method').innerHTML=el('ref').innerHTML=options
+ el('method').value=el('env').value==='doorway'?'gru':'dagger'
+ el('ref').value='plain'
+ draw()
+}
+function draw(){
+ let a=el('method').value,b=el('ref').value,j=Number(el('step').value)-1,g=el('subset').value,sel=[...new Set([a,b])],r=methods().find(r=>r.arm===a)
+ let cards=[['Development at 2M',pct(r.m2)],['Development at 8M',pct(r.m8)],['Late change',sign(r.delta)+' pp'],['95% interval',sign(r.low)+' to '+sign(r.high)]]
+ el('stats').innerHTML=cards.map(z=>'<div><small>'+z[0]+'</small><b>'+z[1]+'</b></div>').join('')
+ let data=sel.map(k=>Array.from({length:5},(_,seed)=>D.curves.filter(d=>d[0]===r.setting&&d[1]===k&&d[2]===seed).sort((u,v)=>u[3]-v[3])))
+ let values=data.flat(2).map(d=>d[4]),low=Math.max(0,Math.floor((Math.min(...values)-4)/10)*10),high=Math.min(100,Math.ceil((Math.max(...values)+4)/10)*10)
+ let x=n=>55+858*n/8000000,y=v=>274-245*(v-low)/(high-low)
+ let svg='',tag=(x,y,v,anch='middle')=>'<text text-anchor="'+anch+'" x="'+x+'" y="'+y+'">'+v+'</text>'
+ for(let i=0;i<2;i++)svg+='<rect x="'+x((6+i)*1e6)+'" y="24" width="107" height="250" fill="'+['#f6f0e7','#e5f2f1'][i]+'"/>'
+ for(let v=low;v<=high;v+=high-low>65?20:10)svg+='<path d="M55 '+y(v)+' h858" stroke="#dce8e6"/>'+tag(49,y(v)+4,v+'%','end')
+ for(let i=0;i<=8;i++)svg+=tag(x(i*1e6),301,i+'M')
+ const path=(rows,c,w,o)=>'<polyline fill="none" stroke-linejoin="round" stroke="'+c+'" opacity="'+o+'" stroke-width="'+w+'" points="'+rows.map(d=>x(d[3])+','+y(d[4])).join(' ')+'"/>'
+ let detail=[]
+ data.forEach((runs,i)=>{
+   for(let run of runs)svg+=path(run,colors[i],1.15,.23)
+   let avg=runs[0].map((d,k)=>[0,0,0,d[3],runs.reduce((s,z)=>s+z[k][4]/5,0)])
+   svg+=path(avg,colors[i],3.2,1)
+   let xp=x(avg[j][3]),yp=y(avg[j][4])
+   svg+='<path d="M'+xp+' 24 V274" stroke="'+colors[i]+'" stroke-dasharray="4,5"/><circle cx="'+xp+'" cy="'+yp+'" r="5" fill="'+colors[i]+'"/>'
+   detail.push(labels[sel[i]]+' at '+(avg[j][3]/1e6).toFixed(3)+'M · '+pct(avg[j][4]))
+ })
+ el('plot').innerHTML=svg
+ el('read').textContent='Checkpoint '+(j+1)+'   |   '+detail.join('   |   ')
+ el('legend').innerHTML=sel.map((m,i)=>'<span style="color:'+colors[i]+'">● '+labels[m]+'</span>').join('')
+ el('body').innerHTML=Object.keys(labels).filter(k=>val(k)!=null).sort((k,l)=>val(l,g)-val(k,g)).map(k=>{
+   let h=methods().find(z=>z.arm===k)
+   return '<tr class="'+(a===k?'current':b===k?'compare':'')+'"><td>'+(h?'<button data-key="'+k+'">'+labels[k]+'</button>':labels[k])+'</td>'+[val(k,g),val(k),val(k,'healthy'),val(k,'opposing start'),val(k,'all','heldout')].map(v=>'<td>'+pct(v)+'</td>').join('')+'<td>'+(h?h.status:'—')+'</td></tr>'
+ }).join('')
+}
+el('env').onchange=choose
+for(let k of ['method','ref','subset','step'])el(k).oninput=draw
+el('body').onclick=e=>{if(e.target.dataset.key){el('method').value=e.target.dataset.key;draw()}}
+choose()
+</script></html>
